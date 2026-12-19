@@ -1,0 +1,796 @@
+
+/* ===================================================================
+   ActivityChain（components/workbench-shell/AgentPrimitives.tsx）
+   -------------------------------------------------------------------
+   这里原本是给一套旧结构写的：图标是 <p> 里的第一个 <i>，所以 <p> 自己
+   是 `grid-template-columns: 14px minmax(0,1fr)` 的两列。
+
+   现在的组件把图标挪到了兄弟 <span>，<p> 里只剩文字——那条旧规则还在生效，
+   于是整段文字掉进第一列那 14px 里，渲染成一个汉字一行往下掉。
+   旧结构已经没有任何组件在用（DMPK 走的是 .agentRun/.timeline），
+   所以旧规则整段换成按真实结构写的这几条。 */
+
+.activityChainHeader {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 8px;
+  border: 0;
+  background: transparent;
+  padding: 12px 16px;
+  color: var(--body);
+  font-size: 13px;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+}
+
+.activityChainHeader > span { display: inline-flex; color: var(--blue); }
+.activityChainHeader strong { color: var(--ink); font-size: 13px; }
+.activityChainHeader small { margin-left: auto; color: var(--muted); font-size: 12px; font-weight: 600; }
+.activityChainHeader > svg { flex: none; color: var(--muted); }
+
+.activityChainBody {
+  display: grid;
+  gap: 12px;
+  border-top: 1px solid var(--bioaz-border);
+  padding: 14px 16px 16px;
+}
+
+/* 图标一列、文字一列。minmax(0,1fr) 是关键——不写 min 值的话，
+   长中文步骤名会把这一列撑到 max-content，再被外层挤回去。 */
+.activityStep {
+  display: grid;
+  grid-template-columns: 14px minmax(0, 1fr);
+  align-items: start;
+  gap: 10px;
+  animation: nodeIn 220ms ease-out both;
+}
+
+.activityStep > span {
+  display: inline-flex;
+  margin-top: 2px;
+  color: var(--blue);
+}
+
+.activityStep p {
+  margin: 0;
+  color: var(--body);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.activityChain i {
+  position: relative;
+  width: 10px;
+  height: 10px;
+  margin-top: 5px;
+  border-radius: var(--bioaz-radius-full);
+  background: var(--blue);
+}
+
+.activityChain i::after {
+  position: absolute;
+  top: 10px;
+  left: 4px;
+  width: 1px;
+  height: 50px;
+  background: rgba(var(--bioaz-brand-rgb), 0.18);
+  content: "";
+}
+
+.activityChain p:last-child i::after {
+  display: none;
+}
+
+.parameterTaskCard {
+  max-width: 100%;
+  border-radius: var(--bioaz-radius-container);
+  padding: 18px 20px;
+}
+
+.parameterTaskCard .warningDecisionList {
+  position: relative;
+}
+
+
+.parameterTaskCard .warningDecisionHeader p {
+  margin: 0;
+  color: var(--body);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.parameterPages {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.parameterPages button {
+  min-height: 34px;
+  border: 1px solid var(--line);
+  border-radius: var(--bioaz-radius-control);
+  background: var(--bioaz-surface);
+  color: var(--body);
+  padding: 0 12px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.parameterPages button.active {
+  border-color: var(--line-strong);
+  background: var(--bioaz-surface);
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1px rgba(17, 19, 24, 0.04);
+}
+
+.parameterPager {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.parameterPager > div {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.parameterPager span {
+  color: var(--amber);
+  font-size: 18px;
+  font-weight: 800;
+}
+
+.parameterPager button {
+  min-height: 34px;
+  border: 1px solid var(--line);
+  border-radius: var(--bioaz-radius-full);
+  background: var(--bioaz-surface);
+  color: var(--ink-soft);
+  padding: 0 13px;
+  font-size: 13px;
+  font-weight: 760;
+}
+
+.parameterPager button:hover:not(:disabled) {
+  border-color: rgba(var(--bioaz-brand-rgb), 0.24);
+  color: var(--blue);
+}
+
+.parameterPager button:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+.emptyPageNote {
+  margin: 0;
+  border: 1px dashed var(--line);
+  border-radius: var(--bioaz-radius-container);
+  background: rgba(248, 249, 252, 0.78);
+  color: var(--body);
+  padding: 20px;
+  font-size: 14px;
+}
+
+.optionGrid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.optionGrid button,
+.customOptionInput {
+  min-height: 32px;
+  border: 1px solid var(--line);
+  border-radius: var(--bioaz-radius-control);
+  background: var(--bioaz-surface);
+  color: var(--ink-soft);
+  padding: 0 11px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.optionGrid button:hover,
+.optionGrid button.selected,
+.customOptionInput:focus {
+  border-color: rgba(var(--bioaz-brand-rgb), 0.26);
+  background: #fbfbff;
+  color: var(--blue);
+}
+
+.customOptionInput {
+  width: 112px;
+  outline: 0;
+}
+
+.confirmSummary {
+  display: grid;
+  gap: 10px;
+}
+
+.confirmSummary div {
+  display: grid;
+  gap: 4px;
+  border: 1px solid var(--line);
+  border-radius: var(--bioaz-radius-container);
+  background: var(--surface);
+  padding: 12px 14px;
+}
+
+.confirmSummary strong {
+  font-size: 13px;
+}
+
+.confirmSummary span {
+  color: var(--body);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.artifactCards {
+  display: grid;
+  max-width: 760px;
+  gap: 14px;
+}
+
+.artifactCard {
+  display: grid;
+  grid-template-columns: 58px minmax(0, 1fr) auto auto 34px;
+  align-items: center;
+  gap: 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--bioaz-radius-container);
+  background: var(--bioaz-surface);
+  padding: 16px;
+  animation: artifactIn 220ms ease-out both;
+}
+
+.artifactFileIcon {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: var(--bioaz-radius-control);
+  color: var(--ink);
+}
+
+.artifactCard div {
+  display: grid;
+  gap: 4px;
+}
+
+.artifactCard strong {
+  color: var(--ink);
+  font-size: 17px;
+}
+
+.artifactCard p {
+  max-width: 520px;
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.artifactCard span {
+  color: var(--body);
+  font-size: 13px;
+}
+
+.artifactActionButton,
+.paramRow button,
+.panelArtifactRow button {
+  display: inline-flex;
+  height: 34px;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 1px solid var(--line);
+  border-radius: var(--bioaz-radius-control);
+  background: var(--bioaz-surface);
+  color: var(--ink);
+  padding: 0 12px;
+  font-weight: 800;
+}
+
+.artifactMoreButton {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: var(--bioaz-radius-control);
+  background: var(--bioaz-surface);
+  color: var(--ink);
+}
+
+.artifactActionButton:hover,
+.artifactMoreButton:hover,
+.paramRow button:hover,
+.panelArtifactRow button:hover {
+  background: var(--soft);
+  color: var(--blue);
+}
+
+.paramRow button,
+.panelArtifactRow button {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  place-items: center;
+  border: 0;
+  border-radius: var(--bioaz-radius-tool);
+  padding: 0;
+  background: transparent;
+  color: var(--ink-soft);
+}
+
+.dmpkComposerWrap {
+  position: absolute;
+  right: 36px;
+  bottom: 18px;
+  left: 36px;
+  display: grid;
+  width: min(860px, calc(100% - 72px));
+  gap: 12px;
+  margin: 0 auto;
+}
+
+.draftTabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  background: transparent;
+  padding: 0 2px 7px;
+}
+
+.draftTabs button {
+  display: inline-flex;
+  min-height: 32px;
+  align-items: center;
+  gap: 7px;
+  border: 1px solid var(--line);
+  border-radius: var(--bioaz-radius-full);
+  background: var(--bioaz-surface);
+  color: var(--ink-soft);
+  padding: 0 11px;
+  font-size: 12px;
+  font-weight: 750;
+}
+
+.dmpkComposer {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 52px;
+  align-items: end;
+  gap: 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--bioaz-radius-container);
+  background: rgba(255, 255, 255, 0.96);
+  padding: 12px;
+}
+
+.parameterTaskCard + .dmpkComposer {
+  border-top: 1px solid var(--line);
+}
+
+.dmpkComposerWrap > .parameterTaskCard {
+  border-radius: var(--bioaz-radius-container);
+}
+
+.dmpkComposerWrap > .parameterTaskCard + .dmpkComposer {
+  border-top: 1px solid var(--line);
+}
+
+.composerInputStack {
+  display: grid;
+  min-width: 0;
+  align-content: end;
+  padding: 0 2px;
+}
+
+.dmpkComposer input {
+  height: 42px;
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--ink);
+  padding: 0 4px;
+  font-size: 16px;
+}
+
+.sendIconButton {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  border: 0;
+  border-radius: var(--bioaz-radius-container);
+  background: var(--ink);
+  color: var(--bioaz-text-inverse);
+}
+
+.sendIconButton:disabled {
+  background: #a7adb7;
+  cursor: not-allowed;
+}
+
+.dmpkPanel {
+  display: grid;
+  align-content: start;
+  gap: 14px;
+  min-height: 0;
+  overflow-y: auto;
+  background: var(--bioaz-surface);
+  padding: 22px 18px;
+}
+
+.rightPanelCard {
+  display: grid;
+  gap: 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--bioaz-radius-container);
+  background: var(--bioaz-surface);
+  padding: 18px;
+}
+
+.rightPanelCard > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.rightPanelCard > header > div {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 18px;
+  font-weight: 800;
+}
+
+.rightPanelCard > header > div svg {
+  color: var(--ink-soft);
+}
+
+.rightPanelCard > header > span,
+.rightPanelCard > header > button {
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--body);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.rightPanelCard > header > span {
+  border-radius: var(--bioaz-radius-full);
+  padding: 4px 9px;
+}
+
+.rightPanelCard > header > button {
+  display: grid;
+  width: 30px;
+  height: 30px;
+  place-items: center;
+  border-radius: var(--bioaz-radius-tool);
+  padding: 0;
+}
+
+.rightPanelCard > header > button:hover {
+  color: var(--ink);
+  background: var(--bioaz-surface);
+}
+
+.paramGroups,
+.artifactList {
+  min-height: 0;
+  display: grid;
+  align-content: start;
+  gap: 18px;
+  padding: 4px 2px 18px;
+}
+
+.paramGroups.compact {
+  max-height: 190px;
+  overflow: hidden;
+  border-bottom: 1px solid var(--line);
+}
+
+.paramGroup {
+  display: grid;
+  gap: 10px;
+}
+
+.paramGroupHeader {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr) auto 18px;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  text-align: left;
+}
+
+.paramGroupHeader i {
+  width: 14px;
+  height: 14px;
+  border: 1.5px dashed var(--line-strong);
+  border-radius: var(--bioaz-radius-full);
+}
+
+.paramGroupHeader i.active {
+  border: 0;
+  background: #d7e7ff;
+}
+
+.paramGroupHeader i.done {
+  border: 0;
+  background: var(--green);
+}
+
+.paramGroupHeader strong {
+  font-size: 15px;
+}
+
+.paramGroupHeader span {
+  border: 1px solid var(--line);
+  border-radius: var(--bioaz-radius-full);
+  background: var(--surface);
+  color: var(--body);
+  padding: 3px 8px;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.paramRows {
+  display: grid;
+  padding-left: 28px;
+}
+
+.paramRow {
+  display: grid;
+  grid-template-columns: 92px minmax(0, 1fr) 28px;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  border-bottom: 1px solid var(--line);
+}
+
+.paramRow span {
+  color: var(--body);
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.paramRow strong {
+  color: var(--ink);
+  font-size: 13px;
+}
+
+.paramRow strong.empty {
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.versionCard,
+.panelArtifactRow,
+.sidePanelBlock {
+  border: 1px solid var(--line);
+  border-radius: var(--bioaz-radius-container);
+  background: var(--bioaz-surface);
+}
+
+.secondaryPanel {
+  animation: secondaryPanelIn 160ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.sidePanelRows {
+  display: grid;
+  gap: 9px;
+}
+
+.sidePanelRows p {
+  display: grid;
+  grid-template-columns: 8px minmax(0, 1fr);
+  align-items: start;
+  gap: 8px;
+  margin: 0;
+  color: var(--body);
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.sidePanelRows i {
+  width: 6px;
+  height: 6px;
+  margin-top: 7px;
+  border-radius: var(--bioaz-radius-full);
+  background: var(--blue);
+}
+
+.sideProcessChain {
+  display: grid;
+  padding: 2px 0 4px;
+}
+
+.sideProcessChain p {
+  display: grid;
+  grid-template-columns: 12px minmax(0, 1fr);
+  gap: 12px;
+  margin: 0;
+  animation: nodeIn 220ms ease-out both;
+}
+
+.sideProcessChain p:not(:last-child) {
+  padding-bottom: 16px;
+}
+
+.sideProcessChain i {
+  position: relative;
+  width: 9px;
+  height: 9px;
+  margin-top: 5px;
+  border-radius: var(--bioaz-radius-full);
+  background: var(--blue);
+}
+
+.sideProcessChain i::after {
+  position: absolute;
+  top: 9px;
+  left: 4px;
+  width: 1px;
+  height: 46px;
+  background: rgba(var(--bioaz-brand-rgb), 0.18);
+  content: "";
+}
+
+.sideProcessChain p:last-child i::after {
+  display: none;
+}
+
+.sideProcessChain span {
+  display: grid;
+  gap: 5px;
+}
+
+.sideProcessChain strong {
+  color: var(--ink);
+  font-size: 13px;
+}
+
+.sideProcessChain small {
+  color: var(--body);
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.sidePanelBlock {
+  display: grid;
+  gap: 10px;
+  margin-top: 14px;
+  padding: 14px;
+}
+
+.sidePanelBlock h3 {
+  margin: 0;
+  font-size: 14px;
+}
+
+.sidePanelBlock p {
+  margin: 0;
+  color: var(--body);
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.artifactSideBlock {
+  gap: 10px;
+}
+
+.versionCard {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 13px 14px;
+}
+
+.versionCard strong {
+  font-size: 13px;
+}
+
+.versionCard span {
+  color: var(--body);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.panelArtifactRow {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr) 32px;
+  align-items: center;
+  gap: 10px;
+  padding: 13px 14px;
+}
+
+.panelArtifactRow > svg {
+  color: var(--blue);
+}
+
+.panelArtifactRow div {
+  display: grid;
+  gap: 3px;
+}
+
+.panelArtifactRow strong {
+  font-size: 13px;
+}
+
+.panelArtifactRow span {
+  color: var(--body);
+  font-size: 12px;
+}
+
+@keyframes userSend {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes nodeIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* logoBreath 已并入 design-system.css 的 bioazThinkingPulse */
+
+@keyframes artifactIn {
+  from {
+    opacity: 0;
+    transform: translateY(7px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes secondaryPanelIn {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 1100px) {
+  .dmpkShell {
+    grid-template-columns: 260px minmax(0, 1fr);
+  }
+
+  .dmpkPanel {
+    display: none;
+  }
+}

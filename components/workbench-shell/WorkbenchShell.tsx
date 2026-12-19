@@ -1,5 +1,7 @@
 "use client";
 
+import { isComposingKey } from "../../lib/keyboard";
+
 import { ChevronRight, Menu } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { businessCoworkerRegistry, coworkerRegistry, getAgentModule, getModuleForCoworker, projectCoworkerIds, quickStartRegistry, resolveModuleIntent } from "../../modules/registry";
@@ -125,7 +127,7 @@ export default function WorkbenchShell() {
     /* 空间首页 hover 那张介绍卡要念的三样：这位专家做什么、分几步、交出什么。
        都从模块定义上取，不另写一份文案——流程改了介绍卡自然跟着改。 */
     const intro = module ? { description: coworker?.description ?? "", stages: module.stages.map((stage) => stage.label), artifacts: module.artifacts.map((artifact) => artifact.label) } : undefined;
-    return { id: item.id, label: item.label, prompt: item.prompt, availability: item.availability, moduleId: item.moduleId, coworkerId: coworker?.id, coworkerName: coworker?.name, intro, icon: <Icon size={16} /> };
+    return { id: item.id, label: item.label, caption: item.caption, prompt: item.prompt, availability: item.availability, moduleId: item.moduleId, coworkerId: coworker?.id, coworkerName: coworker?.name, intro, icon: <Icon size={16} /> };
   }), []);
   /* 空间首页只列这个空间里绑了的数字同事（beta5 的「可选专家」）。
      没进空间（全局首页）时列全部；没绑过的空间也是全部——见 projectCoworkerIds。 */
@@ -379,7 +381,7 @@ export default function WorkbenchShell() {
   useEffect(() => {
     if (collapsed) return;
     const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key === "Escape" && window.matchMedia("(max-width: 1023px)").matches) {
+      if (event.key === "Escape" && !event.defaultPrevented && !isComposingKey(event) && window.matchMedia("(max-width: 1023px)").matches) {
         setCollapsed(true);
       }
     };

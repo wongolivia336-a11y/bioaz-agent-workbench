@@ -1,211 +1,156 @@
-/* ===================================================================
-   新建任务首屏视觉层
-
-   加载顺序必须在 review.css 之后、responsive.css 之前：
-   前者是这一屏当前的样式来源，需要在同等特异度下覆盖；
-   后者的窄屏规则要继续压过这里。
-
-   核心是一条取舍：快捷入口、项目选择器、输入框三者都想当焦点，
-   同时亮等于都不亮。这里按状态分时——未选项目时项目选择器最亮，
-   选完之后焦点交给输入框，快捷入口始终靠面积而不是亮度保持存在感。
-   =================================================================== */
-
-/* ---------- 1. 氛围底 ---------- */
-
-/* review.css 把这层关掉了（.newTaskHome::before { display: none }），
-   这里重新启用。两团非对称的径向渐变——对称会显得像模板。 */
-.newTaskHome::before {
-  display: block;
-  position: absolute;
-  z-index: 0;
-  inset: 0;
-  background:
-    radial-gradient(
-      760px 520px at 50% 32%,
-      color-mix(in srgb, var(--bioaz-brand-primary) 5%, transparent),
-      transparent 70%
-    ),
-    radial-gradient(
-      520px 430px at 84% 6%,
-      color-mix(in srgb, var(--bioaz-agent-accent) 4%, transparent),
-      transparent 72%
-    );
-  pointer-events: none;
-  content: "";
+/* 首页沿同一列排布流程入口和任务输入。对话开始后沿用原有底部输入布局。 */
+.newTaskHome:not(.isConversation) {
+  grid-template-rows: auto auto;
+  align-content: safe center;
+  padding-block: var(--bioaz-space-6) clamp(32px, 9vh, 108px);
+  gap: var(--bioaz-space-8);
+  overflow-y: auto;
 }
-
-/* review.css:1288 用 display/content 双 !important 把这层焊死了
-   （当时是为了干掉 iteration.css 里那张 56px 的网格底纹）。
-   同等武器才拆得掉——这里不是偷懒，是被迫对齐。 */
-.dmpkShell.workbenchShell .newTaskHome::before {
-  display: block !important;
-  content: "" !important;
+.newTaskHome:has(> .spaceOverview) {
+  grid-template-rows: auto auto auto;
+  gap: var(--bioaz-space-5);
+  padding-block: var(--bioaz-space-6);
 }
-
 .newTaskIntro {
+  display: grid;
+  align-content: center;
   position: relative;
   z-index: 1;
-  /* 原来是 align-content: center，上下均分空隙，卡片到输入区空了 132px。
-     把上留白做成可伸缩的一段，内容整体下沉去贴近输入区。 */
-  align-content: center;
-  padding: clamp(16px, 8vh, 88px) 0 12px;
-  /* 整屏左对齐：介绍区与下方 composer dock 用同一个宽度和同一种居中方式，
-     两者的左边缘才会落在同一条线上。此前是 1040 / 856，左边差 3px——
-     这种错位比差 30px 更难受，因为看得出不对但说不出哪不对。 */
   width: min(860px, 100%);
+  min-height: max-content;
+  padding: 0;
   justify-items: start;
   margin-inline: auto;
 }
 
-/* 标题区居中，卡片以下全部左对齐——两个区分工不同：
-   上面是英雄区（一眼扫过），下面是操作区（沿一条左边线往下走）。
-   居中的对象是整个 860px 列，所以它正压在卡片行和输入框的中轴上。 */
-.newTaskIntro > .logoAwakening,
-.newTaskIntro > .newTaskHeading {
-  justify-self: center;
-}
-
-.newTaskHeading {
-  justify-items: center;
-  max-width: 640px;
-  text-align: center;
-}
-
-.taskExampleGrid {
-  justify-self: stretch;
-}
-
-/* ---------- 2. 标题区 ---------- */
-
-.logoAwakening {
-  width: 52px;
-  height: 52px;
-}
-
-.logoAwakening svg {
-  width: 46px;
-  height: 46px;
-}
-
-/* 下边距比上一版多 14px：居中区和左对齐区交界处需要一段明确的呼吸，
-   否则「上面居中、下面靠左」会读成排版出错而不是有意分区。 */
-.newTaskHeading {
-  margin: 14px 0 40px;
-}
-
-/* ---------- 2.5 圆角归到 tokens 已有的三级刻度 ----------
-   改前这一屏跑出 16 / 999 / 16 / 8 / 14 / 11 六个值，其中 11 和 14
-   没人决定过，999 是上一版加的。tokens.css 早就定义了
-   tool 8 / control 12 / container 16，问题不是缺规范是没用规范。 */
-
-/* 容器级：输入框与卡片 —— 已经是 16px，这里只把来源写明 */
-.newTaskComposerDock > .newTaskComposer,
-.taskExampleGrid button {
-  border-radius: var(--bioaz-radius-container);
-}
-
-/* 控件级：项目选择器、它的菜单、发送与加号 */
-.newTaskComposerDock > .projectSelector > button,
-.newTaskComposerDock > .projectSelector .projectSelectorMenu,
-.newTaskComposerDock .newTaskComposer > .sendIconButton,
-.newTaskComposerDock .newTaskComposer .composerAddButton {
-  border-radius: var(--bioaz-radius-control);
-}
-
-/* 小件级：卡片里的图标砖 */
-.taskExampleIcon {
-  border-radius: var(--bioaz-radius-tool);
-}
-
-/* ---------- 3. 快捷入口：升级形态，不降权重 ---------- */
-
-/* 原来卡片行 1040px、输入区 856px，卡片横向压过主操作 184px。
-   对齐到同一列宽，卡片仍然是四张，但不再越界。 */
-.taskExampleGrid {
-  width: min(860px, 100%);
-}
-
-.taskExampleGrid button {
-  border-color: var(--bioaz-border);
-  border-radius: var(--bioaz-radius-control);
-  /* 纯白改成极淡的向下渐变，和氛围底呼应，卡片才不像浮在另一个图层上 */
-  background: linear-gradient(
-    180deg,
-    var(--bioaz-surface) 0%,
-    color-mix(in srgb, var(--bioaz-brand-primary) 2.5%, var(--bioaz-surface)) 100%
-  );
-}
-
-.taskExampleIcon {
+/* 同一屏只展示一次标志。收起侧栏后在标题上方保留品牌。 */
+.newTaskIntro > .logoAwakening {
+  display: none;
   width: 36px;
   height: 36px;
-  border-color: color-mix(in srgb, var(--bioaz-brand-primary) 10%, transparent);
-  border-radius: var(--bioaz-radius-tool);
-  background: color-mix(in srgb, var(--bioaz-brand-primary) 5%, var(--bioaz-surface));
+  margin-bottom: var(--bioaz-space-4);
 }
+.sidebarCollapsed .newTaskIntro > .logoAwakening { display: grid; }
+.newTaskIntro > .logoAwakening svg { width: 36px; height: 36px; }
 
-/* 那颗装饰小方块在四张卡上各变一个形状（方块 / 横杠 / 圆点 / 对勾），
-   既不表意也不成体系，扫视时纯粹是噪点。 */
-.newTaskIntro .taskExampleGrid button .taskExampleIcon::after {
-  display: none;
+.newTaskIntro > .newTaskHeading {
+  justify-items: start;
+  text-align: left;
+  max-width: 100%;
+  margin: 0 0 var(--bioaz-space-8);
 }
-
-/* 禁用卡不再整卡压暗——压暗会让它看起来像加载失败。
-   改成虚线边框，「即将接入」自己做成 badge 说明原因。 */
-.taskExampleGrid button:disabled {
-  border-style: dashed;
-  border-color: var(--bioaz-border);
-  background: var(--bioaz-surface-subtle);
-  opacity: 1;
-}
-
-.taskExampleGrid button:disabled .taskExampleIcon {
-  border-color: var(--bioaz-border);
-  background: var(--bioaz-surface-hover);
-  color: var(--bioaz-text-disabled);
-}
-
-.taskExampleGrid button:disabled strong {
-  color: var(--bioaz-text-tertiary);
-}
-
-.taskExampleGrid button:disabled .taskExampleCopy small {
-  width: fit-content;
-  padding: 1px 7px;
-  border-radius: var(--bioaz-radius-full);
-  background: var(--bioaz-status-neutral-soft);
-  color: var(--bioaz-status-neutral);
-  font-size: 11px;
-  line-height: 1.5;
-}
-
-/* 「未选项目 = 卡片变灰」那一套已经删掉。
-   ----------------------------------------------------------------------
-   它跟上面那条 :disabled 的样子几乎一样（同底色 var(--bioaz-surface-subtle)、
-   同标题色 var(--bioaz-text-tertiary)），差别只剩边框的实线/虚线；而解释那句
-   「需要先选择项目」当时是 hover 才显示的——后果常驻，原因藏着。
-   现在没选项目也照点，点了就地问项目（.quickStartProjectPrompt）。
-   这一屏上唯一淡下去的东西，只有「即将接入」。 */
-
-/* 卡片数量随演示镜头变：DMPK 镜头下只剩一张。列数和整栏宽度都跟着实际张数
-   走——固定四等分的话，一张卡会被拉成 860px 的横条；固定 860px 宽再居中，
-   一张卡又会缩成四分之一。215px 是一张卡该有的宽度，乘以张数就是这一栏。 */
-.newTaskIntro .taskExampleGrid {
-  width: min(calc(var(--quick-start-count, 4) * 215px), 100%);
-  grid-template-columns: repeat(var(--quick-start-count, 4), minmax(0, 1fr));
+.newTaskIntro.isSpaceHome .newTaskHeading {
+  margin: var(--bioaz-space-3) 0 var(--bioaz-space-5);
   justify-self: center;
+  justify-items: center;
+  text-align: center;
 }
+.newTaskIntro .newTaskHeading h1 {
+  margin: 0 0 10px;
+  color: var(--bioaz-text-primary);
+  font-size: var(--bioaz-type-display-size);
+  font-weight: 600;
+  letter-spacing: -.02em;
+  line-height: var(--bioaz-type-display-line);
+}
+.newTaskIntro.isSpaceHome .newTaskHeading h1 { font-size: var(--bioaz-type-page-size); line-height: var(--bioaz-type-page-line); }
+.newTaskHeading p {
+  margin: 0;
+  color: var(--bioaz-text-tertiary);
+  font-size: var(--bioaz-type-body-size);
+  line-height: var(--bioaz-type-body-line);
+}
+.isSpaceHome .spaceMark { width: 96px; height: 72px; }
+.isSpaceHome .spaceKindChip { margin-top: var(--bioaz-space-1); }
+.newTaskHome > .spaceOverview { margin-top: 0; }
 
-/* ---------- 3.5 快捷入口的项目追问 ---------- */
-
-/* 卡片行和它的追问面板共用一个定位上下文：面板绝对定位挂在这里，
-   所以它出现时不占任何一行，下面的输入框一格都不会动。 */
+/* 每种任务只显示一幅线图。以后新增的任务可直接使用模块提供的小图标。 */
 .quickStartZone {
   position: relative;
   display: grid;
   width: 100%;
-  justify-items: center;
+  justify-items: start;
 }
+.isSpaceHome .quickStartZone { justify-items: center; }
+.newTaskIntro .taskExampleGrid {
+  display: grid;
+  width: min(calc(var(--quick-start-count, 4) * 215px), 100%);
+  grid-template-columns: repeat(var(--quick-start-count, 4), minmax(0, 1fr));
+  gap: 0;
+  padding: var(--bioaz-space-2);
+  border-radius: var(--bioaz-radius-container);
+  background: var(--bioaz-surface-subtle);
+  border: 1px solid var(--bioaz-border);
+}
+
+.taskExampleGrid button.bioazUiActionCard {
+  display: grid;
+  position: relative;
+  align-content: start;
+  grid-template-rows: 56px auto;
+  justify-items: start;
+  gap: var(--bioaz-space-4);
+  min-height: 0;
+  padding: var(--bioaz-space-3) var(--bioaz-space-4);
+  border: 0;
+  border-radius: var(--bioaz-radius-control);
+  background: transparent;
+  text-align: left;
+  box-shadow: none;
+  transition: background-color var(--bioaz-motion-standard) ease;
+}
+.taskExampleGrid button.bioazUiActionCard + button::before {
+  display: block;
+  content: "";
+  position: absolute;
+  inset: var(--bioaz-space-3) auto var(--bioaz-space-3) 0;
+  width: 1px;
+  background: var(--bioaz-border);
+  pointer-events: none;
+}
+.taskExampleGrid button > .roleMotif {
+  width: 72px;
+  height: 56px;
+  margin-left: -5px;
+  color: var(--bioaz-brand-ink);
+  pointer-events: none;
+}
+.taskExampleGrid button > .taskExampleTop { display: contents; }
+.taskExampleTop > svg {
+  position: absolute;
+  top: var(--bioaz-space-4);
+  right: var(--bioaz-space-4);
+  color: var(--bioaz-text-tertiary);
+}
+.taskExampleGrid .roleMotif + .taskExampleTop .taskExampleIcon { display: none; }
+.taskExampleGrid .taskExampleIcon { color: var(--bioaz-brand-primary); }
+.taskExampleGrid .taskExampleCopy { display: grid; min-width: 0; overflow-wrap: anywhere; gap: var(--bioaz-space-1); }
+.taskExampleGrid .taskExampleCopy strong {
+  color: var(--bioaz-text-primary);
+  font-size: 15px;
+  line-height: var(--bioaz-type-body-line);
+  font-weight: 600;
+}
+.taskExampleGrid .taskExampleCopy small {
+  color: var(--bioaz-text-tertiary);
+  font-size: var(--bioaz-type-label-size);
+  line-height: 18px;
+  font-weight: 400;
+}
+.taskExampleGrid .bioazUiActionCard:is(:hover, :focus-visible):not(:disabled) {
+  background: var(--bioaz-brand-soft);
+  box-shadow: none;
+  transform: none;
+}
+.taskExampleGrid .bioazUiActionCard:focus-visible:not(:disabled) {
+  outline: 2px solid var(--bioaz-brand-primary);
+  outline-offset: -2px;
+}
+.taskExampleGrid .bioazUiActionCard:is(:hover, :focus-visible):not(:disabled) :is(.taskExampleTop > svg, .taskExampleCopy strong) {
+  color: var(--bioaz-text-selected);
+}
+.taskExampleGrid .bioazUiActionCard:disabled { opacity: .6; filter: grayscale(1); }
+.taskExampleGrid .bioazUiActionCard:disabled .taskExampleCopy small { color: var(--bioaz-text-secondary); }
 
 /* 面板从被点的那张卡「长出来」。
    ----------------------------------------------------------------------
@@ -229,11 +174,13 @@
   z-index: 30;
   display: grid;
   width: min(560px, 100%);
+  overflow-y: auto;
+  overscroll-behavior: contain;
   margin-inline: auto;
-  border: 1px solid var(--bioaz-agent-accent-border, #dcddf2);
+  border: 1px solid var(--bioaz-agent-accent-border);
   border-radius: var(--bioaz-radius-container);
-  background: var(--bioaz-surface, #fff);
-  box-shadow: 0 14px 40px rgba(17, 19, 24, 0.12), 0 2px 6px rgba(17, 19, 24, 0.05);
+  background: var(--bioaz-surface);
+  box-shadow: var(--bioaz-shadow-floating);
   transition:
     transform 420ms cubic-bezier(0.32, 0.72, 0, 1),
     opacity var(--bioaz-motion-standard) linear;
@@ -244,7 +191,7 @@
 .quickStartPromptInner {
   display: grid;
   gap: 10px;
-  padding: 14px 16px;
+  padding: var(--bioaz-space-4);
   transition:
     transform 420ms cubic-bezier(0.32, 0.72, 0, 1),
     opacity 230ms ease-out 125ms;
@@ -265,25 +212,43 @@
   }
 }
 
+.quickStartClose {
+  position: absolute;
+  top: var(--bioaz-space-3);
+  right: var(--bioaz-space-3);
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: var(--bioaz-radius-tool);
+  background: transparent;
+  color: var(--bioaz-text-tertiary);
+  cursor: pointer;
+}
+.quickStartClose:is(:hover, :focus-visible) { color: var(--bioaz-text-primary); background: var(--bioaz-surface-hover); }
 .quickStartPromptInner > p {
+  padding-inline-end: var(--bioaz-space-8);
   display: grid;
   gap: 3px;
   margin: 0;
 }
 
 .quickStartPromptInner > p strong {
-  color: var(--bioaz-text-primary, #272b33);
-  font-size: 13.5px;
-  font-weight: 650;
+  color: var(--bioaz-text-primary);
+  font-size: var(--bioaz-type-body-size);
+  font-weight: 600;
 }
 
 .quickStartPromptInner > p span {
-  color: var(--bioaz-text-tertiary, #7c8593);
+  color: var(--bioaz-text-tertiary);
   font-size: 12px;
 }
 
 .quickStartProjectList {
   display: grid;
+  max-height: min(280px, 35dvh);
+  overflow-y: auto;
   gap: 4px;
 }
 
@@ -296,7 +261,7 @@
   border-radius: var(--bioaz-radius-control);
   background: transparent;
   padding: 0 10px;
-  color: var(--bioaz-text-secondary, #4a5261);
+  color: var(--bioaz-text-secondary);
   font-size: 13px;
   text-align: left;
   cursor: pointer;
@@ -305,100 +270,149 @@
 
 .quickStartProjectList button > svg {
   flex: none;
-  color: var(--bioaz-text-tertiary, #7c8593);
+  color: var(--bioaz-text-tertiary);
 }
 
 .quickStartProjectList button:hover,
 .quickStartProjectList button:focus-visible {
-  border-color: var(--bioaz-agent-accent-border, #dcddf2);
-  background: var(--bioaz-agent-accent-soft, #f3f3fb);
-  color: var(--bioaz-text-primary, #272b33);
+  border-color: var(--bioaz-agent-accent-border);
+  background: var(--bioaz-agent-accent-soft);
+  color: var(--bioaz-text-primary);
   outline: 0;
 }
 
-/* ---------- 4. 项目选择器：留在输入框上方，宽度收成 pill ---------- */
-
-/* 整宽是它现在最大的问题：宽度等于输入框会让人以为两者同级，
-   但它其实是输入框的前置条件。 */
-.newTaskComposerDock > .projectSelector {
-  justify-self: start;
+/* 所属空间和任务描述共享外框。选择器只在确有焦点时显示焦点线。 */
+.newTaskComposerDock {
+  display: grid;
+  position: relative;
+  z-index: 20;
+  margin: 0 auto;
+  width: min(860px, 100%);
+  gap: var(--bioaz-space-2);
 }
-
+.newTaskComposerDock:has(> .projectSelector) {
+  padding: var(--bioaz-space-3);
+  gap: var(--bioaz-space-2);
+  background: var(--bioaz-surface);
+  border: 1px solid var(--bioaz-border-strong);
+  border-radius: var(--bioaz-radius-container);
+  box-shadow: var(--bioaz-shadow-subtle), 0 6px 20px color-mix(in srgb, var(--bioaz-text-primary) 4%, transparent);
+  transition: border-color var(--bioaz-motion-standard) ease, box-shadow var(--bioaz-motion-standard) ease;
+}
+.newTaskComposerDock:has(> .projectSelector):has(textarea:focus) {
+  border-color: var(--bioaz-brand-primary);
+  box-shadow: 0 0 0 3px var(--bioaz-agent-focus-ring);
+}
+.newTaskComposerDock > .newTaskWelcomePrompt:empty { display: none; }
+.newTaskComposerDock > .newTaskWelcomePrompt:not(:empty) {
+  padding: 0 var(--bioaz-space-1);
+  color: var(--bioaz-text-secondary);
+}
+.newTaskComposerDock > .projectSelector { justify-self: start; max-width: 100%; }
 .newTaskComposerDock > .projectSelector > button {
   width: auto;
-  height: 38px;
-  grid-template-columns: 18px auto 16px;
-  padding-inline: 15px;
-  transition:
-    border-color var(--bioaz-motion-standard) var(--bioaz-ease-out-2),
-    background-color var(--bioaz-motion-standard) var(--bioaz-ease-out-2),
-    color var(--bioaz-motion-standard) var(--bioaz-ease-out-2);
-}
-
-/* 菜单原本靠 left:0/right:0 贴合整宽按钮，按钮收窄后跟着按钮左对齐。
-   继续向上展开：下方是输入框（主操作，不能盖），上方是快捷入口
-   —— 此刻你正在选项目，那条备选路径被盖住无所谓。 */
-.newTaskComposerDock > .projectSelector .projectSelectorMenu {
-  right: auto;
-  left: 0;
-  min-width: 260px;
-  transform: none;
-}
-
-/* 未选项目 —— 全屏最亮的元素 */
-.newTaskComposerDock.needsProject > .projectSelector > button {
-  border-color: color-mix(in srgb, var(--bioaz-brand-primary) 32%, transparent);
-  background: color-mix(in srgb, var(--bioaz-brand-primary) 5%, var(--bioaz-surface));
-  color: var(--bioaz-brand-primary);
-  box-shadow: 0 0 0 4px color-mix(in srgb, var(--bioaz-brand-primary) 5%, transparent);
-}
-
-.newTaskComposerDock.needsProject > .projectSelector > button:hover {
-  border-color: color-mix(in srgb, var(--bioaz-brand-primary) 46%, transparent);
-  background: color-mix(in srgb, var(--bioaz-brand-primary) 8%, var(--bioaz-surface));
-}
-
-/* 已选项目 —— 退场，把焦点让给输入框 */
-.newTaskComposerDock:not(.needsProject) > .projectSelector > button {
-  border-color: var(--bioaz-border);
-  background: var(--bioaz-surface);
+  max-width: 100%;
+  height: 32px;
+  grid-template-columns: 16px minmax(0, auto) 14px;
+  padding-inline: 10px;
+  gap: 6px;
+  border: 1px solid transparent;
+  border-radius: var(--bioaz-radius-tool);
+  background: var(--bioaz-surface-hover);
   color: var(--bioaz-text-secondary);
   box-shadow: none;
 }
-
-/* ---------- 5. 输入框聚光 ---------- */
-
-/* 原来的阴影是 0 5px 18px rgba(18,24,38,.045)——4.5% 等于没有。
-   换成双层：一层贴地定形，一层带品牌色的远距辉光负责发光。 */
-.newTaskComposerDock > .newTaskComposer {
-  box-shadow:
-    0 1px 2px color-mix(in srgb, var(--bioaz-text-primary) 5%, transparent),
-    0 14px 34px color-mix(in srgb, var(--bioaz-brand-primary) 8%, transparent);
-  transition:
-    border-color var(--bioaz-motion-standard) var(--bioaz-ease-out-2),
-    box-shadow var(--bioaz-motion-spatial) var(--bioaz-ease-out-2);
+.newTaskComposerDock .projectSelector > button span { font-weight: 500; }
+.newTaskComposerDock.needsProject .projectSelector > button {
+  background: var(--bioaz-brand-soft);
+  color: var(--bioaz-text-selected);
+}
+.newTaskComposerDock .projectSelector:is(.isOpen, :hover) > button {
+  background: var(--bioaz-surface-selected);
+  color: var(--bioaz-text-selected);
+}
+.newTaskComposerDock .projectSelector.hasError > button {
+  color: var(--bioaz-warning);
+  border-color: var(--bioaz-warning-border);
+  background: var(--bioaz-warning-soft);
+}
+.newTaskComposerDock .projectSelector > button:focus-visible {
+  outline: 2px solid var(--bioaz-brand-primary);
+  outline-offset: 2px;
+}
+.newTaskComposerDock .projectSelectorMenu button:focus-visible {
+  outline: 0;
+  color: var(--bioaz-text-selected);
+  background: var(--bioaz-brand-soft);
+}
+.projectSelectorMenu p, .quickStartProjectList p {
+  margin: 0;
+  padding: var(--bioaz-space-2);
+  color: var(--bioaz-text-secondary);
+  font-size: var(--bioaz-type-small-size);
+}
+.newTaskComposerDock .projectSelectorMenu {
+  right: auto;
+  left: 0;
+  min-width: min(280px, calc(100vw - 72px));
+  max-height: min(280px, 36dvh);
+  overflow-y: auto;
+  transform: none;
+  background: var(--bioaz-surface);
+  box-shadow: var(--bioaz-shadow-floating);
+}
+.newTaskComposerDock:has(> .projectSelector) > .workbenchComposer.newTaskComposer {
+  min-height: 48px;
+  border: 0;
+  padding: 0;
+  gap: var(--bioaz-space-2);
+  box-shadow: none;
+  background: transparent;
+  grid-template-columns: 36px minmax(0,1fr) 38px;
+}
+.newTaskComposerDock > .workbenchComposer.newTaskComposer .composerAddButton {
+  width: 34px;
+  height: 34px;
+  border-radius: var(--bioaz-radius-tool);
+}
+.newTaskComposerDock > .workbenchComposer.newTaskComposer > .sendIconButton {
+  width: 38px;
+  height: 38px;
+  border-radius: var(--bioaz-radius-control);
+}
+.newTaskComposerDock .workbenchComposer.newTaskComposer textarea {
+  field-sizing: content;
+  height: auto;
+  max-height: min(140px, 20dvh);
+  overflow-y: auto;
+  line-height: var(--bioaz-type-body-line);
+}
+.newTaskComposerDock .newTaskComposer textarea::placeholder { color: var(--bioaz-text-tertiary); }
+.newTaskComposerDock > .newTaskComposer > .sendIconButton:disabled {
+  background: var(--bioaz-surface-active);
+  color: var(--bioaz-text-tertiary);
 }
 
-/* 没选项目时它还不是主角，辉光收着 */
-.newTaskComposerDock.needsProject > .newTaskComposer {
-  box-shadow: 0 1px 2px color-mix(in srgb, var(--bioaz-text-primary) 4%, transparent);
+@media (max-height: 810px) {
+  .newTaskHome:not(.isConversation) { gap: var(--bioaz-space-6); padding-block: var(--bioaz-space-4); }
+  .newTaskHome:has(> .spaceOverview) { gap: var(--bioaz-space-3); }
+  .isSpaceHome .spaceMark { display: none; }
+  .newTaskIntro > .newTaskHeading { margin-bottom: var(--bioaz-space-6); }
+  .newTaskIntro.isSpaceHome > .newTaskHeading { margin-block: var(--bioaz-space-2) var(--bioaz-space-3); }
+  .taskExampleGrid button.bioazUiActionCard { gap: var(--bioaz-space-2); padding-block: var(--bioaz-space-2); }
 }
-
-.newTaskComposerDock:not(.needsProject) > .newTaskComposer:focus-within {
-  box-shadow:
-    0 1px 2px color-mix(in srgb, var(--bioaz-text-primary) 5%, transparent),
-    0 0 0 3px color-mix(in srgb, var(--bioaz-brand-primary) 6%, transparent),
-    0 18px 44px color-mix(in srgb, var(--bioaz-brand-primary) 13%, transparent);
+@media (max-width: 880px) {
+  .newTaskIntro .taskExampleGrid { grid-template-columns: repeat(min(2, var(--quick-start-count, 4)), minmax(0, 1fr)); gap: var(--bioaz-space-1); }
+  .taskExampleGrid button.bioazUiActionCard + button::before { display: none; }
+  .taskExampleGrid button.bioazUiActionCard { padding: var(--bioaz-space-3); gap: var(--bioaz-space-2); }
 }
-
-/* 空槽也要占位，否则选完项目多出一行会把下面顶下去 */
-.newTaskComposerDock > .newTaskWelcomePrompt {
-  min-height: 20px;
+@media (max-width: 580px) {
+  .newTaskIntro .newTaskHeading h1 { font-size: var(--bioaz-type-page-size); line-height: var(--bioaz-type-page-line); text-align: inherit; }
+  .newTaskHome:not(.isConversation) { align-content: start; }
+  .taskExampleGrid button.bioazUiActionCard { grid-template-columns: 1fr; grid-template-rows: 40px auto; padding: 8px; }
+  .taskExampleGrid button > .roleMotif { width: 52px; height: 40px; }
+  .taskExampleGrid .taskExampleCopy strong { font-size: var(--bioaz-type-body-size); }
 }
-
 @media (prefers-reduced-motion: reduce) {
-  .newTaskComposerDock > .projectSelector > button,
-  .newTaskComposerDock > .newTaskComposer {
-    transition: none;
-  }
+  .newTaskComposerDock:has(> .projectSelector), .taskExampleGrid button.bioazUiActionCard { transition: none; }
 }

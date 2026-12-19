@@ -73,6 +73,8 @@ export type IntentDefinition = {
 };
 
 export type QuickStartDefinition = {
+  /** 仅作首页副标题，prompt 仍由任务入口使用。 */
+  caption?: string;
   id: string;
   label: string;
   prompt: string;

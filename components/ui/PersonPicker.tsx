@@ -1,5 +1,6 @@
 "use client";
 
+import { isComposingKey } from "../../lib/keyboard";
 import { Check, ChevronDown, Search, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { cn } from "../../lib/cn";
@@ -77,14 +78,25 @@ export function PersonPicker({
     listRef.current?.querySelector('[data-cursor="true"]')?.scrollIntoView({ block: "nearest" });
   }, [cursor, open]);
 
-  const pick = (name: string) => { onChange(name); setOpen(false); setKeyword(""); };
+  const pick = (name: string) => {
+    onChange(name);
+    setOpen(false);
+    setKeyword("");
+    ref.current?.querySelector<HTMLButtonElement>(".personPickerField")?.focus({ preventScroll: true });
+  };
 
   const onKeyDown = (event: React.KeyboardEvent) => {
-    if (event.key === "ArrowDown") { event.preventDefault(); setCursor((i) => Math.min(i + 1, candidates.length - 1)); }
+    // 收起时保留触发按钮自身的 Enter / Space 语义。
+    if (!open || isComposingKey(event.nativeEvent)) return;
+    if (event.key === "ArrowDown" && candidates.length) { event.preventDefault(); setCursor((i) => Math.min(i + 1, candidates.length - 1)); }
     if (event.key === "ArrowUp") { event.preventDefault(); setCursor((i) => Math.max(i - 1, 0)); }
-    if (event.key === "Enter" && candidates[cursor]) { event.preventDefault(); pick(candidates[cursor].name); }
+    if (event.key === "Enter" && event.target === searchRef.current && candidates[cursor]) { event.preventDefault(); pick(candidates[cursor].name); }
     /* Esc 归这一层：外面那层(交接卡、弹窗)不该因为你想收起一个下拉就跟着关掉。 */
-    if (event.key === "Escape" && open) { event.stopPropagation(); setOpen(false); }
+    if (event.key === "Escape") {
+      event.stopPropagation();
+      setOpen(false);
+      ref.current?.querySelector<HTMLButtonElement>(".personPickerField")?.focus({ preventScroll: true });
+    }
   };
 
   const selected = people.find((person: InboxAccount) => person.name === value);
@@ -120,18 +132,19 @@ export function PersonPicker({
       ) : null}
 
       {open ? (
-        <div className="personPickerPanel" role="listbox" aria-label="选择同事">
+        <div className="personPickerPanel">
           <label className="personPickerSearch">
             <Search size={13} aria-hidden="true" />
             <input
               ref={searchRef}
+              aria-label="搜索姓名、岗位或邮箱"
               value={keyword}
               placeholder="搜索姓名、岗位或邮箱"
               onChange={(event) => setKeyword(event.target.value)}
             />
           </label>
 
-          <div className="personPickerList" ref={listRef}>
+          <div className="personPickerList" ref={listRef} role="listbox" aria-label="选择同事">
             {groups.map(([team, members]) => (
               <div className="personPickerGroup" key={team}>
                 <span>{team}</span>

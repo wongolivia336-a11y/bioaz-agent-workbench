@@ -1,5 +1,6 @@
 "use client";
 
+import { isComposingKey } from "../../lib/keyboard";
 import { Eye, FileSpreadsheet, FileText, Send } from "lucide-react";
 import { useEffect, useRef, type ReactNode } from "react";
 import { ComposerChipTray, formatParamValue, ParameterTaskCard, splitRepeat, type ParamField } from "../../components/params";
@@ -259,7 +260,7 @@ export function TumorComposer({
             value={text}
             onChange={(event) => setText(event.target.value)}
             onKeyDown={(event) => {
-              if (event.key === "Enter") onSend();
+              if (!isComposingKey(event.nativeEvent) && event.key === "Enter") onSend();
               // 光标在空输入框上按退格，删掉最后一个 chip——chip 多到要折叠时，
               // 逐个去点那个叉号是最烦的一件事
               if (event.key === "Backspace" && !text && draftTabs.length) {

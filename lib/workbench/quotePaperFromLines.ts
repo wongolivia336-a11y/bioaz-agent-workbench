@@ -2,6 +2,7 @@ import { quoteItems, quoteMeta, quoteParams, quoteSubtotals, type QuoteItem, typ
 import {
   adjustedTotal,
   effectiveStatus,
+  lineAmount,
   lineUnitPrice,
   quoteLineStatusLabels,
   categoryOf,
@@ -24,7 +25,7 @@ import {
  */
 export type QuotePaperData = {
   meta: typeof quoteMeta;
-  items: QuoteItem[];
+  items: (QuoteItem & { amount?: number })[];
   params: QuoteParam[];
   subtotals: QuoteSubtotal[];
 };
@@ -62,7 +63,7 @@ export function quotePaperFromLines(
   }, 0);
   /* 折扣和其他费用作用在合计上：Discounted / Total 是调整后的数 */
   const finalTotal = adjustedTotal(withManual.total, adjustments);
-  const items: QuoteItem[] = lines.map((line) => {
+  const items: QuotePaperData["items"] = lines.map((line) => {
     const manual = manualPrices[line.id];
     const status = effectiveStatus(line, manual);
     const priced = status === "priced";
@@ -74,6 +75,7 @@ export function quotePaperFromLines(
       category: quoteCategoryLabels[categoryOf(line)],
       item: `${line.service} × ${line.qty.toLocaleString("zh-CN")} ${line.unit}`,
       description: [quotePackageLabels[line.package], ...parts].filter((part, index) => index === 0 ? line.package !== "animal" && line.package !== "report" : Boolean(part)).join(" · "),
+      amount: lineAmount(line, manual),
       unitPrice: priced ? lineUnitPrice(line, manual) : undefined,
       note: manual
         ? `${manual.by} 手动单价${line.catalogPrice !== undefined ? ` · 价目表 ${line.catalogPrice.toLocaleString("zh-CN")}` : ""}`

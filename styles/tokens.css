@@ -1,63 +1,73 @@
 :root {
-  /* 动作色：确认、提交、上传等主操作一律用它。附录 A.2 规定主按钮为黑，
-     不要改回品牌蓝——品牌蓝在大面积填充时会盖过内容。 */
-  --bioaz-action-primary: #17191e;
-  --bioaz-action-primary-hover: #050608;
+  /* Foundation · 核对数据时，蓝色只指示下一步、当前对象和依据。 */
+  --bioaz-brand-primary: #2e58ce;
+  --bioaz-brand-rgb: 46, 88, 206;
+  --bioaz-brand-primary-hover: #2246ae;
+  --bioaz-brand-ink: #192e66;
+  --bioaz-brand-soft: #edf2ff;
+  --bioaz-brand-border: #cbd9fa;
+  --bioaz-brand-tint: #a9bff5;
+  --bioaz-action-primary: var(--bioaz-brand-primary);
+  --bioaz-action-primary-hover: var(--bioaz-brand-primary-hover);
+  --bioaz-agent-accent: var(--bioaz-brand-primary);
+  --bioaz-agent-accent-soft: var(--bioaz-brand-soft);
+  --bioaz-agent-accent-border: var(--bioaz-brand-border);
+  --bioaz-agent-focus-ring: rgba(var(--bioaz-brand-rgb), 0.14);
 
-  /* 品牌色：仅限 Logo 与极少数品牌级入口。不要用作默认按钮底色。 */
-  --bioaz-brand-primary: #2900ff;
-  --bioaz-brand-primary-hover: #2100cc;
-  --bioaz-agent-accent: #5c60b8;
-  --bioaz-agent-accent-soft: #f3f3fb;
-  --bioaz-agent-accent-border: #dcddf2;
-  --bioaz-agent-focus-ring: rgba(92, 96, 184, 0.16);
-
-  --bioaz-text-primary: #111318;
-  --bioaz-text-secondary: #5f6875;
-  --bioaz-text-tertiary: #7c8593;
-  --bioaz-text-disabled: #9aa3af;
-  /* 深色底上的文字：主按钮里的字、深色 chip、悬浮提示。
-     它今天的值跟 --bioaz-surface 一模一样，但**不是同一个东西**——
-     表面色以后可能调成米白，而深色底上的字必须一直是纯白。
-     写成 var(--bioaz-surface) 视觉上今天没差，语义上已经错了，
-     而错在哪儿要等有人改令牌那天才暴露。
-     这一条是为了那 117 处 `color: #fff` 补的：它们以前无处可归。 */
+  --bioaz-text-primary: #191d26;
+  --bioaz-text-secondary: #484f5d;
+  --bioaz-text-tertiary: #646d7d;
+  --bioaz-text-disabled: #969eab;
   --bioaz-text-inverse: #ffffff;
-
-  --bioaz-canvas: #f7f8fa;
+  --bioaz-canvas: #f6f7f8;
   --bioaz-surface: #ffffff;
-  --bioaz-surface-subtle: #fafbfc;
-  --bioaz-surface-hover: #f5f7fa;
-  --bioaz-surface-active: #eef0f3;
-  --bioaz-border: #e7eaf0;
-  --bioaz-border-strong: #d7dce5;
+  --bioaz-surface-subtle: #fafafb;
+  --bioaz-surface-hover: #f3f5f8;
+  --bioaz-surface-active: #e9ecf2;
+  --bioaz-border: #e4e6ea;
+  --bioaz-border-strong: #d0d5de;
+  --bioaz-border-subtle: #edf0f4;
+  --bioaz-surface-selected: #e6edff;
+  --bioaz-text-selected: var(--bioaz-brand-primary-hover);
 
-  --bioaz-success: #60756a;
-  --bioaz-success-soft: #f4f7f5;
-  --bioaz-warning: #7b705a;
-  --bioaz-warning-soft: #f8f6f1;
-  --bioaz-danger: #876b68;
-  --bioaz-danger-soft: #f8f4f3;
-  --bioaz-info: var(--bioaz-agent-accent);
-  --bioaz-info-soft: var(--bioaz-agent-accent-soft);
+  /* 操作结果与待办，文字和对应浅底一起使用 */
+  --bioaz-success: #176b53;
+  --bioaz-success-rgb: 23, 107, 83;
+  --bioaz-success-soft: #eaf6f0;
+  --bioaz-success-border: color-mix(in srgb, var(--bioaz-success) 23%, var(--bioaz-surface));
+  --bioaz-warning: #8b550e;
+  --bioaz-warning-rgb: 139, 85, 14;
+  --bioaz-warning-soft: #fff4e1;
+  --bioaz-warning-border: color-mix(in srgb, var(--bioaz-warning) 23%, var(--bioaz-surface));
+  --bioaz-danger: #ad3b3a;
+  --bioaz-danger-rgb: 173, 59, 58;
+  --bioaz-danger-soft: #fdf0ee;
+  --bioaz-danger-border: color-mix(in srgb, var(--bioaz-danger) 23%, var(--bioaz-surface));
+  --bioaz-info: var(--bioaz-brand-primary);
+  --bioaz-info-soft: var(--bioaz-brand-soft);
+  --bioaz-info-border: var(--bioaz-brand-border);
 
-  /* 状态 chip 专用：取值来自各模块实测渲染色，收敛此前散落 43 处的硬编码。
-     与上面的 --bioaz-success/warning/danger 不同——那组是低饱和的语义强调色，
-     用于文字与图标；这组是 chip 的底色/前景对，对比度按 chip 尺寸调过。 */
-  --bioaz-status-neutral: #6b7280;
-  --bioaz-status-neutral-soft: #f3f4f6;
-  --bioaz-status-running: #5c60b8;
-  --bioaz-status-running-soft: rgba(92, 96, 184, 0.08);
-  --bioaz-status-warning: #92400e;
-  --bioaz-status-warning-soft: #fef3c7;
-  --bioaz-status-success: #065f46;
-  --bioaz-status-success-soft: #d1fae5;
-  --bioaz-status-danger: #991b1b;
-  --bioaz-status-danger-soft: #fee2e2;
+  --bioaz-diff-changed: var(--bioaz-warning);
+  --bioaz-diff-changed-soft: var(--bioaz-warning-soft);
+  --bioaz-diff-added: var(--bioaz-success);
+  --bioaz-diff-added-soft: var(--bioaz-success-soft);
+  --bioaz-diff-removed: var(--bioaz-danger);
+  --bioaz-diff-removed-soft: var(--bioaz-danger-soft);
 
-  --bioaz-radius-tool: 8px;
-  --bioaz-radius-control: 12px;
-  --bioaz-radius-container: 16px;
+  --bioaz-status-neutral: var(--bioaz-text-secondary);
+  --bioaz-status-neutral-soft: var(--bioaz-surface-hover);
+  --bioaz-status-running: var(--bioaz-info);
+  --bioaz-status-running-soft: var(--bioaz-info-soft);
+  --bioaz-status-warning: var(--bioaz-warning);
+  --bioaz-status-warning-soft: var(--bioaz-warning-soft);
+  --bioaz-status-success: var(--bioaz-success);
+  --bioaz-status-success-soft: var(--bioaz-success-soft);
+  --bioaz-status-danger: var(--bioaz-danger);
+  --bioaz-status-danger-soft: var(--bioaz-danger-soft);
+
+  --bioaz-radius-tool: 6px;
+  --bioaz-radius-control: 8px;
+  --bioaz-radius-container: 12px;
   --bioaz-radius-full: 999px;
 
   --bioaz-space-1: 4px;
@@ -71,7 +81,7 @@
   --bioaz-space-12: 48px;
   --bioaz-space-16: 64px;
 
-  --bioaz-font-sans: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+  --bioaz-font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", sans-serif;
   --bioaz-type-display-size: 32px;
   --bioaz-type-display-line: 40px;
   --bioaz-type-page-size: 24px;
@@ -86,13 +96,8 @@
   --bioaz-type-label-line: 16px;
 
   --bioaz-shadow-subtle: 0 1px 2px rgba(17, 19, 24, 0.04);
-  --bioaz-shadow-floating: 0 12px 32px rgba(17, 19, 24, 0.08);
+  --bioaz-shadow-floating: 0 2px 6px rgba(24, 29, 38, .04), 0 12px 32px rgba(24, 29, 38, .08);
   --bioaz-shadow-overlay: 0 24px 80px rgba(17, 19, 24, 0.12);
-  --bioaz-shadow-action-glow:
-    0 8px 24px rgba(17, 19, 24, 0.06),
-    0 0 0 3px rgba(92, 96, 184, 0.08),
-    0 0 24px rgba(92, 96, 184, 0.1);
-
   --bioaz-motion-fast: 120ms;
   --bioaz-motion-standard: 160ms;
   --bioaz-motion-spatial: 220ms;

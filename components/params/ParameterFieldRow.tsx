@@ -1,5 +1,6 @@
 "use client";
 
+import { isComposingKey } from "../../lib/keyboard";
 import { Check, Plus, X } from "lucide-react";
 import { useState } from "react";
 import { CompactSelect } from "../workbench-shell/ShellControls";
@@ -114,7 +115,7 @@ function OptionsControl({ field, value, values, onChange }: {
           onBlur={commit}
           onChange={(event) => setCustomValue(event.target.value)}
           onKeyDown={(event) => {
-            if (event.key === "Enter") commit();
+            if (!isComposingKey(event.nativeEvent) && event.key === "Enter") commit();
             if (event.key === "Escape") {
               /* 全屏时 Esc 是关弹窗的。这里必须拦住，否则想取消一个自定义输入，
                  会连整张弹窗一起关掉——把人填到一半的东西收走。 */
@@ -258,7 +259,7 @@ function MultiControl({ field, value, values, onChange }: {
             placeholder={field.placeholder ?? "输入并回车添加"}
             onChange={(event) => setCustomValue(event.target.value)}
             onKeyDown={(event) => {
-              if (event.key !== "Enter") return;
+              if (isComposingKey(event.nativeEvent) || event.key !== "Enter") return;
               event.preventDefault();
               addCustom();
             }}

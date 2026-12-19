@@ -1,24 +1,24 @@
 /* UI/UX review layer: a small, explicit system that gradually replaces legacy overrides. */
 :root {
-  --review-brand: #2f22d3;
-  --review-brand-hover: #2418b8;
-  --review-brand-soft: #f3f2ff;
-  --review-canvas: #f7f8fa;
-  --review-surface: #ffffff;
-  --review-surface-subtle: #f9fafb;
-  --review-ink: #16181d;
-  --review-body: #505866;
-  --review-muted: #7c8593;
-  --review-line: #e5e8ed;
-  --review-line-strong: #d7dce3;
-  --review-success: #49705d;
-  --review-warning: #806b45;
-  --review-danger: #8b5552;
-  --review-radius-sm: 8px;
-  --review-radius-md: 12px;
-  --review-radius-lg: 18px;
-  --review-focus: 0 0 0 3px rgba(47, 34, 211, .14);
-  --review-shadow-float: 0 18px 48px rgba(18, 24, 38, .10);
+  --review-brand: var(--bioaz-brand-primary);
+  --review-brand-hover: var(--bioaz-brand-primary-hover);
+  --review-brand-soft: var(--bioaz-brand-soft);
+  --review-canvas: var(--bioaz-canvas);
+  --review-surface: var(--bioaz-surface);
+  --review-surface-subtle: var(--bioaz-surface-subtle);
+  --review-ink: var(--bioaz-text-primary);
+  --review-body: var(--bioaz-text-secondary);
+  --review-muted: var(--bioaz-text-tertiary);
+  --review-line: var(--bioaz-border);
+  --review-line-strong: var(--bioaz-border-strong);
+  --review-success: var(--bioaz-success);
+  --review-warning: var(--bioaz-warning);
+  --review-danger: var(--bioaz-danger);
+  --review-radius-sm: var(--bioaz-radius-tool);
+  --review-radius-md: var(--bioaz-radius-control);
+  --review-radius-lg: var(--bioaz-radius-container);
+  --review-focus: 0 0 0 3px var(--bioaz-agent-focus-ring);
+  --review-shadow-float: var(--bioaz-shadow-floating);
   --review-ease: cubic-bezier(.22, 1, .36, 1);
 }
 
@@ -27,14 +27,14 @@ body { background: var(--review-canvas); color: var(--review-ink); font-feature-
 button, input, textarea, select { color: inherit; }
 button { -webkit-tap-highlight-color: transparent; }
 :where(button, a, [role="button"]):focus-visible { outline: none; box-shadow: var(--review-focus); }
-:where(input, textarea, select):focus-visible { outline: 2px solid rgba(47, 34, 211, .34); outline-offset: 1px; }
-::selection { background: rgba(47, 34, 211, .14); }
+:where(input, textarea, select):focus-visible { outline: 2px solid var(--bioaz-brand-border); outline-offset: 1px; }
+::selection { background: var(--bioaz-brand-soft); }
 
 /* Stable product frame */
 .dmpkShell { background: var(--review-canvas); }
 .sidebar {
   border-right-color: var(--review-line);
-  background: #fbfbfc;
+  background: var(--bioaz-canvas);
   padding: 16px 12px 12px;
 }
 .brand { margin: 0 8px 16px; font-size: 20px; letter-spacing: -.01em; }
@@ -42,14 +42,14 @@ button { -webkit-tap-highlight-color: transparent; }
 .sidebarActions { margin-bottom: 18px; }
 /* 40px 高的主按钮属于控件层，不是小件层 */
 .newChat { height: 40px; border-color: var(--review-line-strong); border-radius: var(--bioaz-radius-control); box-shadow: none; }
-.newChat:hover { border-color: #b9b4ed; box-shadow: none; transform: none; }
-.workspaceViewRow, .pinnedProjectRow, .sidebarTaskRow { border-radius: var(--bioaz-radius-tool); }
-.workspaceViewRow.active, .chatRow.active, .sidebarTaskRow.active { background: #eeeff2; color: var(--review-ink); }
+.newChat:hover { border-color: var(--bioaz-brand-border); box-shadow: none; transform: none; }
+.workspaceViewRow, .sidebarTaskRow { border-radius: var(--bioaz-radius-tool); }
+.workspaceViewRow.active, .chatRow.active, .sidebarTaskRow.active { background: var(--bioaz-surface-selected); color: var(--review-ink); }
 /* 停在空间首页时，空间那一行也算「当前位置」——跟任务行同一种亮法。 */
-.projectRow.active, .projectRowWrap:hover .projectRow.active { background: #eeeff2; }
+.projectRow.active, .projectRowWrap:hover .projectRow.active { background: var(--bioaz-surface-selected); }
 .projectRow.active strong { color: var(--review-ink); }
 .dmpkShell .sidebar .workspaceViewRow.active::before,
-.dmpkShell .sidebar .chatRow.active::before { background: #2a2d33; }
+.dmpkShell .sidebar .chatRow.active::before { background: var(--bioaz-brand-primary); }
 .account { border-top-color: var(--review-line); }
 /* position/z-index 不是装饰：backdrop-filter 会让 .topbar 自成一个层叠上下文，
    而它是 static，于是整棵子树（包括版本下拉这种浮层）被压在任何 position:relative
@@ -82,81 +82,17 @@ button { -webkit-tap-highlight-color: transparent; }
   padding: clamp(24px, 4vw, 56px) clamp(24px, 5vw, 72px) clamp(24px, 4vh, 40px);
 }
 .newTaskHome::before { display: none; }
-.newTaskIntro { width: min(1040px, 100%); padding: 16px 0 40px; transform: none; }
-.logoAwakening { width: 68px; height: 68px; }
-.logoAwakening svg { width: 60px; height: 60px; filter: none; }
-.newTaskHeading { display: grid; justify-items: center; max-width: 650px; margin: 13px 0 30px; text-align: center; }
-.newTaskHeading > span { color: var(--review-brand); font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
-.newTaskIntro .newTaskHeading h1 { margin: 8px 0 10px; color: var(--review-ink); font-size: clamp(30px, 3vw, 42px); font-weight: 620; letter-spacing: -.035em; line-height: 1.16; }
-.newTaskHeading p { max-width: 590px; margin: 0; color: var(--review-body); font-size: 14px; line-height: 1.65; }
-.taskExampleGrid { width: min(1040px, 100%); gap: 10px; }
-.taskExampleGrid button {
-  min-height: 118px;
-  gap: 22px;
-  border-color: var(--review-line);
-  border-radius: var(--bioaz-radius-control);
-  background: rgba(255, 255, 255, .92);
-  padding: 15px;
-  box-shadow: none;
-}
-.taskExampleGrid button::before { display: none; }
-.taskExampleGrid button > * { position: relative; z-index: 1; }
-/* 右下角的角色底纹：绝对定位、压在所有内容下面、几乎看不见的灰。
-   hover 深一档但仍是灰——这一屏的紫只留给图标 hover 那一下。 */
-.taskExampleGrid button > .roleMotif { position: absolute; z-index: 0; right: 10px; bottom: 6px; width: 70px; height: 56px; color: var(--review-line); pointer-events: none; transition: color var(--bioaz-motion-spatial) var(--review-ease); }
-.taskExampleGrid button:not(:disabled):hover > .roleMotif { color: var(--review-line-strong); }
-.taskExampleGrid button:disabled > .roleMotif { color: var(--review-line); }
-/* 扫过卡边的那道光：原来峰值 .82 的品牌紫，一 hover 像通了电。压到 .26，
-   它就退成一缕反光，而不是一道霓虹。 */
-.taskExampleGrid button:not(:disabled)::after {
-  position: absolute;
-  z-index: 0;
-  inset: -1px;
-  border: 1px solid transparent;
-  border-radius: inherit;
-  background: linear-gradient(112deg, transparent 14%, rgba(47,34,211,.05) 36%, rgba(47,34,211,.26) 50%, rgba(47,34,211,.06) 64%, transparent 86%) border-box;
-  opacity: 0;
-  pointer-events: none;
-  content: "";
-  -webkit-mask: linear-gradient(#000 0 0) padding-box, linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask-composite: exclude;
-  transform: translateX(-72%);
-}
-.taskExampleGrid button:not(:disabled):hover::after { animation: reviewCardEdgePass 720ms var(--review-ease) both; }
-/* hover 边框不再偏紫（#c6c2ed），用中性的深一档线色；抬起和投影照旧。 */
-.taskExampleGrid button:hover, .taskExampleGrid button:focus-visible { border-color: var(--review-line-strong); box-shadow: 0 8px 20px rgba(20, 24, 36, .055); transform: translateY(-1px); }
-.taskExampleGrid button:disabled { background: rgba(247, 248, 250, .8); opacity: .64; }
-.taskExampleTop { display: flex; align-items: center; justify-content: space-between; color: var(--review-muted); }
-/* 图标方块：静态是灰字，hover 才上品牌紫——四个紫图标一字排开，是这一屏发油的主因。
-   底色和边框色由后加载的 new-task-home.css（5% / 10% 品牌色）定，这里不重复写。 */
-.taskExampleIcon { position: relative; display: grid; width: 32px; height: 32px; place-items: center; overflow: hidden; border: 1px solid var(--review-line); border-radius: var(--bioaz-radius-tool); color: var(--review-body); transition: border-color var(--bioaz-motion-spatial) var(--review-ease), background-color var(--bioaz-motion-spatial) var(--review-ease), color var(--bioaz-motion-spatial) var(--review-ease); }
-.taskExampleIcon::after { position: absolute; right: 4px; bottom: 4px; width: 6px; height: 6px; border: 1px solid rgba(80,88,102,.4); border-radius: 2px; content: ""; transition: border-color var(--bioaz-motion-spatial) var(--review-ease); }
-.taskExampleGrid button[data-ability="tumor-report"] .taskExampleIcon::after { width: 9px; height: 3px; border-width: 1px 0; border-radius: 0; }
-.taskExampleGrid button[data-ability="tumor-quotation"] .taskExampleIcon::after { width: 7px; height: 7px; border-radius: 50%; }
-.taskExampleGrid button[data-ability="qa-review"] .taskExampleIcon::after { width: 7px; height: 4px; border-width: 0 0 1px 1px; border-radius: 0; transform: rotate(-45deg); }
-.taskExampleGrid button:not(:disabled):hover .taskExampleIcon, .taskExampleGrid button:focus-visible .taskExampleIcon { border-color: rgba(47,34,211,.14); background: #f4f3ff; color: var(--review-brand); }
-.taskExampleGrid button:not(:disabled):hover .taskExampleIcon::after, .taskExampleGrid button:focus-visible .taskExampleIcon::after { border-color: rgba(47,34,211,.35); }
-.taskExampleGrid button:disabled .taskExampleIcon { border-color: #e5e8ed; background: #f0f2f5; color: #8f98a5; }
-.taskExampleGrid button:disabled .taskExampleIcon::after { border-color: #b9c0ca; }
-.taskExampleCopy { gap: 4px; }
-.taskExampleGrid strong { color: #272b33; font-size: 13.5px; font-weight: 620; }
-.taskExampleGrid small { color: var(--review-muted); font-size: 11.5px; }
-.newTaskComposerDock { width: min(860px, 100%); gap: 7px; }
-/* 空间首页多一块「空间概览」在输入框下面。.newTaskHome 是两行网格（intro / dock），
-   第三个孩子会掉进隐式轨道——多一个孩子就多声明一行。 */
-.newTaskHome:has(> .spaceOverview) { grid-template-rows: minmax(0, 1fr) auto auto; }
 .newTaskWelcomePrompt { min-height: 18px; color: var(--review-muted); font-size: 12px; }
 .projectSelector > button { height: 44px; border-color: var(--review-line); border-radius: var(--bioaz-radius-tool); background: rgba(255,255,255,.82); box-shadow: none; }
 .projectSelector > button:hover { border-color: var(--review-line-strong); background: var(--bioaz-canvas); box-shadow: none; }
-.projectSelector.isOpen > button { border-color: #aaa3e5; box-shadow: var(--review-focus); }
+.projectSelector.isOpen > button { border-color: var(--bioaz-brand-primary); box-shadow: var(--review-focus); }
 .newTaskComposer { min-height: 88px; border-color: var(--review-line-strong); border-radius: var(--bioaz-radius-container); background: var(--bioaz-surface); box-shadow: 0 5px 18px rgba(18, 24, 38, .045); }
-.newTaskComposer:focus-within { border-color: #aaa3e5; box-shadow: var(--review-focus), 0 8px 22px rgba(18, 24, 38, .055); }
+.newTaskComposer:focus-within { border-color: var(--bioaz-brand-primary); box-shadow: var(--review-focus), 0 1px 2px rgba(18, 24, 38, .04); }
 .workbenchComposer:focus-within,
 .sidebarSearch:focus-within,
 .knowledgeSearch:focus-within,
 .workspaceAssistantComposer:focus-within {
-  border-color: #aaa3e5;
+  border-color: var(--bioaz-brand-primary);
   box-shadow: var(--review-focus);
 }
 :where(.workbenchComposer, .newTaskComposer, .sidebarSearch, .knowledgeSearch, .workspaceAssistantComposer) :is(input, textarea):focus-visible {
@@ -164,10 +100,10 @@ button { -webkit-tap-highlight-color: transparent; }
   box-shadow: none;
 }
 .newTaskComposer textarea { color: var(--review-ink); line-height: 1.55; }
-.newTaskComposer textarea::placeholder { color: #9299a5; }
+.newTaskComposer textarea::placeholder { color: var(--bioaz-text-tertiary); }
 .sendIconButton { background: var(--bioaz-action-primary); color: var(--bioaz-text-inverse); }
 .sendIconButton:hover:not(:disabled) { background: var(--bioaz-action-primary-hover); }
-.sendIconButton:disabled { background: #c9ced5; color: var(--bioaz-text-inverse); }
+.sendIconButton:disabled { background: var(--bioaz-border-strong); color: var(--bioaz-text-inverse); }
 
 /* Repeated work surfaces share one density and state grammar */
 :where(.rightPanelCard, .warningDecision, .artifactCard, .thinkingCard, .dispatchConfirmCard) {
@@ -175,13 +111,13 @@ button { -webkit-tap-highlight-color: transparent; }
   border-radius: var(--review-radius-lg);
   box-shadow: none;
 }
-:where(.primaryButton, .compactPrimaryButton) { background: var(--bioaz-action-primary); border-color: #17191e; color: var(--bioaz-text-inverse); }
-:where(.primaryButton, .compactPrimaryButton):hover:not(:disabled) { background: var(--bioaz-action-primary-hover); border-color: #050608; }
-:where(.primaryButton, .compactPrimaryButton):disabled { background: #c9ced5; border-color: #c9ced5; color: var(--bioaz-text-inverse); }
+:where(.primaryButton, .compactPrimaryButton) { background: var(--bioaz-action-primary); border-color: var(--bioaz-text-primary); color: var(--bioaz-text-inverse); }
+:where(.primaryButton, .compactPrimaryButton):hover:not(:disabled) { background: var(--bioaz-action-primary-hover); border-color: var(--bioaz-text-primary); }
+:where(.primaryButton, .compactPrimaryButton):disabled { background: var(--bioaz-border-strong); border-color: var(--bioaz-border-strong); color: var(--bioaz-text-inverse); }
 :where(.secondaryButton, .iconButton, .artifactActionButton, .previewIconOnlyButton) { border-color: var(--review-line-strong); box-shadow: none; }
 :where(.secondaryButton, .iconButton, .artifactActionButton, .previewIconOnlyButton):hover { border-color: var(--review-line-strong); background: #f2f3f5; color: var(--review-ink); }
 .warningDecisionHeader > small, .requiredTag { border-color: var(--review-line); background: var(--review-surface-subtle); color: var(--review-muted); }
-.decisionRow:hover { border-color: #c8c4ec; background: #fcfcff; }
+.decisionRow:hover { border-color: var(--bioaz-brand-border); background: var(--bioaz-surface-subtle); }
 .decisionRow.done { background: #f6f8f7; }
 .artifactCard:hover { border-color: var(--review-line-strong); box-shadow: 0 7px 18px rgba(18, 24, 38, .05); transform: translateY(-1px); }
 .artifactStack .artifactActions { display: grid; grid-auto-flow: column; grid-auto-columns: 34px; align-content: center; gap: 6px; }
@@ -216,13 +152,6 @@ button { -webkit-tap-highlight-color: transparent; }
 .persistentParameterCard.isConfirmed .persistentParameterToggle { min-height: 46px; background: #fbfcfb; }
 .persistentParameterCard.isConfirmed .persistentParameterToggle:hover { background: #f4f6f4; }
 .persistentParameterCard.isConfirmed .persistentParameterToggle > span:first-child svg { color: var(--review-success); }
-.legacyComposerStack .requirementChip.ok { border-color: #dce6e0; background: #f3f7f4; color: var(--review-success); }
-.legacyComposerStack .validationStartButton { display: inline-flex; width: auto; min-width: 112px; gap: 6px; padding: 0 14px; border-radius: var(--bioaz-radius-control); }
-.legacyComposerStack .validationStartButton span { font-size: 12px; font-weight: 650; white-space: nowrap; }
-.legacyComposerStack .composer.workbenchComposer:has(.validationStartButton) {
-  grid-template-columns: 44px minmax(0, 1fr) auto;
-}
-
 /* Preserve conversational hierarchy when a completed coworker session is handed off. */
 .dmpkConversation { gap: 24px; }
 .dmpkConversation > .userBubble { margin-block: 6px 2px; }
@@ -245,7 +174,7 @@ button { -webkit-tap-highlight-color: transparent; }
 .dmpkConversation .priorSessionEntries p.user {
   max-width: min(620px, 72%);
   border: 1px solid var(--review-line);
-  border-radius: 14px 14px 4px 14px;
+  border-radius: var(--bioaz-radius-container) var(--bioaz-radius-container) var(--bioaz-radius-tool) var(--bioaz-radius-container);
   background: var(--review-surface-subtle);
   padding: 10px 14px;
   color: var(--review-ink);
@@ -393,7 +322,7 @@ button { -webkit-tap-highlight-color: transparent; }
   font-size: 12px;
 }
 .assistantContextBar .compactSelectMenu button:hover { background: var(--bioaz-surface-hover); color: var(--review-ink); }
-.assistantContextBar .compactSelectMenu button.active { background: #eef1f5; color: var(--review-ink); font-weight: 680; }
+.assistantContextBar .compactSelectMenu button.active { background: var(--bioaz-surface-active); color: var(--review-ink); font-weight: 680; }
 .assistantContextBar .compactSelectMenu button span {
   display: block;
   overflow: hidden;
@@ -488,51 +417,24 @@ button { -webkit-tap-highlight-color: transparent; }
   from { opacity: 0; transform: translateY(10px) scale(.995); }
   to { opacity: 1; transform: translateY(0) scale(1); }
 }
-@keyframes reviewCardEdgePass {
-  0% { opacity: 0; transform: translateX(-72%); }
-  18% { opacity: 1; }
-  82% { opacity: 1; }
-  100% { opacity: 0; transform: translateX(72%); }
-}
-
-/* File assistant is the only persistent surface allowed to use diffuse brand motion. */
+/* Expanded file assistance uses the same quiet surface treatment as the rest of the workbench. */
 .ambientFileAssistant::before {
-  inset: 34px -54px -34px;
-  background: radial-gradient(ellipse at center, rgba(47,34,211,.19), rgba(47,34,211,.07) 44%, transparent 72%);
-  filter: blur(22px);
+  display: none;
+  content: none;
 }
-.ambientFileAssistant[data-expanded="true"]::before { opacity: .58; }
 .ambientComposerFrame { isolation: isolate; }
 .ambientComposerFrame::before {
-  position: absolute;
-  z-index: 0;
-  inset: 0;
-  border: 1px solid transparent;
-  border-radius: inherit;
-  background: linear-gradient(105deg, rgba(47,34,211,.08), rgba(47,34,211,.52), rgba(47,34,211,.1)) border-box;
-  opacity: 0;
-  pointer-events: none;
-  content: "";
-  -webkit-mask: linear-gradient(#000 0 0) padding-box, linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask-composite: exclude;
-  transform: translateX(-55%);
+  display: none;
+  content: none;
 }
 .ambientFileAssistant[data-expanded="true"] .ambientComposerFrame {
-  box-shadow: 0 14px 36px rgba(18,24,38,.08), 0 0 0 1px rgba(47,34,211,.16), 0 0 24px rgba(47,34,211,.09);
+  border-color: var(--bioaz-brand-border);
+  box-shadow: var(--bioaz-shadow-subtle);
 }
-.ambientFileAssistant[data-expanded="true"] .ambientComposerFrame::before { animation: reviewAssistantEdgePass 1400ms var(--review-ease) 180ms both; }
 .ambientComposerFrame > * { z-index: 1; }
 .ambientComposerSend { background: var(--bioaz-action-primary); color: var(--bioaz-text-inverse); opacity: 1; }
 .ambientComposerSend:not(:disabled):hover { background: var(--bioaz-action-primary-hover); }
 .ambientComposerSend:disabled { background: var(--bioaz-surface-active); color: #7b8491; opacity: 1; }
-@keyframes reviewAssistantEdgePass {
-  0% { opacity: 0; transform: translateX(-55%); }
-  18% { opacity: .88; }
-  72% { opacity: .88; }
-  100% { opacity: .28; transform: translateX(0); }
-}
-
 @media (max-width: 1179px) {
   .newTaskIntro { padding-bottom: 28px; }
   .newTaskHeading { margin-bottom: 24px; }
@@ -583,9 +485,6 @@ button { -webkit-tap-highlight-color: transparent; }
     opacity: 1;
     transform: none;
   }
-  .taskExampleGrid button:not(:disabled):hover::after,
-  .ambientFileAssistant[data-expanded="true"] .ambientComposerFrame::before { animation: none; opacity: .45; transform: none; }
-  .ambientFileAssistant::before { transition: none; }
 }
 
 /* First-pass workbench polish: shared chrome plus tumor-report validation sample. */
@@ -862,13 +761,13 @@ button { -webkit-tap-highlight-color: transparent; }
   color: var(--tumor-process-accent);
 }
 .tumor-reportModuleShell :is(.decisionPrimary, .primaryButton, .validationStartButton):not(:disabled) {
-  border-color: #17191e;
+  border-color: var(--bioaz-action-primary);
   background: var(--bioaz-action-primary);
   color: var(--bioaz-text-inverse);
   box-shadow: none;
 }
 .tumor-reportModuleShell :is(.decisionPrimary, .primaryButton, .validationStartButton):hover:not(:disabled) {
-  border-color: #050608;
+  border-color: var(--bioaz-action-primary-hover);
   background: var(--bioaz-action-primary-hover);
 }
 .tumor-reportModuleShell .reviewDecision .warningDecisionHeader span {
@@ -1064,7 +963,7 @@ button { -webkit-tap-highlight-color: transparent; }
 .dmpkShell > :is(.dmpkWorkspace, .workspace),
 .dmpkShell.workbenchShell :is(.newTaskHome, .workbenchView),
 .dmpkShell.tumor-reportModuleShell :is(.legacyTumorWorkspace, .chatScroller) {
-  background: #fff !important;
+  background: var(--bioaz-surface) !important;
 }
 .dmpkShell > :is(.dmpkWorkspace, .workspace) {
   border-radius: var(--bioaz-radius-container);
@@ -1171,19 +1070,15 @@ button { -webkit-tap-highlight-color: transparent; }
   line-height: 1.15;
 }
 .tumor-reportModuleShell .gateDecision .decisionCopy > strong {
-  overflow: hidden;
   font-size: 14px;
-  line-height: 1.3;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  line-height: 1.4;
+  white-space: normal;
 }
 .tumor-reportModuleShell .gateDecision .decisionCopy > p {
-  overflow: hidden;
   color: var(--bioaz-text-secondary);
   font-size: 12px;
-  line-height: 1.3;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  line-height: 1.45;
+  white-space: normal;
 }
 .tumor-reportModuleShell .gateDecision .decisionInlineActions {
   gap: 6px;
@@ -1282,15 +1177,16 @@ button { -webkit-tap-highlight-color: transparent; }
   -webkit-line-clamp: 2;
 }
 .tumor-reportModuleShell .artifactStack .artifactActions {
+  display: flex;
   align-self: center;
 }
 
 /* Unified Workbench Shell: grey canvas, one pure-white rounded workspace. */
 .dmpkShell {
-  background: #f7f8fa !important;
+  background: var(--bioaz-canvas);
 }
 .dmpkShell > .sidebar {
-  background: #f7f8fa !important;
+  background: var(--bioaz-canvas);
 }
 .dmpkShell > .dmpkWorkspace,
 .dmpkShell > .workspace {
@@ -1298,7 +1194,7 @@ button { -webkit-tap-highlight-color: transparent; }
   overflow: hidden;
   border: 1px solid var(--bioaz-border);
   border-radius: var(--bioaz-radius-container);
-  background: #fff !important;
+  background: var(--bioaz-surface) !important;
   box-shadow: var(--bioaz-shadow-subtle);
 }
 .dmpkShell.workbenchShell > .dmpkWorkspace.workbenchMode,
@@ -1306,7 +1202,7 @@ button { -webkit-tap-highlight-color: transparent; }
 .dmpkShell.workbenchShell .newTaskHome,
 .dmpkShell.workbenchShell .helperConversationCanvas,
 .dmpkShell.workbenchShell .workbenchView {
-  background: #fff !important;
+  background: var(--bioaz-surface) !important;
   background-image: none !important;
 }
 .dmpkShell.workbenchShell > .dmpkWorkspace.workbenchMode > .topbar {
@@ -1425,43 +1321,6 @@ button { -webkit-tap-highlight-color: transparent; }
   }
 }
 
-/* Deliberate confirmation Gate: default compact, no stretching animation. */
-.tumor-reportModuleShell .gateDecision,
-.tumor-reportModuleShell .gateDecision:hover {
-  max-height: min(540px, calc(100dvh - 180px));
-  gap: var(--bioaz-space-3);
-  padding: var(--bioaz-space-4);
-  transition:
-    border-color var(--bioaz-motion-standard) var(--bioaz-ease-standard),
-    opacity var(--bioaz-motion-standard) var(--bioaz-ease-standard);
-}
-.tumor-reportModuleShell .gateDecision.isCollapsed,
-.tumor-reportModuleShell .gateDecision.isCollapsed:hover {
-  max-height: 56px;
-  gap: 0;
-  padding: 9px var(--bioaz-space-4);
-  transition: none;
-}
-.tumor-reportModuleShell .gateDecision .warningDecisionList,
-.tumor-reportModuleShell .gateDecision:hover .warningDecisionList {
-  gap: var(--bioaz-space-3);
-}
-.tumor-reportModuleShell .gateDecision .decisionRow,
-.tumor-reportModuleShell .gateDecision:hover .decisionRow,
-.tumor-reportModuleShell .gateDecision .decisionRow:nth-child(n) {
-  min-height: 112px;
-  gap: var(--bioaz-space-4);
-  overflow: hidden;
-  padding: var(--bioaz-space-4);
-}
-.tumor-reportModuleShell .gateDecision .decisionCopy {
-  gap: var(--bioaz-space-1);
-}
-.tumor-reportModuleShell .gateDecision.isExpanded
-  :is(.warningDecisionList, .warningActions, .responsibilityNote) {
-  transition: opacity var(--bioaz-motion-standard) var(--bioaz-ease-standard);
-}
-
 /* Batch 6: stable shell frame, event-driven Panels, and shared DMPK Chatflow grammar. */
 .dmpkShell {
   align-items: stretch;
@@ -1483,7 +1342,7 @@ button { -webkit-tap-highlight-color: transparent; }
 .dmpkShell.workbenchShell
   :is(.newTaskHome, .workbenchView, .digitalTeamView, .knowledgeBaseView) {
   min-height: 0;
-  background: #fff !important;
+  background: var(--bioaz-surface) !important;
   background-image: none !important;
 }
 
@@ -1567,9 +1426,9 @@ button { -webkit-tap-highlight-color: transparent; }
 
 /* DMPK uses the same restrained content axis as tumor-report. */
 .dmpk-quotationModuleShell {
-  --dmpk-process: #5c60b8;
-  --dmpk-process-soft: rgba(92, 96, 184, 0.09);
-  --dmpk-process-line: rgba(92, 96, 184, 0.19);
+  --dmpk-process: var(--bioaz-brand-primary);
+  --dmpk-process-soft: rgba(var(--bioaz-brand-rgb), 0.09);
+  --dmpk-process-line: rgba(var(--bioaz-brand-rgb), 0.19);
 }
 .dmpk-quotationModuleShell .dmpkConversation {
   width: min(900px, 100%);
@@ -1601,10 +1460,6 @@ button { -webkit-tap-highlight-color: transparent; }
   color: var(--dmpk-process);
   font-weight: 700;
 }
-.dmpk-quotationModuleShell .agentLogoMark.isThinking {
-  position: relative;
-  overflow: hidden;
-}
 /* 原本这里挂一条 infinite 扫光，动的是 left —— 每帧触发重排。已撤除。 */
 .dmpk-quotationModuleShell .artifactCards {
   display: grid;
@@ -1624,8 +1479,8 @@ button { -webkit-tap-highlight-color: transparent; }
   box-shadow: none;
 }
 .dmpk-quotationModuleShell .dmpkComposer:focus-within {
-  border-color: rgba(92, 96, 184, 0.46);
-  box-shadow: 0 0 0 3px rgba(92, 96, 184, 0.1);
+  border-color: rgba(var(--bioaz-brand-rgb), 0.46);
+  box-shadow: 0 0 0 3px rgba(var(--bioaz-brand-rgb), 0.1);
 }
 .dmpk-quotationModuleShell
   :is(.warningDecision, .parameterTaskCard, .dmpkEditProposalCard) {
@@ -1634,7 +1489,6 @@ button { -webkit-tap-highlight-color: transparent; }
   border-radius: var(--bioaz-radius-control);
   box-shadow: none;
 }
-
 
 @media (max-width: 1199px) {
   .dmpk-quotationModuleShell > .dmpkPanel.isOpen {
@@ -1657,23 +1511,13 @@ button { -webkit-tap-highlight-color: transparent; }
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .dmpk-quotationModuleShell .agentLogoMark.isThinking,
-  .dmpk-quotationModuleShell .agentLogoMark.isThinking::after {
-    animation: none;
-  }
-}
-
 /* Data Hub: project overview first, file management details on demand. */
 .knowledgeBaseView {
-  --library-accent: #5c60b8;
-  --library-accent-soft: rgba(92, 96, 184, 0.06);
-  --library-accent-line: rgba(92, 96, 184, 0.18);
+  --library-accent: var(--bioaz-brand-primary);
+  --library-accent-soft: rgba(var(--bioaz-brand-rgb), 0.06);
+  --library-accent-line: rgba(var(--bioaz-brand-rgb), 0.18);
   position: relative;
-  /* 原来是 108px，用来给绝对定位的问答胶囊腾出不被遮挡的空间。
-     胶囊改成 sticky 之后自己在流里占位，这圈内边距反而变成了它的天花板——
-     sticky 的包含块是内容盒，够不到内边距里，胶囊会悬在离底 108px 的位置。 */
-  padding-bottom: var(--bioaz-space-6) !important;
+  padding-bottom: var(--bioaz-space-6);
 }
 .knowledgeRootActions {
   display: flex;
@@ -1748,12 +1592,12 @@ button { -webkit-tap-highlight-color: transparent; }
    四颗一样重的按钮排在一起，等于一颗都没有重点。 */
 .topbarPrimarySlot .primaryButton.compact,
 .topbarPrimarySlot .primaryButton.compact:hover {
-  border-color: #17191e;
+  border-color: var(--bioaz-action-primary);
   background: var(--bioaz-action-primary);
   color: var(--bioaz-text-inverse);
 }
 .topbarPrimarySlot .primaryButton.compact:hover {
-  border-color: #050608;
+  border-color: var(--bioaz-action-primary-hover);
   background: var(--bioaz-action-primary-hover);
 }
 .topbarToolLayer :is(.secondaryButton.compact, .libraryTrashButton) {
@@ -1766,12 +1610,12 @@ button { -webkit-tap-highlight-color: transparent; }
   background: #f5f6f8;
 }
 .knowledgeBaseView .projectLibraryActions .primaryButton {
-  border-color: #17191e;
+  border-color: var(--bioaz-action-primary);
   background: var(--bioaz-action-primary);
   color: var(--bioaz-text-inverse);
 }
 .knowledgeBaseView .projectLibraryActions .primaryButton:hover {
-  border-color: #050608;
+  border-color: var(--bioaz-action-primary-hover);
   background: var(--bioaz-action-primary-hover);
 }
 .libraryTrashButton,
@@ -1909,7 +1753,7 @@ button { -webkit-tap-highlight-color: transparent; }
     180deg,
     rgba(255, 255, 255, 0),
     rgba(255, 255, 255, 0.92) 58%,
-    rgba(92, 96, 184, 0.06)
+    rgba(var(--bioaz-brand-rgb), 0.06)
   );
   pointer-events: none;
 }
@@ -1933,10 +1777,6 @@ button { -webkit-tap-highlight-color: transparent; }
   width: min(var(--content-max), 100%);
   gap: var(--bioaz-space-4);
   margin-inline: auto;
-}
-.libraryListSurface .knowledgeToolbar {
-  width: 100%;
-  margin: 0;
 }
 .libraryListSurface .knowledgeTable {
   border: 1px solid var(--bioaz-border);
@@ -2119,9 +1959,9 @@ button { -webkit-tap-highlight-color: transparent; }
   font-size: 12px;
 }
 .folderDialogBody :is(input, select):focus {
-  border-color: rgba(92, 96, 184, 0.46);
+  border-color: rgba(var(--bioaz-brand-rgb), 0.46);
   outline: 0;
-  box-shadow: 0 0 0 3px rgba(92, 96, 184, 0.1);
+  box-shadow: 0 0 0 3px rgba(var(--bioaz-brand-rgb), 0.1);
 }
 .folderPinChoice {
   display: grid;
@@ -2140,7 +1980,7 @@ button { -webkit-tap-highlight-color: transparent; }
   height: 18px;
   place-items: center;
   border: 1px solid var(--bioaz-border-strong);
-  border-radius: 5px;
+  border-radius: var(--bioaz-radius-tool);
 }
 .folderPinChoice[aria-pressed="true"] > span {
   border-color: var(--library-accent);
@@ -2209,7 +2049,7 @@ button { -webkit-tap-highlight-color: transparent; }
 }
 .sidebarFolderShortcut:hover,
 .sidebarFolderShortcut.active {
-  background: rgba(92, 96, 184, 0.07);
+  background: rgba(var(--bioaz-brand-rgb), 0.07);
   color: var(--library-accent);
 }
 .sidebarFolderShortcut span {
@@ -2227,7 +2067,7 @@ button { -webkit-tap-highlight-color: transparent; }
   cursor: pointer;
 }
 .workbenchMode > .topbar .breadcrumb button:hover {
-  color: var(--library-accent, #5c60b8);
+  color: var(--library-accent, var(--bioaz-brand-primary));
 }
 
 .knowledgeBaseView .ambientFileAssistant {
@@ -2238,7 +2078,7 @@ button { -webkit-tap-highlight-color: transparent; }
 }
 .knowledgeBaseView .ambientComposerFrame {
   height: 92px;
-  border-radius: 18px;
+  border-radius: var(--bioaz-radius-container);
   clip-path: inset(24px calc((100% - 260px) / 2) 24px round 999px);
   transition:
     clip-path 260ms var(--ambient-ease),
@@ -2269,7 +2109,7 @@ button { -webkit-tap-highlight-color: transparent; }
    这颗胶囊是常驻入口，鼠标每次路过都动一下会很吵；而且"要不要展开"由点击
    决定，hover 不该做出任何像是要发生什么的暗示。 */
 .knowledgeBaseView .ambientAssistantEntry:hover {
-  border-color: rgba(92, 96, 184, 0.28);
+  border-color: rgba(var(--bioaz-brand-rgb), 0.28);
   background: var(--bioaz-surface);
 }
 .knowledgeBaseView .ambientAssistantEntry svg {
@@ -2289,7 +2129,7 @@ button { -webkit-tap-highlight-color: transparent; }
   display: none;
 }
 .knowledgeBaseView .ambientFileAssistant[data-expanded="true"] .ambientComposerFrame:focus-within {
-  border-color: rgba(92, 96, 184, 0.32);
+  border-color: rgba(var(--bioaz-brand-rgb), 0.32);
   box-shadow:
     0 12px 30px rgba(18, 24, 38, 0.08),
     0 0 0 3px var(--bioaz-agent-focus-ring);
@@ -2304,12 +2144,12 @@ button { -webkit-tap-highlight-color: transparent; }
 }
 .knowledgePreviewDialog .primaryButton,
 .knowledgePreviewDialog .primaryButton:hover:not(:disabled) {
-  border-color: #17191e;
+  border-color: var(--bioaz-action-primary);
   background: var(--bioaz-action-primary);
   color: var(--bioaz-text-inverse);
 }
 .knowledgePreviewDialog .primaryButton:hover:not(:disabled) {
-  border-color: #050608;
+  border-color: var(--bioaz-action-primary-hover);
   background: var(--bioaz-action-primary-hover);
 }
 
@@ -2618,7 +2458,7 @@ button { -webkit-tap-highlight-color: transparent; }
   white-space: nowrap;
 }
 .projectPlanStep.is-running em {
-  background: rgba(92, 96, 184, 0.08);
+  background: rgba(var(--bioaz-brand-rgb), 0.08);
   color: var(--bioaz-agent-accent);
 }
 .projectPlanStep.is-done em {
@@ -2639,7 +2479,7 @@ button { -webkit-tap-highlight-color: transparent; }
   white-space: nowrap;
 }
 .projectTaskStatus.status-running {
-  background: rgba(92, 96, 184, 0.08);
+  background: rgba(var(--bioaz-brand-rgb), 0.08);
   color: var(--bioaz-agent-accent);
 }
 .projectTaskStatus.status-awaitingReview {
@@ -2689,7 +2529,7 @@ button { -webkit-tap-highlight-color: transparent; }
   place-items: center;
 }
 .libraryProjectCreateRow > button:hover:not(:disabled) {
-  background: rgba(92, 96, 184, 0.12);
+  background: rgba(var(--bioaz-brand-rgb), 0.12);
   color: var(--bioaz-agent-accent);
 }
 .libraryProjectCreateRow > button:disabled {
@@ -2736,7 +2576,7 @@ button { -webkit-tap-highlight-color: transparent; }
    看起来像在动位置，实际只是底色渐隐。 */
 @keyframes projectJustCreated {
   0%, 55% {
-    background-color: rgba(92, 96, 184, 0.14);
+    background-color: rgba(var(--bioaz-brand-rgb), 0.14);
   }
   100% {
     background-color: transparent;
@@ -2818,14 +2658,14 @@ button { -webkit-tap-highlight-color: transparent; }
     color var(--bioaz-motion-fast) var(--bioaz-ease-standard);
 }
 .toolIconButton:hover {
-  background: rgba(92, 96, 184, 0.08);
+  background: rgba(var(--bioaz-brand-rgb), 0.08);
   color: var(--bioaz-text-primary);
 }
 .toolIconButton.active,
 .toolIconButton[aria-pressed="true"],
 .toolIconButton[aria-expanded="true"] {
-  border-color: rgba(92, 96, 184, 0.2);
-  background: rgba(92, 96, 184, 0.12);
+  border-color: rgba(var(--bioaz-brand-rgb), 0.2);
+  background: rgba(var(--bioaz-brand-rgb), 0.12);
   color: var(--bioaz-agent-accent);
 }
 .toolBadge {
@@ -2884,7 +2724,7 @@ button { -webkit-tap-highlight-color: transparent; }
   justify-content: space-between;
   gap: var(--bioaz-space-2);
   border: 0;
-  border-radius: 6px;
+  border-radius: var(--bioaz-radius-tool);
   background: transparent;
   color: var(--bioaz-text-primary);
   cursor: pointer;
@@ -2894,10 +2734,10 @@ button { -webkit-tap-highlight-color: transparent; }
   text-align: left;
 }
 .toolMenuItem:hover {
-  background: rgba(92, 96, 184, 0.06);
+  background: rgba(var(--bioaz-brand-rgb), 0.06);
 }
 .toolMenuItem.active {
-  background: rgba(92, 96, 184, 0.1);
+  background: rgba(var(--bioaz-brand-rgb), 0.1);
   color: var(--bioaz-agent-accent);
   font-weight: 500;
 }
@@ -2986,8 +2826,8 @@ button { -webkit-tap-highlight-color: transparent; }
 .knowledgeTable .knowledgeTableHeader {
   align-items: center;
   border-bottom: 1px solid var(--bioaz-border);
-  background: transparent;
-  color: var(--bioaz-text-tertiary);
+  background: var(--bioaz-surface-hover);
+  color: var(--bioaz-text-secondary);
   font-size: 12px;
   font-weight: 500;
   min-height: 34px;
@@ -3001,7 +2841,7 @@ button { -webkit-tap-highlight-color: transparent; }
 .knowledgeTable .knowledgeFileRow {
   position: relative;
   align-items: center;
-  border-bottom: 1px solid var(--bioaz-border);
+  border-bottom: 1px solid var(--bioaz-border-subtle);
   border-radius: 0;
   background: transparent;
   box-shadow: none;
@@ -3016,7 +2856,7 @@ button { -webkit-tap-highlight-color: transparent; }
   box-shadow: none;
 }
 .knowledgeTable .knowledgeFileRow.selected {
-  background: rgba(92, 96, 184, 0.05);
+  background: rgba(var(--bioaz-brand-rgb), 0.05);
   box-shadow: inset 2px 0 0 var(--bioaz-agent-accent);
 }
 .knowledgeTable .knowledgeFileRow > span {
@@ -3051,7 +2891,7 @@ button { -webkit-tap-highlight-color: transparent; }
   width: 26px;
   height: 26px;
   border: 0;
-  border-radius: 6px;
+  border-radius: var(--bioaz-radius-tool);
   background: transparent;
   color: var(--bioaz-text-tertiary);
   cursor: pointer;
@@ -3059,7 +2899,7 @@ button { -webkit-tap-highlight-color: transparent; }
   place-items: center;
 }
 .rowActionButton:hover {
-  background: rgba(92, 96, 184, 0.08);
+  background: rgba(var(--bioaz-brand-rgb), 0.08);
   color: var(--bioaz-text-primary);
 }
 .libraryListSurface .knowledgeTableHeader,
@@ -3106,7 +2946,7 @@ button { -webkit-tap-highlight-color: transparent; }
   height: 28px;
   flex: none;
   border: 0;
-  border-radius: 6px;
+  border-radius: var(--bioaz-radius-tool);
   background: transparent;
   color: var(--bioaz-text-tertiary);
   cursor: pointer;
@@ -3161,7 +3001,7 @@ button { -webkit-tap-highlight-color: transparent; }
   gap: 4px;
   border-radius: var(--bioaz-radius-tool);
   background: var(--bioaz-surface);
-  border: 1px solid #e4e7ec;
+  border: 1px solid var(--bioaz-border);
   padding: 12px 18px;
   min-width: 110px;
 }
@@ -3169,17 +3009,17 @@ button { -webkit-tap-highlight-color: transparent; }
 .kbStat strong {
   font-size: 22px;
   font-weight: 650;
-  color: #101828;
+  color: var(--bioaz-text-primary);
   line-height: 1;
 }
 
 .kbStat span {
   font-size: 12px;
-  color: #667085;
+  color: var(--bioaz-text-secondary);
 }
 
 .kbStat.isAlert strong {
-  color: #b42318;
+  color: var(--bioaz-danger);
 }
 
 .kbBreadcrumb {
@@ -3188,22 +3028,22 @@ button { -webkit-tap-highlight-color: transparent; }
   gap: 4px;
   margin-bottom: 12px;
   font-size: 13px;
-  color: #667085;
+  color: var(--bioaz-text-secondary);
 }
 
 .kbBreadcrumb button {
   background: transparent;
   border: 0;
   padding: 2px 4px;
-  color: #667085;
+  color: var(--bioaz-text-secondary);
   font-size: 13px;
   cursor: pointer;
-  border-radius: 4px;
+  border-radius: var(--bioaz-radius-tool);
 }
 
 .kbBreadcrumb button:hover {
-  background: #f2f4f7;
-  color: #101828;
+  background: var(--bioaz-surface-active);
+  color: var(--bioaz-text-primary);
 }
 
 .kbFolderStrip {
@@ -3217,23 +3057,23 @@ button { -webkit-tap-highlight-color: transparent; }
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  border: 1px solid #e4e7ec;
+  border: 1px solid var(--bioaz-border);
   border-radius: var(--bioaz-radius-tool);
   background: var(--bioaz-surface);
   padding: 8px 14px;
-  color: #475467;
+  color: var(--bioaz-text-secondary);
   font-size: 13px;
   cursor: pointer;
   transition: background-color var(--bioaz-motion-fast) var(--bioaz-ease-out-3), border-color var(--bioaz-motion-fast) var(--bioaz-ease-out-3), color var(--bioaz-motion-fast) var(--bioaz-ease-out-3);
 }
 
 .kbFolderStrip button:hover {
-  border-color: #d0d5dd;
-  background: #f9fafb;
+  border-color: var(--bioaz-border-strong);
+  background: var(--bioaz-surface-subtle);
 }
 
 .kbFolderStrip button small {
-  color: #98a2b3;
+  color: var(--bioaz-text-disabled);
   font-size: 11px;
   margin-left: 4px;
 }
@@ -3242,7 +3082,7 @@ button { -webkit-tap-highlight-color: transparent; }
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  border-radius: 4px;
+  border-radius: var(--bioaz-radius-tool);
   padding: 2px 8px;
   font-size: 11.5px;
   font-weight: 500;
@@ -3255,7 +3095,7 @@ button { -webkit-tap-highlight-color: transparent; }
 }
 
 .kbStatusChip.is-parsing {
-  background: rgba(92, 96, 184, 0.08);
+  background: rgba(var(--bioaz-brand-rgb), 0.08);
   color: var(--bioaz-status-running);
 }
 
@@ -3275,7 +3115,7 @@ button { -webkit-tap-highlight-color: transparent; }
 
 .kbPagination span {
   font-size: 12px;
-  color: #667085;
+  color: var(--bioaz-text-secondary);
   margin-right: 8px;
 }
 
@@ -3285,18 +3125,18 @@ button { -webkit-tap-highlight-color: transparent; }
   justify-content: center;
   min-width: 28px;
   height: 28px;
-  border: 1px solid #e4e7ec;
-  border-radius: 6px;
+  border: 1px solid var(--bioaz-border);
+  border-radius: var(--bioaz-radius-tool);
   background: var(--bioaz-surface);
-  color: #475467;
+  color: var(--bioaz-text-secondary);
   font-size: 12px;
   cursor: pointer;
   transition: background-color var(--bioaz-motion-fast) var(--bioaz-ease-out-3), border-color var(--bioaz-motion-fast) var(--bioaz-ease-out-3), color var(--bioaz-motion-fast) var(--bioaz-ease-out-3);
 }
 
 .kbPagination button:hover:not(:disabled) {
-  border-color: #d0d5dd;
-  background: #f9fafb;
+  border-color: var(--bioaz-border-strong);
+  background: var(--bioaz-surface-subtle);
 }
 
 .kbPagination button:disabled {
@@ -3305,8 +3145,8 @@ button { -webkit-tap-highlight-color: transparent; }
 }
 
 .kbPagination button.active {
-  background: #101828;
-  border-color: #101828;
+  background: var(--bioaz-text-primary);
+  border-color: var(--bioaz-text-primary);
   color: var(--bioaz-text-inverse);
 }
 
@@ -3318,7 +3158,7 @@ button { -webkit-tap-highlight-color: transparent; }
   width: 380px;
   height: 100vh;
   background: var(--bioaz-surface);
-  border-left: 1px solid #e4e7ec;
+  border-left: 1px solid var(--bioaz-border);
   box-shadow: -8px 0 24px rgba(0, 0, 0, 0.06);
   z-index: 50;
   display: flex;
@@ -3332,7 +3172,7 @@ button { -webkit-tap-highlight-color: transparent; }
   justify-content: space-between;
   gap: 12px;
   padding: 16px 20px;
-  border-bottom: 1px solid #f0f1f3;
+  border-bottom: 1px solid var(--bioaz-surface-active);
 }
 
 .knowledgeDetailPanel.kbDetailPanel header div {
@@ -3343,12 +3183,12 @@ button { -webkit-tap-highlight-color: transparent; }
 
 .knowledgeDetailPanel.kbDetailPanel header span {
   font-size: 12px;
-  color: #667085;
+  color: var(--bioaz-text-secondary);
 }
 
 .knowledgeDetailPanel.kbDetailPanel header strong {
   font-size: 14px;
-  color: #101828;
+  color: var(--bioaz-text-primary);
   font-weight: 600;
   word-break: break-all;
 }
@@ -3357,15 +3197,15 @@ button { -webkit-tap-highlight-color: transparent; }
   background: transparent;
   border: 0;
   padding: 4px;
-  color: #667085;
+  color: var(--bioaz-text-secondary);
   cursor: pointer;
-  border-radius: 6px;
+  border-radius: var(--bioaz-radius-tool);
   display: grid;
   place-items: center;
 }
 
 .knowledgeDetailPanel.kbDetailPanel header button:hover {
-  background: #f2f4f7;
+  background: var(--bioaz-surface-active);
 }
 
 .knowledgeDetailPanel.kbDetailPanel dl {
@@ -3373,7 +3213,7 @@ button { -webkit-tap-highlight-color: transparent; }
   gap: 10px;
   padding: 16px 20px;
   margin: 0;
-  border-bottom: 1px solid #f0f1f3;
+  border-bottom: 1px solid var(--bioaz-surface-active);
 }
 
 .knowledgeDetailPanel.kbDetailPanel dl > div {
@@ -3385,19 +3225,19 @@ button { -webkit-tap-highlight-color: transparent; }
 
 .knowledgeDetailPanel.kbDetailPanel dt {
   font-size: 12px;
-  color: #667085;
+  color: var(--bioaz-text-secondary);
 }
 
 .knowledgeDetailPanel.kbDetailPanel dd {
   margin: 0;
   font-size: 12.5px;
-  color: #475467;
+  color: var(--bioaz-text-secondary);
   font-weight: 500;
 }
 
 .kbDetailSection {
   padding: 16px 20px;
-  border-bottom: 1px solid #f0f1f3;
+  border-bottom: 1px solid var(--bioaz-surface-active);
 }
 
 .kbDetailSectionHead {
@@ -3409,7 +3249,7 @@ button { -webkit-tap-highlight-color: transparent; }
 
 .kbDetailSectionHead strong {
   font-size: 13px;
-  color: #101828;
+  color: var(--bioaz-text-primary);
   font-weight: 600;
 }
 
@@ -3420,11 +3260,11 @@ button { -webkit-tap-highlight-color: transparent; }
   color: var(--bioaz-status-running);
   font-size: 12px;
   cursor: pointer;
-  border-radius: 4px;
+  border-radius: var(--bioaz-radius-tool);
 }
 
 .kbDetailSectionHead button:hover {
-  background: rgba(92, 96, 184, 0.06);
+  background: rgba(var(--bioaz-brand-rgb), 0.06);
 }
 
 .kbScopeOption {
@@ -3432,15 +3272,15 @@ button { -webkit-tap-highlight-color: transparent; }
   align-items: center;
   gap: 8px;
   padding: 8px 10px;
-  border-radius: 6px;
+  border-radius: var(--bioaz-radius-tool);
   font-size: 12.5px;
-  color: #475467;
+  color: var(--bioaz-text-secondary);
   margin-bottom: 6px;
 }
 
 .kbScopeOption.active {
-  background: #f2f4f7;
-  color: #101828;
+  background: var(--bioaz-surface-active);
+  color: var(--bioaz-text-primary);
   font-weight: 500;
 }
 
@@ -3459,8 +3299,8 @@ button { -webkit-tap-highlight-color: transparent; }
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  border-radius: 4px;
-  background: rgba(92, 96, 184, 0.06);
+  border-radius: var(--bioaz-radius-tool);
+  background: rgba(var(--bioaz-brand-rgb), 0.06);
   padding: 3px 8px;
   font-size: 12px;
   color: var(--bioaz-status-running);
@@ -3475,15 +3315,15 @@ button { -webkit-tap-highlight-color: transparent; }
 .kbTagList span {
   display: inline-flex;
   align-items: center;
-  border-radius: 4px;
-  background: #f2f4f7;
+  border-radius: var(--bioaz-radius-tool);
+  background: var(--bioaz-surface-active);
   padding: 3px 8px;
   font-size: 11.5px;
-  color: #475467;
+  color: var(--bioaz-text-secondary);
 }
 
 .kbTagList small {
-  color: #98a2b3;
+  color: var(--bioaz-text-disabled);
   font-size: 12px;
 }
 
@@ -3503,7 +3343,7 @@ button { -webkit-tap-highlight-color: transparent; }
   max-height: 80vh;
   background: var(--bioaz-surface);
   border-radius: var(--bioaz-radius-control);
-  border: 1px solid #e4e7ec;
+  border: 1px solid var(--bioaz-border);
   box-shadow: 0 20px 60px rgba(0, 0, 0, 0.14);
   display: flex;
   flex-direction: column;
@@ -3521,13 +3361,13 @@ button { -webkit-tap-highlight-color: transparent; }
 .kbDialog header h2 {
   font-size: 15px;
   font-weight: 600;
-  color: #101828;
+  color: var(--bioaz-text-primary);
   margin: 0;
 }
 
 .kbDialog header p {
   font-size: 12.5px;
-  color: #667085;
+  color: var(--bioaz-text-secondary);
   margin: 4px 0 0;
 }
 
@@ -3541,7 +3381,7 @@ button { -webkit-tap-highlight-color: transparent; }
   justify-content: flex-end;
   gap: 8px;
   padding: 12px 20px 18px;
-  border-top: 1px solid #f0f1f3;
+  border-top: 1px solid var(--bioaz-surface-active);
 }
 
 .kbAssignOptions {
@@ -3556,7 +3396,7 @@ button { -webkit-tap-highlight-color: transparent; }
   gap: 10px;
   width: 100%;
   text-align: left;
-  border: 1px solid #e4e7ec;
+  border: 1px solid var(--bioaz-border);
   border-radius: var(--bioaz-radius-tool);
   background: var(--bioaz-surface);
   padding: 10px 12px;
@@ -3565,13 +3405,13 @@ button { -webkit-tap-highlight-color: transparent; }
 }
 
 .kbAssignOptions button:hover {
-  border-color: #d0d5dd;
-  background: #f9fafb;
+  border-color: var(--bioaz-border-strong);
+  background: var(--bioaz-surface-subtle);
 }
 
 .kbAssignOptions button.active {
-  border-color: #5c60b8;
-  background: rgba(92, 96, 184, 0.04);
+  border-color: var(--bioaz-brand-primary);
+  background: rgba(var(--bioaz-brand-rgb), 0.04);
 }
 
 .kbAssignOptions button svg:last-child {
@@ -3585,26 +3425,26 @@ button { -webkit-tap-highlight-color: transparent; }
   width: 32px;
   height: 32px;
   border-radius: var(--bioaz-radius-tool);
-  background: #f2f4f7;
-  color: #475467;
+  background: var(--bioaz-surface-active);
+  color: var(--bioaz-text-secondary);
   flex-shrink: 0;
 }
 
 .kbAssignOptions button.active .kbAssignMark {
-  background: rgba(92, 96, 184, 0.1);
+  background: rgba(var(--bioaz-brand-rgb), 0.1);
   color: var(--bioaz-status-running);
 }
 
 .kbAssignOptions button strong {
   font-size: 13px;
-  color: #101828;
+  color: var(--bioaz-text-primary);
   font-weight: 500;
 }
 
 .kbAssignOptions button small {
   display: block;
   font-size: 11.5px;
-  color: #667085;
+  color: var(--bioaz-text-secondary);
   margin-top: 2px;
 }
 
@@ -3639,16 +3479,16 @@ button { -webkit-tap-highlight-color: transparent; }
   width: 28px;
   height: 28px;
   border: 0;
-  border-radius: 6px;
+  border-radius: var(--bioaz-radius-tool);
   background: transparent;
-  color: #667085;
+  color: var(--bioaz-text-secondary);
   cursor: pointer;
 }
 
 .rowActionButton:hover,
 .rowMoreButton:hover {
-  background: #f2f4f7;
-  color: #475467;
+  background: var(--bioaz-surface-active);
+  color: var(--bioaz-text-secondary);
 }
 
 .rowActionMenu {
@@ -3657,7 +3497,7 @@ button { -webkit-tap-highlight-color: transparent; }
   right: 0;
   margin-top: 4px;
   background: var(--bioaz-surface);
-  border: 1px solid #e4e7ec;
+  border: 1px solid var(--bioaz-border);
   border-radius: var(--bioaz-radius-tool);
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
   padding: 4px;
@@ -3672,16 +3512,16 @@ button { -webkit-tap-highlight-color: transparent; }
   width: 100%;
   padding: 7px 10px;
   border: 0;
-  border-radius: 6px;
+  border-radius: var(--bioaz-radius-tool);
   background: transparent;
-  color: #475467;
+  color: var(--bioaz-text-secondary);
   font-size: 12.5px;
   cursor: pointer;
   text-align: left;
 }
 
 .rowActionMenu button:hover {
-  background: #f9fafb;
+  background: var(--bioaz-surface-subtle);
 }
 
 .knowledgeRowMenu {
@@ -3694,7 +3534,6 @@ button { -webkit-tap-highlight-color: transparent; }
     width: 100%;
   }
 }
-
 
 /* ===== 项目任务 Tab · 表格 / 看板双视图 ===== */
 
@@ -3719,7 +3558,7 @@ button { -webkit-tap-highlight-color: transparent; }
   align-items: center;
   gap: 5px;
   border: 0;
-  border-radius: 6px;
+  border-radius: var(--bioaz-radius-tool);
   background: transparent;
   color: var(--bioaz-text-secondary);
   cursor: pointer;
@@ -3762,7 +3601,7 @@ button { -webkit-tap-highlight-color: transparent; }
   background: currentColor;
 }
 .taskStatusChip.status-running {
-  background: rgba(92, 96, 184, 0.08);
+  background: rgba(var(--bioaz-brand-rgb), 0.08);
   color: var(--bioaz-status-running);
 }
 .taskStatusChip.status-awaitingReview {
@@ -3914,7 +3753,7 @@ button { -webkit-tap-highlight-color: transparent; }
   width: 24px;
   height: 24px;
   border: 0;
-  border-radius: 6px;
+  border-radius: var(--bioaz-radius-tool);
   background: transparent;
   color: var(--bioaz-text-tertiary);
   cursor: pointer;
@@ -3923,7 +3762,7 @@ button { -webkit-tap-highlight-color: transparent; }
   place-items: center;
 }
 .taskBoardColumn > header > button:hover {
-  background: rgba(92, 96, 184, 0.08);
+  background: rgba(var(--bioaz-brand-rgb), 0.08);
   color: var(--bioaz-text-primary);
 }
 .taskBoardCards {
@@ -3942,7 +3781,7 @@ button { -webkit-tap-highlight-color: transparent; }
   text-align: left;
 }
 .taskBoardCard:hover {
-  border-color: rgba(92, 96, 184, 0.28);
+  border-color: rgba(var(--bioaz-brand-rgb), 0.28);
   box-shadow: 0 4px 12px rgba(18, 24, 38, 0.06);
 }
 .taskBoardCard > strong {
@@ -4003,7 +3842,7 @@ button { -webkit-tap-highlight-color: transparent; }
   align-items: center;
   gap: 5px;
   border: 0;
-  border-radius: 6px;
+  border-radius: var(--bioaz-radius-tool);
   background: transparent;
   color: var(--bioaz-text-secondary);
   cursor: pointer;
@@ -4028,10 +3867,10 @@ button { -webkit-tap-highlight-color: transparent; }
   border-radius: var(--bioaz-radius-full);
   background: transparent;
 }
-.planStatusDot.is-running { border-color: #5c60b8; background: #5c60b8; }
-.planStatusDot.is-review { border-color: #d97706; background: #fbbf24; }
-.planStatusDot.is-done { border-color: #059669; background: #059669; }
-.planStatusDot.is-blocked { border-color: #dc2626; background: #dc2626; }
+.planStatusDot.is-running { border-color: var(--bioaz-brand-primary); background: var(--bioaz-brand-primary); }
+.planStatusDot.is-review { border-color: var(--bioaz-status-warning); background: var(--bioaz-status-warning); }
+.planStatusDot.is-done { border-color: var(--bioaz-status-success); background: var(--bioaz-status-success); }
+.planStatusDot.is-blocked { border-color: var(--bioaz-status-danger); background: var(--bioaz-status-danger); }
 
 /* 内联属性编辑 */
 .inlineSelect { position: relative; display: inline-flex; min-width: 0; }
@@ -4069,7 +3908,7 @@ button { -webkit-tap-highlight-color: transparent; }
 .inlineSelectTrigger:hover .inlineSelectCaret,
 .inlineSelectTrigger[aria-expanded="true"] .inlineSelectCaret { opacity: 1; }
 .inlineSelectTrigger[aria-expanded="true"] {
-  border-color: rgba(92, 96, 184, 0.28);
+  border-color: rgba(var(--bioaz-brand-rgb), 0.28);
   background: var(--bioaz-surface);
 }
 .inlineSelectMenu { left: 0; right: auto; min-width: 168px; }
@@ -4084,7 +3923,7 @@ button { -webkit-tap-highlight-color: transparent; }
   height: 18px;
   flex: none;
   border-radius: var(--bioaz-radius-full);
-  background: #e5e7eb;
+  background: var(--bioaz-border);
   color: #4b5563;
   font-size: 10px;
   font-weight: 600;
@@ -4172,11 +4011,8 @@ button { -webkit-tap-highlight-color: transparent; }
 }
 
 /* ===== 统一卡片与列表形式：同一套圆角 / 边框 / 内距 ===== */
-.projectFolderStrip > button,
 .kbFolderStrip > button,
-.digitalScenarioCard,
 .digitalCapabilityCard,
-.digitalCoworkerCard,
 .planBoardCard,
 .planBoardColumn,
 .kbStat {
@@ -4185,13 +4021,10 @@ button { -webkit-tap-highlight-color: transparent; }
   border-style: solid;
   border-color: var(--bioaz-border);
 }
-.digitalScenarioCard,
-.digitalCapabilityCard,
-.digitalCoworkerCard {
+.digitalCapabilityCard {
   padding: var(--bioaz-space-4);
 }
 .kbStat,
-.projectFolderStrip > button,
 .kbFolderStrip > button {
   padding: var(--bioaz-space-3) var(--bioaz-space-4);
 }
@@ -4291,7 +4124,7 @@ button { -webkit-tap-highlight-color: transparent; }
 .tumor-reportModuleShell .agentRun.settled,
 .tumor-reportModuleShell .agentRun.settled.collapsed,
 .agentRun.settled.collapsed {
-  border: 1px solid #e5e7eb;
+  border: 1px solid var(--bioaz-border);
   border-radius: var(--bioaz-radius-tool);
   background: var(--bioaz-surface);
   box-shadow: none;
@@ -4369,7 +4202,7 @@ button { -webkit-tap-highlight-color: transparent; }
   bottom: -1px;
   left: 12px;
   height: 2px;
-  border-radius: 2px 2px 0 0;
+  border-radius: var(--bioaz-radius-tool) var(--bioaz-radius-tool) 0 0;
   background: var(--bioaz-agent-accent);
   content: "";
 }
@@ -4406,7 +4239,7 @@ button { -webkit-tap-highlight-color: transparent; }
   display: grid;
   width: min(480px, calc(100vw - 32px));
   gap: var(--bioaz-space-4);
-  border: 1px solid #e5e7eb;
+  border: 1px solid var(--bioaz-border);
   border-radius: var(--bioaz-radius-tool);
   background: var(--bioaz-surface);
   box-shadow: none;
@@ -4462,8 +4295,8 @@ button { -webkit-tap-highlight-color: transparent; }
   height: 7px;
   border-radius: var(--bioaz-radius-full);
 }
-.analysisRiskDot.is-high { background: #dc2626; }
-.analysisRiskDot.is-medium { background: #f59e0b; margin-left: var(--bioaz-space-3); }
+.analysisRiskDot.is-high { background: var(--bioaz-status-danger); }
+.analysisRiskDot.is-medium { background: var(--bioaz-status-warning); margin-left: var(--bioaz-space-3); }
 
 /* ===== 确认类卡片：hover 一律不改变任何影响布局的属性 =====
    历史实现在 hover 时把 padding 从 14/16 变成 18/20 并做 transition，
@@ -4553,26 +4386,26 @@ button { -webkit-tap-highlight-color: transparent; }
 .confirmDialog > footer button {
   min-width: 88px;
   height: 34px;
-  border-radius: 6px;
+  border-radius: var(--bioaz-radius-tool);
   font-size: 13px;
   font-weight: 500;
 }
 .confirmDialog > footer .secondaryButton {
-  border: 1px solid #d4d7dd;
+  border: 1px solid var(--bioaz-border);
   background: var(--bioaz-surface);
   color: var(--bioaz-text-primary);
 }
 .confirmDialog > footer .secondaryButton:hover {
-  background: #f8f9fa;
+  background: var(--bioaz-surface-subtle);
 }
 .confirmDialog > footer .primaryButton,
 .confirmDialog > footer .primaryButton:hover:not(:disabled) {
-  border: 1px solid #17191e;
+  border: 1px solid var(--bioaz-action-primary);
   background: var(--bioaz-action-primary);
   color: var(--bioaz-text-inverse);
 }
 .confirmDialog > footer .primaryButton:hover:not(:disabled) {
-  border-color: #050608;
+  border-color: var(--bioaz-action-primary-hover);
   background: var(--bioaz-action-primary-hover);
 }
 
@@ -4598,7 +4431,7 @@ button { -webkit-tap-highlight-color: transparent; }
   text-align: left;
 }
 .analysisContextTrigger:hover .analysisContextPeek {
-  background: rgba(92, 96, 184, 0.08);
+  background: rgba(var(--bioaz-brand-rgb), 0.08);
   color: var(--bioaz-agent-accent);
 }
 .analysisContextPeek {
@@ -4606,7 +4439,7 @@ button { -webkit-tap-highlight-color: transparent; }
   width: 28px;
   height: 28px;
   flex: none;
-  border-radius: 6px;
+  border-radius: var(--bioaz-radius-tool);
   background: transparent;
   color: var(--bioaz-text-tertiary);
   margin-left: auto;
@@ -4714,7 +4547,7 @@ button { -webkit-tap-highlight-color: transparent; }
 }
 .kbBreadcrumb button {
   border: 0;
-  border-radius: 5px;
+  border-radius: var(--bioaz-radius-tool);
   background: transparent;
   color: var(--bioaz-text-secondary);
   cursor: pointer;
@@ -4742,7 +4575,7 @@ button { -webkit-tap-highlight-color: transparent; }
   font-family: inherit;
   font-size: 13px;
 }
-.kbFolderStrip > button:hover { border-color: rgba(92, 96, 184, 0.28); }
+.kbFolderStrip > button:hover { border-color: rgba(var(--bioaz-brand-rgb), 0.28); }
 .kbFolderStrip > button small { color: var(--bioaz-text-tertiary); font-size: 12px; }
 
 .kbTable .knowledgeTableHeader,
@@ -4771,7 +4604,7 @@ button { -webkit-tap-highlight-color: transparent; }
 .kbPagination > span { color: var(--bioaz-text-tertiary); font-size: 12px; margin-right: auto; }
 .kbPagination button {
   border: 1px solid var(--bioaz-border);
-  border-radius: 6px;
+  border-radius: var(--bioaz-radius-tool);
   background: var(--bioaz-surface);
   color: var(--bioaz-text-secondary);
   cursor: pointer;
@@ -4781,7 +4614,7 @@ button { -webkit-tap-highlight-color: transparent; }
   padding: 5px 9px;
 }
 .kbPagination button:hover:not(:disabled) { border-color: var(--bioaz-border-strong); color: var(--bioaz-text-primary); }
-.kbPagination button.active { border-color: #17191e; background: var(--bioaz-action-primary); color: var(--bioaz-text-inverse); }
+.kbPagination button.active { border-color: var(--bioaz-action-primary); background: var(--bioaz-action-primary); color: var(--bioaz-text-inverse); }
 .kbPagination button:disabled { color: var(--bioaz-text-disabled); cursor: not-allowed; }
 
 @media (max-width: 1100px) {
@@ -4834,25 +4667,25 @@ button { -webkit-tap-highlight-color: transparent; }
 /* ===== 知识库：主按钮统一黑白，不用品牌蓝 ===== */
 .knowledgeHubView .primaryButton:not(:disabled),
 .kbDialog .primaryButton:not(:disabled) {
-  border: 1px solid #17191e;
+  border: 1px solid var(--bioaz-action-primary);
   background: var(--bioaz-action-primary);
   color: var(--bioaz-text-inverse);
   box-shadow: none;
 }
 .knowledgeHubView .primaryButton:hover:not(:disabled),
 .kbDialog .primaryButton:hover:not(:disabled) {
-  border-color: #050608;
+  border-color: var(--bioaz-action-primary-hover);
   background: var(--bioaz-action-primary-hover);
 }
 .knowledgeHubView .secondaryButton,
 .kbDialog .secondaryButton {
-  border: 1px solid #d4d7dd;
+  border: 1px solid var(--bioaz-border);
   background: var(--bioaz-surface);
   color: var(--bioaz-text-primary);
 }
 .knowledgeHubView .secondaryButton:hover,
 .kbDialog .secondaryButton:hover {
-  background: #f8f9fa;
+  background: var(--bioaz-surface-subtle);
 }
 
 /* ===== 详情抽屉：两个空间统一为顶天立地 ===== */
@@ -4929,7 +4762,7 @@ button { -webkit-tap-highlight-color: transparent; }
 }
 .kbScopeOption + .kbScopeOption { margin-top: 6px; }
 .kbScopeOption.active {
-  border-color: rgba(92, 96, 184, 0.28);
+  border-color: rgba(var(--bioaz-brand-rgb), 0.28);
   background: var(--bioaz-agent-accent-soft);
   color: var(--bioaz-text-primary);
   font-weight: 500;
@@ -4958,7 +4791,7 @@ button { -webkit-tap-highlight-color: transparent; }
   padding: 9px 12px;
   text-align: left;
 }
-.kbAssignOptions > button.active { border-color: rgba(92, 96, 184, 0.3); background: var(--bioaz-agent-accent-soft); }
+.kbAssignOptions > button.active { border-color: rgba(var(--bioaz-brand-rgb), 0.3); background: var(--bioaz-agent-accent-soft); }
 .kbAssignOptions > button > span:nth-child(2) { display: grid; gap: 1px; }
 .kbAssignOptions strong { color: var(--bioaz-text-primary); font-size: 13px; font-weight: 500; }
 .kbAssignOptions small { color: var(--bioaz-text-tertiary); font-size: 12px; }
@@ -5045,7 +4878,7 @@ button { -webkit-tap-highlight-color: transparent; }
   box-shadow: none;
   padding: 0;
 }
-.analysisContextCard:hover { border-color: #d4d7dd; }
+.analysisContextCard:hover { border-color: var(--bioaz-border); }
 .analysisContextButton {
   display: grid;
   width: 100%;
@@ -5103,8 +4936,8 @@ button { -webkit-tap-highlight-color: transparent; }
   height: 7px;
   border-radius: var(--bioaz-radius-full);
 }
-.analysisRiskDot.is-high { background: #dc2626; }
-.analysisRiskDot.is-medium { background: #d97706; margin-left: 10px; }
+.analysisRiskDot.is-high { background: var(--bioaz-status-danger); }
+.analysisRiskDot.is-medium { background: var(--bioaz-status-warning); margin-left: 10px; }
 
 /* ===== 弹窗底部两个按钮：同圆角同尺寸 ===== */
 .confirmDialog > footer,
@@ -5122,7 +4955,7 @@ button { -webkit-tap-highlight-color: transparent; }
   height: 36px;
   align-items: center;
   justify-content: center;
-  border-radius: 6px;
+  border-radius: var(--bioaz-radius-tool);
   font-family: inherit;
   font-size: 13px;
   font-weight: 500;
@@ -5145,7 +4978,7 @@ button { -webkit-tap-highlight-color: transparent; }
   width: 30px;
   height: 30px;
   border: 0;
-  border-radius: 6px;
+  border-radius: var(--bioaz-radius-tool);
   background: transparent;
   color: var(--bioaz-text-secondary);
   cursor: pointer;
@@ -5154,7 +4987,7 @@ button { -webkit-tap-highlight-color: transparent; }
   box-shadow: none;
 }
 .sidePanelSwitch .tumorInspectorToggle:hover:not(:disabled) {
-  background: rgba(92, 96, 184, 0.08);
+  background: rgba(var(--bioaz-brand-rgb), 0.08);
   color: var(--bioaz-text-primary);
 }
 .sidePanelSwitch .tumorInspectorToggle.isActive {
@@ -5187,7 +5020,7 @@ button { -webkit-tap-highlight-color: transparent; }
   justify-content: center;
   border-width: 1px;
   border-style: solid;
-  border-radius: 6px;
+  border-radius: var(--bioaz-radius-tool);
   font-family: inherit;
   font-size: 13px;
   font-weight: 500;
@@ -5197,24 +5030,24 @@ button { -webkit-tap-highlight-color: transparent; }
 .tumor-reportModuleShell .confirmDialog > footer > .secondaryButton,
 .confirmDialog > footer > .secondaryButton,
 .kbDialog > footer > .secondaryButton {
-  border-color: #d4d7dd;
+  border-color: var(--bioaz-border);
   background: var(--bioaz-surface);
   color: var(--bioaz-text-primary);
 }
 .tumor-reportModuleShell .confirmDialog > footer > .secondaryButton:hover,
 .confirmDialog > footer > .secondaryButton:hover {
-  background: #f8f9fa;
+  background: var(--bioaz-surface-subtle);
 }
 .tumor-reportModuleShell .confirmDialog > footer > .primaryButton,
 .confirmDialog > footer > .primaryButton,
 .kbDialog > footer > .primaryButton {
-  border-color: #17191e;
+  border-color: var(--bioaz-action-primary);
   background: var(--bioaz-action-primary);
   color: var(--bioaz-text-inverse);
 }
 .tumor-reportModuleShell .confirmDialog > footer > .primaryButton:hover:not(:disabled),
 .confirmDialog > footer > .primaryButton:hover:not(:disabled) {
-  border-color: #050608;
+  border-color: var(--bioaz-action-primary-hover);
   background: var(--bioaz-action-primary-hover);
 }
 
@@ -5273,7 +5106,7 @@ button { -webkit-tap-highlight-color: transparent; }
   height: 28px;
   flex: none;
   border: 0;
-  border-radius: 6px;
+  border-radius: var(--bioaz-radius-tool);
   background: transparent;
   color: var(--bioaz-text-tertiary);
   cursor: pointer;
@@ -5305,16 +5138,15 @@ button { -webkit-tap-highlight-color: transparent; }
 
 /* ===== DMPK 向肿瘤报告对齐 ===== */
 
-/* 1) 主按钮改黑：iteration.css 用 --primary(#2900ff) 盖掉了 globals 的 --ink，这里在模块内收回。
-   .modalBackdrop 也在名单里：Dialog / PreviewModal 都 portal 到 body，不在 .dmpkShell 底下，
-   没有这一条，弹窗里的「保存」就退回 iteration.css 那个紫。 */
+/* 1) Primary actions use the shared BioAZ blue.
+   Include portalled dialogs explicitly so they inherit the same action style. */
 .dmpkShell .primaryButton:not(:disabled),
 .dmpkWorkspace .primaryButton:not(:disabled),
 .paramFloatCard .primaryButton:not(:disabled),
 .modalBackdrop .primaryButton:not(:disabled),
 .dmpkShell .parameterPager button.primary,
 .dmpkShell .decisionPrimary:not(:disabled) {
-  border-color: #17191e;
+  border-color: var(--bioaz-action-primary);
   background: var(--bioaz-action-primary);
   color: var(--bioaz-text-inverse);
   box-shadow: none;
@@ -5324,7 +5156,7 @@ button { -webkit-tap-highlight-color: transparent; }
 .paramFloatCard .primaryButton:hover:not(:disabled),
 .modalBackdrop .primaryButton:hover:not(:disabled),
 .dmpkShell .decisionPrimary:hover:not(:disabled) {
-  border-color: #050608;
+  border-color: var(--bioaz-action-primary-hover);
   background: var(--bioaz-action-primary-hover);
 }
 
@@ -5366,14 +5198,14 @@ button { -webkit-tap-highlight-color: transparent; }
 /* 4) agent 思考卡：白底中性边框，无紫色。
    折叠态例外——它要退成无框透明的一行，与肿瘤报告一致。 */
 .dmpkShell :is(.agentRun, .thinkingCard, .activityChain):not(.collapsed) {
-  border: 1px solid #e5e7eb;
+  border: 1px solid var(--bioaz-border);
   /* 这几个都是卡片，走容器级；原来钉死 8px，是小件层的值 */
   border-radius: var(--bioaz-radius-container);
   background: var(--bioaz-surface);
   box-shadow: none;
 }
 .dmpkShell .agentRun.settled:not(.collapsed) {
-  border-color: #e5e7eb;
+  border-color: var(--bioaz-border);
   background: var(--bioaz-surface);
 }
 /* 折叠态的几何与外框由 .dmpkShell .agentRun.collapsed 统一提供，
@@ -5450,8 +5282,8 @@ button { -webkit-tap-highlight-color: transparent; }
   border: 1.5px solid #c9cdd6;
   border-radius: var(--bioaz-radius-full);
 }
-.inspectorParameterGroup.isComplete .paramGroupDot { border-color: #5c60b8; background: #5c60b8; }
-.inspectorParameterGroup.isPartial .paramGroupDot { border-color: #5c60b8; background: transparent; }
+.inspectorParameterGroup.isComplete .paramGroupDot { border-color: var(--bioaz-brand-primary); background: var(--bioaz-brand-primary); }
+.inspectorParameterGroup.isPartial .paramGroupDot { border-color: var(--bioaz-brand-primary); background: transparent; }
 .paramCollectList .inspectorParameterGroupHeader > strong {
   color: var(--bioaz-text-primary);
   font-size: 13px;
@@ -5505,7 +5337,7 @@ button { -webkit-tap-highlight-color: transparent; }
 
 .dmpkShell .activityChain,
 .activityChain {
-  border: 1px solid #e5e7eb;
+  border: 1px solid var(--bioaz-border);
   border-radius: var(--bioaz-radius-tool);
   background: var(--bioaz-surface);
   box-shadow: none;
@@ -5567,24 +5399,24 @@ button { -webkit-tap-highlight-color: transparent; }
    肿瘤报告已有一套 .tumor-reportModuleShell 规范，这里给 DMPK 同等待遇，
    而不是再造一套，避免两个模块继续各画各的。 */
 
-/* 主按钮走黑白，不用品牌亮蓝 */
+/* 主按钮边线与背景共用操作色 */
 .dmpk-quotationModuleShell :is(.primaryButton, .decisionPrimary, .validationStartButton):not(:disabled) {
-  border: 1px solid #17191e;
+  border: 1px solid var(--bioaz-action-primary);
   background: var(--bioaz-action-primary);
   color: var(--bioaz-text-inverse);
   box-shadow: none;
 }
 .dmpk-quotationModuleShell :is(.primaryButton, .decisionPrimary, .validationStartButton):hover:not(:disabled) {
-  border-color: #050608;
+  border-color: var(--bioaz-action-primary-hover);
   background: var(--bioaz-action-primary-hover);
 }
 .dmpk-quotationModuleShell .secondaryButton {
-  border: 1px solid var(--bioaz-border-strong, #d4d7dd);
+  border: 1px solid var(--bioaz-border-strong, var(--bioaz-border));
   background: var(--bioaz-surface);
   color: var(--bioaz-text-primary);
 }
 .dmpk-quotationModuleShell .secondaryButton:hover {
-  background: #f8f9fa;
+  background: var(--bioaz-surface-subtle);
 }
 
 /* 用户气泡：与肿瘤报告同一形状 */
@@ -5613,7 +5445,6 @@ button { -webkit-tap-highlight-color: transparent; }
 
 /* 思考卡外框由上面 .dmpkShell 的那条统一提供，两个模块同色同粗细，
    这里不再重复声明，否则又会分叉出两套值。 */
-
 
 /* Chatflow 卡片圆角统一为 8px（附录 A.1），气泡保留 12px 以区分对话与内容 */
 .dmpk-quotationModuleShell :is(.activityChain, .parameterTaskCard, .warningDecision, .artifactCard),
@@ -5661,20 +5492,6 @@ button { -webkit-tap-highlight-color: transparent; }
   margin-inline: auto;
 }
 
-/* composer 用同一宽度。真正限宽的是外层 .legacyComposerStack
-   （iteration.css 写死 min(860px, 100% - 72px)），不是 .composerShell。 */
-.tumor-reportModuleShell .legacyComposerStack,
-.dmpk-quotationModuleShell .dmpkComposerWrap {
-  /* absolute 定位下 left/right 会与 width 抢，归零后交给 margin auto 居中 */
-  right: 0;
-  left: 0;
-  width: var(--bioaz-chat-width);
-  max-width: none;
-  /* 车道不在这里给——这条规则打不过后面那条 padding-inline: 0。
-     dmpk 的在 .dmpkComposerWrap 那条单独给,legacy 的见下。 */
-  padding-inline: var(--bioaz-minimap-lane, 52px) 0;
-  margin-inline: auto;
-}
 .tumor-reportModuleShell .composerShell {
   padding-inline: 0;
 }
@@ -5920,12 +5737,7 @@ button { -webkit-tap-highlight-color: transparent; }
   justify-content: center;
   gap: 5px;
   border: 0;
-  background: linear-gradient(
-    180deg,
-    rgba(245, 247, 255, 0) 0%,
-    rgba(239, 242, 255, 0.88) 48%,
-    rgba(232, 236, 255, 0.98) 100%
-  );
+  background: var(--bioaz-surface-subtle);
   color: var(--library-accent);
   cursor: pointer;
   padding: 0 16px 15px;
@@ -5936,13 +5748,8 @@ button { -webkit-tap-highlight-color: transparent; }
 }
 
 .projectOverviewLanes .overviewViewAll:hover {
-  color: color-mix(in srgb, var(--library-accent) 86%, #17191e);
-  background: linear-gradient(
-    180deg,
-    rgba(241, 244, 255, 0) 0%,
-    rgba(229, 234, 255, 0.92) 44%,
-    rgba(219, 225, 255, 1) 100%
-  );
+  color: color-mix(in srgb, var(--library-accent) 86%, var(--bioaz-text-primary));
+  background: var(--bioaz-brand-soft);
 }
 
 .projectOverviewLanes .overviewViewAll:focus-visible {
@@ -5951,12 +5758,7 @@ button { -webkit-tap-highlight-color: transparent; }
 }
 
 .projectOverviewLanes .overviewViewAll:active {
-  background: linear-gradient(
-    180deg,
-    rgba(238, 241, 255, 0) 0%,
-    rgba(224, 229, 255, 0.94) 44%,
-    rgba(213, 220, 255, 1) 100%
-  );
+  background: var(--bioaz-surface-active);
 }
 
 @media (max-width: 1180px) {
@@ -6195,6 +5997,7 @@ button { -webkit-tap-highlight-color: transparent; }
 
 .workbenchPanelTabScroll {
   display: flex;
+  align-items: flex-end;
   min-width: 0;
   flex: 1;
   gap: 2px;
@@ -6203,47 +6006,55 @@ button { -webkit-tap-highlight-color: transparent; }
 }
 
 .workbenchPanelTabScroll::-webkit-scrollbar { display: none; }
+.workbenchPanelTabs > strong {
+  align-self: center;
+  padding-left: var(--bioaz-space-2);
+  font-size: var(--bioaz-type-small-size);
+  font-weight: 600;
+  color: var(--bioaz-text-primary);
+}
 
 .workbenchPanelTab {
   position: relative;
+  height: 100%;
+  padding-bottom: var(--panel-tab-lift);
   display: inline-flex;
   flex: none;
   align-items: center;
-  border-radius: 8px 8px 0 0;
+  border-radius: var(--bioaz-radius-control) var(--bioaz-radius-control) 0 0;
   color: var(--bioaz-text-secondary);
   transition: background var(--bioaz-motion-standard) ease, color var(--bioaz-motion-standard) ease;
 }
 
-/* 选中态用底部一条灰条，不用整块底色，读起来更像标签页 */
 .workbenchPanelTab.isActive::after {
   position: absolute;
-  right: 8px;
-  bottom: -8px;
-  left: 8px;
+  inset: auto 6px -1px;
   height: 2px;
-  border-radius: 2px;
-  background: var(--bioaz-text-tertiary);
+  border-radius: var(--bioaz-radius-tool);
+  background: var(--bioaz-agent-accent);
   content: "";
 }
 
 .workbenchPanelTab > button:first-child {
+  height: var(--panel-tab-label);
+  font-weight: 500;
   display: inline-flex;
   align-items: center;
   gap: 6px;
   border: 0;
   border-radius: var(--bioaz-radius-tool);
   background: transparent;
-  padding: 6px 10px;
+  padding: 0 4px 0 var(--panel-tab-pad);
   color: inherit;
   font-size: 12.5px;
   white-space: nowrap;
   cursor: pointer;
 }
 
-.workbenchPanelTab:hover { background: var(--bioaz-surface-subtle); color: var(--bioaz-text-primary); }
+.workbenchPanelTab:hover { background: transparent; color: var(--bioaz-text-primary); }
 
 .workbenchPanelTab.isActive {
-  background: var(--bioaz-surface-subtle);
+  background: transparent;
   color: var(--bioaz-text-primary);
   font-weight: 600;
 }
@@ -6436,13 +6247,14 @@ button { -webkit-tap-highlight-color: transparent; }
   width: 5px;
   height: 5px;
   flex: none;
-  border-radius: 50%;
+  border-radius: var(--bioaz-radius-full);
   /* 「这个 tab 有更新」是 agent 推进出来的状态，不是品牌入口 */
   background: var(--bioaz-agent-accent);
 }
 
-.workbenchPanelAdd { position: relative; flex: none; }
+.workbenchPanelAdd, .workbenchPanelDismiss { position: relative; flex: none; }
 
+.workbenchPanelDismiss,
 .workbenchPanelAdd > button {
   display: grid;
   width: 28px;
@@ -6455,6 +6267,7 @@ button { -webkit-tap-highlight-color: transparent; }
   cursor: pointer;
 }
 
+.workbenchPanelDismiss:hover,
 .workbenchPanelAdd > button:hover { background: var(--bioaz-surface-subtle); color: var(--bioaz-text-primary); }
 .workbenchPanelAdd.isOpen > button { background: var(--bioaz-surface-subtle); color: var(--bioaz-text-primary); }
 
@@ -6526,7 +6339,7 @@ button { -webkit-tap-highlight-color: transparent; }
   font-size: 13px;
 }
 
-.workbenchPanelNotice.isError { color: #b42318; }
+.workbenchPanelNotice.isError { color: var(--bioaz-danger); }
 
 /* 参数 tab 顶部工具条：原浮层头上的「对话编辑」跟着参数进 tab */
 .paramPanelToolbar {
@@ -6572,7 +6385,7 @@ button { -webkit-tap-highlight-color: transparent; }
   align-items: center;
   gap: 6px;
   margin: 0;
-  color: #15803d;
+  color: var(--bioaz-success);
   font-size: 12px;
 }
 
@@ -6650,26 +6463,14 @@ button { -webkit-tap-highlight-color: transparent; }
   user-select: none;
 }
 
-/* composer 是 position:absolute，不吃 grid-column，所以要自己算边界。
-   它原本是 left:36px / right:36px，我上一版只改了 right，左右就不对称了，
-   中轴比对话列偏右 18px。这里两边一起给：左贴对话列左缘，右收到面板左侧，
-   于是它和对话列共用同一个盒子、同一条居中轴。 */
-:is(.dmpk-quotationModuleShell, .tumor-reportModuleShell) > :is(.dmpkWorkspace, .workspace, .legacyTumorWorkspace):has(.workbenchPanel.isOpen) > :is(.dmpkComposerWrap, .legacyComposerStack) {
-  right: var(--panel-width, 400px);
-  left: 0;
-  /* 上限必须扣掉面板那一列。它原来是 min(760px, 100%)，而绝对定位元素的
-     100% 量的是包含块整宽（含面板），于是在窄一点的屏幕上 760 大过左右
-     内缩之后的可用宽，浏览器用负的 margin-right 兜底，composer 就直接
-     压到面板底下去了。 */
-  max-width: min(760px, calc(100% - var(--panel-width, 400px)));
-}
-
-/* 窄屏：面板从右侧滑出、盖在对话上，不再占布局列。
-   断点原来在 1199，但 1024–1199 这一段根本不需要遮：面板占一列 320px，
-   对话列还剩 444–619px，比 1200 以上那 586px 也没差多少。遮罩是最后手段，
-   在还放得下的时候用它，等于白白挡住用户正在读的东西。
-   1023 以下侧栏本来就变浮层了，面板跟着浮才成立。 */
-@media (max-width: 1023px) {
+/* 侧栏在 1023px 下已让出空间，只有工作列和面板无法并排时才浮出。 */
+@media (max-width: 799px) {
+  .workbenchPanelBackdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 319;
+    background: color-mix(in srgb, var(--bioaz-text-primary) 20%, transparent);
+  }
   .workbenchPanel.isOpen {
     position: fixed;
     z-index: 320;
@@ -6689,8 +6490,8 @@ button { -webkit-tap-highlight-color: transparent; }
 /* ===================================================================
    DMPK 与肿瘤报告的蓝取同一个饱和度
    -------------------------------------------------------------------
-   DMPK 沿用的是品牌电光蓝 #2900ff（--blue），肿瘤报告用的是
-   agent accent #5c60b8。两个模块并排看时前者刺眼得多。
+   DMPK 沿用的是品牌电光蓝 var(--bioaz-brand-primary)（--blue），肿瘤报告用的是
+   agent accent var(--bioaz-brand-primary)。两个模块并排看时前者刺眼得多。
    这里把 DMPK chatflow 与参数卡里的强调蓝统一到 agent accent。
    =================================================================== */
 :is(.dmpk-quotationModuleShell, .dmpkParamModal) .optionGrid button:hover,
@@ -6721,76 +6522,6 @@ button { -webkit-tap-highlight-color: transparent; }
 }
 
 /* ===================================================================
-   风险确认卡：禁止一切指针驱动的视觉变化
-   -------------------------------------------------------------------
-   这张卡是阻断式决策，指针只是路过就不该让它动。历史上这里的 hover
-   规则被反复"锁成同值"来压制，但只要有一条没锁住就会重新抖起来。
-   这里改成正面禁令：卡片及其后代在任何指针状态下都不做 transform、
-   不跑 transition/animation，滚动条位置固定，不因 hover 改变布局。
-   =================================================================== */
-.tumor-reportModuleShell .gateDecision,
-.tumor-reportModuleShell .gateDecision:hover,
-.tumor-reportModuleShell .gateDecision:focus-within,
-.tumor-reportModuleShell .gateDecision *,
-.tumor-reportModuleShell .gateDecision *:hover,
-.tumor-reportModuleShell .gateDecision *:focus-within {
-  transform: none;
-  transition: none;
-  animation: none;
-}
-
-/* 滚动条常驻占位：否则内容区一旦可滚，滚动条出现会把内容挤窄，
-   看起来就像卡片在 hover 时跳了一下。 */
-.tumor-reportModuleShell .gateDecision .warningDecisionList {
-  scrollbar-gutter: stable;
-  overflow-anchor: none;
-}
-
-/* 行只保留最轻的边框反馈，底色与阴影一律不变 */
-.tumor-reportModuleShell .gateDecision .decisionRow,
-.tumor-reportModuleShell .gateDecision .decisionRow:hover,
-.tumor-reportModuleShell .gateDecision .decisionRow:focus-within {
-  background: var(--bioaz-surface);
-  box-shadow: none;
-}
-
-/* 把这张卡的布局值在所有指针状态下钉成同一组，来源取最后一次生效的基础值。
-   前面那些 "X, X:hover" 的成对写法只保证同一条规则内相等，挡不住更早的
-   规则给基础态一个不同的值——那正是 hover 时高度和行距一起变的来源。 */
-.tumor-reportModuleShell .gateDecision,
-.tumor-reportModuleShell .gateDecision:hover,
-.tumor-reportModuleShell .gateDecision:focus-within,
-.tumor-reportModuleShell .gateDecision.isExpanded,
-.tumor-reportModuleShell .gateDecision.isExpanded:hover {
-  max-height: min(540px, calc(100dvh - 180px));
-  gap: var(--bioaz-space-3);
-  padding: var(--bioaz-space-4);
-}
-
-.tumor-reportModuleShell .gateDecision .warningDecisionList,
-.tumor-reportModuleShell .gateDecision:hover .warningDecisionList,
-.tumor-reportModuleShell .gateDecision:focus-within .warningDecisionList {
-  gap: var(--bioaz-space-3);
-  padding-right: 0;
-}
-
-.tumor-reportModuleShell .gateDecision .decisionRow,
-.tumor-reportModuleShell .gateDecision:hover .decisionRow,
-.tumor-reportModuleShell .gateDecision .decisionRow:hover,
-.tumor-reportModuleShell .gateDecision .decisionRow:focus-within {
-  min-height: 0;
-  gap: var(--bioaz-space-4);
-  padding: var(--bioaz-space-4);
-  grid-template-columns: 40px minmax(0, 1fr) auto;
-}
-
-.tumor-reportModuleShell .gateDecision .warningDecisionHeader,
-.tumor-reportModuleShell .gateDecision:hover .warningDecisionHeader {
-  gap: 10px;
-  padding: 0;
-}
-
-/* ===================================================================
    参数卡分页 tab —— 与右侧面板 tab 同一套语言
    -------------------------------------------------------------------
    原来是四颗描边药丸，选中态只靠边框深一档，既看不出选中也和
@@ -6808,7 +6539,7 @@ button { -webkit-tap-highlight-color: transparent; }
   position: relative;
   min-height: 32px;
   border: 0;
-  border-radius: 6px 6px 0 0;
+  border-radius: var(--bioaz-radius-tool) var(--bioaz-radius-tool) 0 0;
   background: transparent;
   padding: 0 10px 8px;
   color: var(--bioaz-text-secondary);
@@ -6837,7 +6568,7 @@ button { -webkit-tap-highlight-color: transparent; }
   bottom: -1px;
   left: 6px;
   height: 2px;
-  border-radius: 2px;
+  border-radius: var(--bioaz-radius-tool);
   background: var(--bioaz-agent-accent);
   content: "";
 }
@@ -6872,45 +6603,11 @@ button { -webkit-tap-highlight-color: transparent; }
   padding: 0 var(--panel-tab-inset) 0 calc(var(--panel-tab-inset) - var(--panel-tab-pad));
 }
 
-.workbenchPanelTabScroll {
-  align-items: flex-end;
-  gap: 2px;
-}
-
-.workbenchPanelTab {
-  border-radius: 6px 6px 0 0;
-  background: transparent;
-}
-
-.workbenchPanelTab > button:first-child {
-  font-size: 12.5px;
-  font-weight: 500;
-}
-
-.workbenchPanelTab:hover {
-  background: transparent;
-  color: var(--bioaz-text-primary);
-}
-
-.workbenchPanelTab.isActive {
-  background: transparent;
-  color: var(--bioaz-text-primary);
-  font-weight: 600;
-}
-
-/* 选中指示条压在 hairline 上，与 .parameterPages button.active::after 同款 */
-.workbenchPanelTab.isActive::after {
-  right: 4px;
-  bottom: -1px;
-  left: 4px;
-  height: 2px;
-  background: var(--bioaz-agent-accent);
-}
-
 /* 叉号跟着基线走，不再垂直居中于整条栏 */
 /* 加号与全屏键跟 tab 用同一条基线：先贴到 hairline 上方 lift 处，
    再补回「按钮比标签高出来的那一半」，两者图标于是同心。 */
 .workbenchPanelAdd,
+.workbenchPanelDismiss,
 .workbenchPanelViewActions {
   align-self: flex-end;
   margin-bottom: calc(
@@ -6939,28 +6636,6 @@ button { -webkit-tap-highlight-color: transparent; }
 .workbenchPanel.isOpen .workbenchPanelTabs {
   box-sizing: border-box;
   height: 100%;
-}
-
-/* tab 撑满整条栏，选中条才会正好落在 hairline 上，
-   而不是落在 tab 自身内容盒的底部。 */
-/* tab 满高（选中条要压在 hairline 上），14px 的下留白放在 tab 自身，
-   标签与叉号都在同一个内容盒里居中，天然对齐。 */
-.workbenchPanelTab {
-  height: 100%;
-  align-items: center;
-  padding-bottom: var(--panel-tab-lift);
-}
-
-.workbenchPanelTab > button:first-child {
-  height: var(--panel-tab-label);
-  align-items: center;
-  padding: 0 4px 0 var(--panel-tab-pad);
-}
-
-/* 选中条也随之收短一点，视觉上和文字宽度更贴合 */
-.workbenchPanelTab.isActive::after {
-  right: 6px;
-  left: 6px;
 }
 
 /* ===================================================================
@@ -7299,7 +6974,7 @@ button { -webkit-tap-highlight-color: transparent; }
   justify-content: space-between;
   gap: 10px;
   border: 0;
-  border-radius: 6px;
+  border-radius: var(--bioaz-radius-tool);
   background: transparent;
   padding: 9px 6px;
   color: var(--bioaz-text-secondary);
@@ -7344,67 +7019,6 @@ button { -webkit-tap-highlight-color: transparent; }
   color: var(--bioaz-text-tertiary);
   font-size: 11.5px;
   line-height: 1.55;
-}
-
-/* ===================================================================
-   风险确认卡：静态化，最终版
-   -------------------------------------------------------------------
-   前面已经按特异性封过三轮，仍有规则赢过压制层导致 hover 时忽大忽小。
-   这里不再猜是哪一条，直接用 !important 把尺寸与动效钉死。
-   按 isExpanded / isCollapsed 两态分别声明，折叠展开仍然正常工作——
-   被禁掉的只有「指针状态引起的变化」，不是状态切换本身。
-   =================================================================== */
-.tumor-reportModuleShell .gateDecision.isExpanded,
-.tumor-reportModuleShell .gateDecision.isExpanded:hover,
-.tumor-reportModuleShell .gateDecision.isExpanded:focus-within {
-  max-height: min(540px, calc(100dvh - 180px)) !important;
-  gap: var(--bioaz-space-3) !important;
-  padding: var(--bioaz-space-4) !important;
-}
-
-.tumor-reportModuleShell .gateDecision.isCollapsed,
-.tumor-reportModuleShell .gateDecision.isCollapsed:hover,
-.tumor-reportModuleShell .gateDecision.isCollapsed:focus-within {
-  max-height: 56px !important;
-  grid-template-rows: 36px 0 0 0 !important;
-  gap: 0 !important;
-  padding: 9px var(--bioaz-space-4) !important;
-}
-
-/* 卡片与其所有后代：任何指针状态下都不做位移、不跑动画、不做过渡 */
-.tumor-reportModuleShell .gateDecision,
-.tumor-reportModuleShell .gateDecision:hover,
-.tumor-reportModuleShell .gateDecision:focus-within,
-.tumor-reportModuleShell .gateDecision *,
-.tumor-reportModuleShell .gateDecision *:hover,
-.tumor-reportModuleShell .gateDecision *:focus-within {
-  transform: none !important;
-  transition: none !important;
-  animation: none !important;
-}
-
-/* 行与列表的尺寸同样钉死，hover 只允许改颜色 */
-.tumor-reportModuleShell .gateDecision.isExpanded .warningDecisionList,
-.tumor-reportModuleShell .gateDecision.isExpanded:hover .warningDecisionList {
-  gap: var(--bioaz-space-3) !important;
-  padding-right: 0 !important;
-}
-
-.tumor-reportModuleShell .gateDecision .decisionRow,
-.tumor-reportModuleShell .gateDecision:hover .decisionRow,
-.tumor-reportModuleShell .gateDecision .decisionRow:hover,
-.tumor-reportModuleShell .gateDecision .decisionRow:focus-within {
-  min-height: 0 !important;
-  grid-template-columns: 40px minmax(0, 1fr) auto !important;
-  gap: var(--bioaz-space-4) !important;
-  padding: var(--bioaz-space-4) !important;
-  box-shadow: none !important;
-}
-
-.tumor-reportModuleShell .gateDecision .warningDecisionHeader,
-.tumor-reportModuleShell .gateDecision:hover .warningDecisionHeader {
-  gap: 10px !important;
-  padding: 0 !important;
 }
 
 /* ===================================================================
@@ -7549,7 +7163,7 @@ button { -webkit-tap-highlight-color: transparent; }
   gap: 6px;
   grid-template-columns: 30px minmax(0, 1fr) 30px;
   border: 1px solid var(--bioaz-border-strong);
-  border-radius: 22px;
+  border-radius: var(--bioaz-radius-container);
   background: rgba(255, 255, 255, 0.86);
   padding: 6px;
   box-shadow: 0 10px 30px rgba(17, 19, 24, 0.12), 0 1px 2px rgba(17, 19, 24, 0.06);
@@ -7588,7 +7202,7 @@ button { -webkit-tap-highlight-color: transparent; }
   height: 30px;
   place-items: center;
   border: 0;
-  border-radius: 50%;
+  border-radius: var(--bioaz-radius-full);
   cursor: pointer;
   transition: background var(--bioaz-motion-standard) ease, color var(--bioaz-motion-standard) ease;
 }
@@ -7611,7 +7225,7 @@ button { -webkit-tap-highlight-color: transparent; }
   right: 4px;
   width: 6px;
   height: 6px;
-  border-radius: 50%;
+  border-radius: var(--bioaz-radius-full);
   background: var(--bioaz-agent-accent, var(--bioaz-brand-primary));
   content: "";
 }

@@ -10,7 +10,7 @@
   justify-items: center;
   gap: 32px;
   overflow: hidden;
-  background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+  background: var(--bioaz-surface);
   padding: clamp(32px, 6vh, 64px) clamp(24px, 4vw, 64px);
 }
 
@@ -37,7 +37,7 @@
 
 .fileQaHomeWelcome h1 {
   margin: 0;
-  color: var(--ink, #111318);
+  color: var(--bioaz-text-primary);
   font-size: clamp(26px, 2vw, 32px);
   font-weight: 600;
   letter-spacing: -0.02em;
@@ -47,7 +47,7 @@
 .fileQaHomeWelcome p {
   max-width: 480px;
   margin: 0;
-  color: var(--body, #5f6875);
+  color: var(--body, var(--bioaz-text-secondary));
   font-size: 15px;
   line-height: 1.6;
 }
@@ -69,10 +69,10 @@
   align-content: center;
   gap: 14px;
   border: 1px solid var(--line, #e7eaf0);
-  border-radius: 16px;
+  border-radius: var(--bioaz-radius-container);
   background: #ffffff;
   padding: 22px 20px 18px;
-  color: var(--ink, #111318);
+  color: var(--bioaz-text-primary);
   text-align: left;
   cursor: pointer;
   transition:
@@ -84,13 +84,10 @@
 
 .fileQaHomeCard:hover,
 .fileQaHomeCard:focus-visible {
-  border-color: rgba(41, 0, 255, 0.28);
+  border-color: var(--bioaz-brand-border);
   background: #ffffff;
-  box-shadow:
-    0 12px 30px rgba(17, 19, 24, 0.08),
-    0 0 0 4px rgba(41, 0, 255, 0.06),
-    0 0 24px rgba(41, 0, 255, 0.09);
-  transform: translateY(-2px);
+  box-shadow: 0 0 0 2px var(--bioaz-agent-focus-ring);
+  transform: none;
   outline: none;
 }
 
@@ -99,9 +96,9 @@
   width: 36px;
   height: 36px;
   place-items: center;
-  border-radius: 10px;
-  background: rgba(41, 0, 255, 0.055);
-  color: var(--brand, #2900ff);
+  border-radius: var(--bioaz-radius-control);
+  background: var(--bioaz-brand-soft);
+  color: var(--brand, var(--bioaz-brand-primary));
 }
 
 .fileQaHomeCardIcon svg {
@@ -126,13 +123,13 @@
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  color: var(--muted, #9aa3af);
+  color: var(--muted, var(--bioaz-text-disabled));
   transition: color var(--bioaz-motion-standard) ease, transform var(--bioaz-motion-standard) ease;
 }
 
 .fileQaHomeCard:hover .fileQaHomeCardArrow,
 .fileQaHomeCard:focus-visible .fileQaHomeCardArrow {
-  color: var(--brand, #2900ff);
+  color: var(--brand, var(--bioaz-brand-primary));
   transform: translateX(3px);
 }
 
@@ -145,9 +142,9 @@
   align-items: center;
   gap: 10px;
   border: 1px solid var(--line-strong, #d7dce5);
-  border-radius: 16px;
+  border-radius: var(--bioaz-radius-control);
   background: rgba(255, 255, 255, 0.98);
-  box-shadow: 0 16px 42px rgba(17, 19, 24, 0.08);
+  box-shadow: var(--bioaz-shadow-subtle);
   padding: 10px 12px;
   transition:
     border-color var(--bioaz-motion-standard) ease,
@@ -155,10 +152,8 @@
 }
 
 .fileQaHomeComposer:focus-within {
-  border-color: rgba(41, 0, 255, 0.34);
-  box-shadow:
-    0 16px 42px rgba(17, 19, 24, 0.09),
-    0 0 0 4px rgba(41, 0, 255, 0.06);
+  border-color: var(--bioaz-brand-primary);
+  box-shadow: var(--bioaz-shadow-subtle), 0 0 0 2px var(--bioaz-agent-focus-ring);
 }
 
 .fileQaHomeComposer input {
@@ -168,12 +163,12 @@
   border: 0;
   outline: 0;
   background: transparent;
-  color: var(--ink, #111318);
+  color: var(--bioaz-text-primary);
   font-size: 15px;
 }
 
 .fileQaHomeComposer input::placeholder {
-  color: var(--muted, #9aa3af);
+  color: var(--muted, var(--bioaz-text-disabled));
 }
 
 .fileQaHomeAddBtn,
@@ -184,9 +179,9 @@
   place-items: center;
   align-self: center;
   border: 0;
-  border-radius: 10px;
+  border-radius: var(--bioaz-radius-control);
   background: transparent;
-  color: var(--body, #5f6875);
+  color: var(--body, var(--bioaz-text-secondary));
   cursor: pointer;
   transition: background-color var(--bioaz-motion-standard) ease;
 }
@@ -194,7 +189,7 @@
 .fileQaHomeAddBtn:hover,
 .fileQaChatAddBtn:hover {
   background: var(--soft, #fafbfc);
-  color: var(--ink, #111318);
+  color: var(--bioaz-text-primary);
 }
 
 .fileQaHomeAddBtn input,
@@ -209,8 +204,8 @@
   height: 42px;
   place-items: center;
   border: 0;
-  border-radius: 12px;
-  background: var(--ink, #111318);
+  border-radius: var(--bioaz-radius-container);
+  background: var(--bioaz-text-primary);
   color: #ffffff;
   cursor: pointer;
   transition:
@@ -264,9 +259,9 @@
   height: 30px;
   place-items: center;
   border: 1px solid var(--line, #e7eaf0);
-  border-radius: 9px;
+  border-radius: var(--bioaz-radius-control);
   background: #ffffff;
-  color: var(--brand, #2900ff);
+  color: var(--brand, var(--bioaz-brand-primary));
 }
 
 .fileQaChatHeader strong {
@@ -280,9 +275,9 @@
   height: 34px;
   place-items: center;
   border: 1px solid var(--line, #e7eaf0);
-  border-radius: 9px;
+  border-radius: var(--bioaz-radius-control);
   background: #ffffff;
-  color: var(--body, #5f6875);
+  color: var(--body, var(--bioaz-text-secondary));
   cursor: pointer;
   transition:
     border-color var(--bioaz-motion-standard) ease,
@@ -291,7 +286,7 @@
 
 .fileQaBackButton:hover {
   border-color: var(--line-strong, #d7dce5);
-  color: var(--ink, #111318);
+  color: var(--bioaz-text-primary);
 }
 
 .fileQaChatClose {
@@ -300,9 +295,9 @@
   height: 32px;
   place-items: center;
   border: 0;
-  border-radius: 8px;
+  border-radius: var(--bioaz-radius-control);
   background: transparent;
-  color: var(--body, #5f6875);
+  color: var(--body, var(--bioaz-text-secondary));
   cursor: pointer;
   transition:
     background-color var(--bioaz-motion-standard) ease,
@@ -311,7 +306,7 @@
 
 .fileQaChatClose:hover {
   background: var(--soft, #fafbfc);
-  color: var(--ink, #111318);
+  color: var(--bioaz-text-primary);
 }
 
 /* Chat body / scrollable area */
@@ -345,7 +340,7 @@
 }
 
 .fileQaChatEmpty strong {
-  color: var(--ink, #111318);
+  color: var(--bioaz-text-primary);
   font-size: 18px;
   font-weight: 600;
 }
@@ -353,7 +348,7 @@
 .fileQaChatEmpty p {
   max-width: 400px;
   margin: 0;
-  color: var(--body, #5f6875);
+  color: var(--body, var(--bioaz-text-secondary));
   font-size: 14px;
 }
 
@@ -381,7 +376,7 @@
   height: 28px;
   place-items: center;
   border: 1px solid var(--line, #e7eaf0);
-  border-radius: 10px;
+  border-radius: var(--bioaz-radius-control);
   background: #ffffff;
   overflow: hidden;
 }
@@ -405,18 +400,18 @@
 .fileQaChatBubble > p {
   margin: 0;
   padding: 12px 16px;
-  border-radius: 14px;
+  border-radius: var(--bioaz-radius-container);
   font-size: 15px;
   line-height: 1.6;
 }
 
 .fileQaChatMessage.user .fileQaChatBubble > p {
-  border: 1px solid rgba(41, 0, 255, 0.12);
-  border-radius: 18px 18px 4px 18px;
-  background: #f7f8ff;
-  color: var(--ink, #111318);
+  border: 1px solid rgba(var(--bioaz-brand-rgb), 0.12);
+  border-radius: var(--bioaz-radius-control);
+  background: var(--bioaz-surface-subtle);
+  color: var(--bioaz-text-primary);
   font-weight: 500;
-  box-shadow: 0 8px 22px rgba(41, 0, 255, 0.04);
+  box-shadow: none;
 }
 
 .fileQaChatMessage.assistant .fileQaChatBubble > p {
@@ -429,7 +424,7 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  color: var(--muted, #9aa3af);
+  color: var(--muted, var(--bioaz-text-disabled));
   font-size: 14px;
 }
 
@@ -460,7 +455,7 @@
   align-items: center;
   gap: 10px;
   border: 1px solid var(--line, #e7eaf0);
-  border-radius: 10px;
+  border-radius: var(--bioaz-radius-control);
   background: #ffffff;
   padding: 10px 12px;
   text-align: left;
@@ -471,14 +466,14 @@
 }
 
 .fileQaChatRefItem:hover {
-  border-color: rgba(41, 0, 255, 0.2);
-  background: #fbfbff;
+  border-color: var(--bioaz-brand-border);
+  background: var(--bioaz-brand-soft);
 }
 
 .fileQaChatRefIcon {
   display: grid;
   place-items: center;
-  color: var(--brand, #2900ff);
+  color: var(--brand, var(--bioaz-brand-primary));
 }
 
 .fileQaChatRefText {
@@ -493,7 +488,7 @@
 }
 
 .fileQaChatRefText small {
-  color: var(--muted, #9aa3af);
+  color: var(--muted, var(--bioaz-text-disabled));
   font-size: 11px;
 }
 
@@ -516,12 +511,12 @@
   border: 0;
   outline: 0;
   background: transparent;
-  color: var(--ink, #111318);
+  color: var(--bioaz-text-primary);
   font-size: 15px;
 }
 
 .fileQaChatComposer input::placeholder {
-  color: var(--muted, #9aa3af);
+  color: var(--muted, var(--bioaz-text-disabled));
 }
 
 /* ── Animations ──────────────────────────────────────────────────────────── */
@@ -600,10 +595,10 @@
   align-items: center;
   gap: 6px;
   border: 1px solid var(--line, #e7eaf0);
-  border-radius: 10px;
+  border-radius: var(--bioaz-radius-control);
   background: #ffffff;
   padding: 7px 14px;
-  color: var(--brand, #2900ff);
+  color: var(--brand, var(--bioaz-brand-primary));
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
@@ -615,9 +610,9 @@
 
 .fileAssistantToggle:hover,
 .fileAssistantToggle:focus-visible {
-  border-color: rgba(41, 0, 255, 0.28);
-  background: #fbfbff;
-  box-shadow: 0 0 0 3px rgba(41, 0, 255, 0.06);
+  border-color: var(--bioaz-brand-border);
+  background: var(--bioaz-brand-soft);
+  box-shadow: 0 0 0 2px var(--bioaz-agent-focus-ring);
   outline: none;
 }
 

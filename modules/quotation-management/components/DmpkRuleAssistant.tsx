@@ -1,194 +1,180 @@
 "use client";
 
-import { ArrowLeft, FileText, GitBranch, ListChecks, Plus, Send, Sparkles, X } from "lucide-react";
+import { ArrowUp, ChevronDown, FileText, GitBranch, ListChecks, MessageSquareText } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { Dialog, SegmentedControl } from "../../../components/ui";
+import { useEscapeLayer } from "../../../components/ui/useModalDismiss";
 import { MessageAttachments, WorkbenchComposer } from "../../../components/workbench-shell/WorkbenchComposer";
 import type { ComposerAttachment } from "../../../lib/workbench/composerAttachments";
-import type { DetectionScenario } from "../dmpk/catalog";
-
-type Tab = "prices" | "rules" | "parameters" | "templates";
+import type { DmpkTab } from "../QuotationManagement";
+import { scenarioLabels, type DetectionScenario } from "../dmpk/catalog";
 
 interface Props {
   scenario: DetectionScenario;
-  activeTab: Tab;
-  onTabChange: (tab: Tab) => void;
+  activeTab: DmpkTab;
+  ruleDraft: string;
+  onTabChange: (tab: DmpkTab) => void;
   onRuleDraft: (draft: string) => void;
 }
 
-type ChatMessage = {
-  id: string;
-  role: "user" | "assistant";
-  text: string;
-  proposal?: string;
-  attachments?: ComposerAttachment[];
-};
+const destinations: Array<{ id: DmpkTab; label: string; pattern: RegExp }> = [
+  { id: "prices", label: "标准价格", pattern: /标准价格|单价|价目表/ },
+  { id: "rules", label: "计价规则", pattern: /规则|计价|收费|折扣/ },
+  { id: "parameters", label: "报价字段", pattern: /字段|参数/ },
+  { id: "templates", label: "报价模板", pattern: /模板|版式|排版/ },
+];
 
-export default function DmpkRuleAssistant({ onTabChange, onRuleDraft }: Props) {
-  const [open, setOpen] = useState(false);
+const shortcuts = [
+  { tab: "rules", icon: GitBranch, label: "改规则", prompt: "调整现有报价单中的计价规则说明" },
+  { tab: "parameters", icon: ListChecks, label: "改字段", prompt: "调整报价单中的字段显示名称" },
+  { tab: "templates", icon: FileText, label: "改模板", prompt: "调整报价单模板里的费用明细顺序" },
+] as const;
+
+type Request = { text: string; attachments: ComposerAttachment[] };
+
+export default function DmpkRuleAssistant({ scenario, activeTab, ruleDraft, onTabChange, onRuleDraft }: Props) {
+  const [mode, setMode] = useState<"closed" | "inline" | "dialog">("closed");
   const [text, setText] = useState("");
-  const [proposal, setProposal] = useState<string | null>(null);
-  const [messages, setMessages] = useState<ChatMessage[]>([]);
-  const [thinking, setThinking] = useState(false);
   const [attachments, setAttachments] = useState<ComposerAttachment[]>([]);
-  const [hovered, setHovered] = useState(false);
-  const [locked, setLocked] = useState(false);
-  const ref = useRef<HTMLDivElement>(null);
+  const [requests, setRequests] = useState<Request[]>([]);
+  const [target, setTarget] = useState<DmpkTab | null>(null);
+  const [thinking, setThinking] = useState(false);
+  const launcher = useRef<HTMLButtonElement>(null);
+  const input = useRef<HTMLInputElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
-  const expanded = hovered || locked;
+  const current = requests[requests.length - 1];
+  const label = destinations.find((item) => item.id === target)?.label;
 
+  const hasInput = Boolean(text.trim() || attachments.length);
+  const append = Boolean(ruleDraft.trim() && ruleDraft.trim() !== current?.text);
+  const minimize = () => {
+    setMode("closed");
+    requestAnimationFrame(() => launcher.current?.focus({ preventScroll: true }));
+  };
+  useEscapeLayer(mode === "inline", minimize);
+  useEffect(() => {
+    if (mode !== "closed") input.current?.focus();
+  }, [mode]);
+  useEffect(() => {
+    if (!thinking) return;
+    const timer = window.setTimeout(() => setThinking(false), 450);
+    return () => window.clearTimeout(timer);
+  }, [thinking]);
   useEffect(() => {
     if (scrollRef.current) scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
-  }, [messages, thinking, open]);
+  }, [requests, thinking, mode]);
 
-  const submit = (value: string) => {
+  function submit(value: string, shortcut?: DmpkTab) {
     const trimmed = value.trim();
     if (!trimmed || thinking) return;
-    setOpen(true);
+    // 脱敏演示只推荐目标页。多个匹配或不确定时，请操作者选择。
+    const matches = destinations.filter(({ pattern }) => pattern.test(trimmed));
+    setTarget(shortcut ?? (matches.length === 1 ? matches[0].id : null));
+    setRequests((items) => [...items, { text: trimmed, attachments }]);
     setText("");
-    setProposal(null);
-    const sent = attachments;
     setAttachments([]);
-    setMessages((current) => [
-      ...current,
-      { id: `dmpk-user-${Date.now()}`, role: "user", text: trimmed, attachments: sent.length ? sent : undefined },
-    ]);
     setThinking(true);
-    window.setTimeout(() => {
-      setThinking(false);
-      setProposal(trimmed);
-      setMessages((current) => [
-        ...current,
-        {
-          id: `dmpk-agent-${Date.now()}`,
-          role: "assistant",
-          text: "我已识别这次修改对象，请先确认影响范围，再进入对应编辑区。",
-          proposal: trimmed,
-        },
-      ]);
-    }, 500);
-  };
+    setMode("dialog");
+  }
 
-  const handleConfirm = (draft = proposal) => {
-    if (draft) {
-      onRuleDraft(draft);
-      onTabChange("rules");
-      setOpen(false);
-      setProposal(null);
-      setLocked(false);
+  function confirm() {
+    if (!target || !current || thinking || hasInput) return;
+    if (target === "rules") onRuleDraft(current.text);
+    else onTabChange(target);
+    setTarget(null);
+    setRequests([]);
+    setMode("closed");
+  }
+
+  function revise() {
+    // 保留已有草稿，复用原来的附件，避免重新添加。
+    if (!hasInput) {
+      setText(current.text);
+      setAttachments(current.attachments);
+      setRequests((items) => items.slice(0, -1));
+      setTarget(null);
     }
-  };
+    input.current?.focus();
+  }
 
-  const handleClose = () => {
-    setOpen(false);
-    setProposal(null);
-    setLocked(false);
-  };
+  const composer = (
+    <WorkbenchComposer
+      as="form"
+      className="quotationAssistantComposer"
+      menu={mode === "dialog"}
+      attachments={attachments}
+      onAttachmentsChange={setAttachments}
+      activeCoworkerId="dmpk-quotation-coworker"
+      globalDrop={mode !== "closed"}
+      onSubmit={(event) => { event.preventDefault(); submit(text); }}
+    >
+      <input
+        ref={input} value={text} onChange={(event) => setText(event.target.value)}
+        placeholder="描述要修改的价格、规则、字段或模板…" aria-label="给 DMPK 报价同事发消息"
+      />
+      <button className="sendIconButton" type="submit" aria-label="发送" disabled={!text.trim() || thinking}>
+        <ArrowUp size={17} />
+      </button>
+    </WorkbenchComposer>
+  );
 
   return (
     <>
-      {/* 悬浮入口 */}
-      <div
-        ref={ref}
-        className="ambientFileAssistant quotationRuleAssistant"
-        data-expanded={expanded && !open ? "true" : "false"}
-        onMouseEnter={() => setHovered(true)}
-        onMouseLeave={() => setHovered(false)}
-        onFocusCapture={() => setLocked(true)}
-        onBlurCapture={() => requestAnimationFrame(() => {
-          if (!ref.current?.contains(document.activeElement) && !text.trim()) setLocked(false);
-        })}
-      >
-          <div className="ambientAssistantSuggestions" aria-hidden={!expanded || open}>
-          <button type="button" tabIndex={expanded && !open ? 0 : -1} onClick={() => submit("以后 PK 样品少于 30 个都按 30 个收费")}>
-            <GitBranch size={14} /><span>改规则</span>
-          </button>
-          <button type="button" tabIndex={expanded && !open ? 0 : -1} onClick={() => submit("给 PK 检测增加一个自定义采血时间点字段")}>
-            <ListChecks size={14} /><span>改字段</span>
-          </button>
-          <button type="button" tabIndex={expanded && !open ? 0 : -1} onClick={() => submit("调整 PK 报价单模板里的费用明细顺序")}>
-            <FileText size={14} /><span>改模板</span>
-          </button>
-        </div>
-        <div className="ambientComposerFrame">
-          <button className="ambientAssistantEntry" type="button" aria-label="展开 DMPK 报价同事" aria-expanded={expanded} onClick={() => setLocked(true)}>
-            <Sparkles size={17} /><span>问 DMPK 报价同事</span>
-          </button>
-          <form className="ambientAssistantComposer" onSubmit={(event) => { event.preventDefault(); submit(text); }}>
-            <label className="ambientComposerAdd" aria-label="添加文件"><Plus size={18} /><input type="file" multiple /></label>
-            <input value={text} onChange={(event) => { setText(event.target.value); setLocked(true); }} placeholder="描述要改的规则、字段或模板..." aria-label="给 DMPK 报价同事发消息" />
-            <button className="ambientComposerSend" type="submit" aria-label="发送" disabled={!text.trim() || thinking}><Send size={17} /></button>
-          </form>
-        </div>
-      </div>
-
-      {/* 放大聊天面板（和前台文件助手一致） */}
-      {open ? (
-        <section className="workspaceAssistantPanel libraryAssistantWorkspace quotationAssistantWorkspace" aria-label="DMPK 报价同事">
-          <header>
-            <div>
-              <button className="assistantBackButton" type="button" aria-label="返回" onClick={handleClose}><ArrowLeft size={17} /></button>
-              <strong>DMPK 报价同事</strong>
+      <div className="quotationRuleAssistant" data-expanded={mode === "inline"}>
+        {mode === "inline" ? (
+          <div className="quotationInlineAssistant">
+            <div className="quotationAssistantShortcuts">
+              {shortcuts.map(({ icon: Icon, tab, label, prompt }) => (
+                <button type="button" key={tab} onClick={() => submit(prompt, tab)} disabled={hasInput}>
+                  <Icon size={14} />{label}
+                </button>
+              ))}
+              <button type="button" onClick={minimize} aria-label="收起报价助手"><ChevronDown size={16} />收起</button>
             </div>
-            <button type="button" aria-label="关闭" onClick={handleClose}><X size={16} /></button>
-          </header>
-          <div className="workspaceAssistantBody quotationAssistantChatBody" ref={scrollRef}>
-            {messages.length ? (
-              <div className="quotationAssistantMessages">
-                {messages.map((message) => (
-                  <div className={`quotationAssistantMessage ${message.role}`} key={message.id}>
-                    {message.role === "assistant" ? <span className="quotationAssistantAvatar"><img src="/logo/bioaz-logo.svg" alt="" /></span> : null}
-                    <div className="quotationAssistantBubble">
-                      <p>{message.text}</p>
-                      <MessageAttachments items={message.attachments} />
-                      {message.proposal ? (
-                        <div className="quotationChangeProposal">
-                          <span className="quotationAiTag"><Sparkles size={13} />已识别修改对象</span>
-                          <h3>这次将修改计价规则</h3>
-                          <dl>
-                            <div><dt>修改</dt><dd>计价规则</dd></div>
-                            <div><dt>不会修改</dt><dd>报价字段、报价模板</dd></div>
-                            <div><dt>影响范围</dt><dd>未来新建的 PK 报价</dd></div>
-                          </dl>
-                          <footer>
-                            <button type="button" onClick={() => setProposal(null)}>继续补充</button>
-                            <button className="primary" type="button" onClick={() => handleConfirm(message.proposal)}>确认并进入规则编辑</button>
-                          </footer>
-                        </div>
-                      ) : null}
-                    </div>
-                  </div>
-                ))}
-                {thinking ? (
-                  <div className="quotationAssistantMessage assistant">
-                    <span className="quotationAssistantAvatar"><img src="/logo/bioaz-logo.svg" alt="" /></span>
-                    <div className="quotationAssistantBubble">
-                      <div className="assistantThinking" role="status" aria-live="polite"><span className="assistantThinkingLogo"><img src="/logo/bioaz-logo.svg" alt="" /></span><span>正在识别修改对象</span></div>
-                    </div>
-                  </div>
-                ) : null}
-              </div>
-            ) : (
-              <div className="assistantWelcome">
-                <span className="assistantHeroMark"><img src="/logo/bioaz-logo.svg" alt="" /></span>
-                <strong>DMPK 报价同事</strong>
-                <p>描述要改的字段、规则或模板，我会识别修改对象并推荐操作。</p>
-              </div>
-            )}
+            {composer}
           </div>
-          <WorkbenchComposer
-            as="form"
-            className="workspaceAssistantComposer"
-            attachments={attachments}
-            onAttachmentsChange={setAttachments}
-            activeCoworkerId="dmpk-quotation-coworker"
-            globalDrop
-            onSubmit={(event) => { event.preventDefault(); submit(text); }}
+        ) : (
+          <button
+            type="button" className="ambientAssistantEntry" ref={launcher}
+            aria-label="展开 DMPK 报价同事" aria-expanded={mode === "dialog"}
+            onClick={() => setMode(current ? "dialog" : "inline")}
           >
-            <input value={text} onChange={(event) => setText(event.target.value)} placeholder="描述要改的字段、规则或模板..." aria-label="给 DMPK 报价同事发消息" />
-            <button className="sendIconButton" type="submit" aria-label="发送" disabled={!text.trim() || thinking}><Send size={16} /></button>
-          </WorkbenchComposer>
-        </section>
-      ) : null}
+            <MessageSquareText size={16} />
+            {current ? "继续上次对话" : text || attachments.length ? "继续编辑草稿" : "问 DMPK 报价同事"}
+          </button>
+        )}
+      </div>
+      {mode === "dialog" && (
+        <Dialog title="DMPK 报价同事" className="quotationAssistantWorkspace" onClose={minimize}>
+          <div className="quotationAssistantChatBody" ref={scrollRef}>
+            {requests.map((message, i) => (
+              <div key={i} className="quotationAssistantRequest">
+                <p>{message.text}</p>
+                <MessageAttachments items={message.attachments} />
+              </div>
+            ))}
+            {thinking ? <p role="status">正在整理修改请求…</p> : current ? (
+              <div className="quotationChangeProposal" aria-live="polite">
+                <h3>{target ? "请确认要打开的编辑区" : "你想在哪个编辑区处理这项请求？"}</h3>
+                <SegmentedControl label="目标编辑区" items={destinations} value={target ?? ""} onChange={(id) => { if (id) setTarget(id); }} />
+                <p>
+                  {target === "rules" ? `将请求${append ? "追加到" : "带到"}「${scenarioLabels[scenario]}」的规则草稿，确认前不会发布。`
+                    : target ? `将${target === activeTab ? "返回" : "打开"}「${label}」。请在页面中核对并手动修改，当前配置保持不变。`
+                    : "选择一项后再继续。当前配置保持不变。"}
+                </p>
+                {hasInput && <p role="status">请先发送补充内容，或清空输入框和附件后继续。</p>}
+                <footer>
+                  <button type="button" onClick={revise} disabled={hasInput}>编辑请求</button>
+                  <button type="button" className="primary" onClick={confirm} disabled={!target || hasInput}>
+                    {target === "rules" && append ? "追加到现有草稿" : target ? `进入${label}` : "选择后继续"}
+                  </button>
+                </footer>
+              </div>
+            ) : <p role="status">请在下方补充修改要求，再发送确认。</p>}
+          </div>
+          {composer}
+        </Dialog>
+      )}
     </>
   );
 }

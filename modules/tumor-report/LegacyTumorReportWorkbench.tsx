@@ -27,7 +27,7 @@ import {
   PinOff,
   Plus,
   Search,
-  Sparkles,
+  ImageIcon,
   SearchCheck,
   Send,
   ShieldCheck,
@@ -58,9 +58,12 @@ import type {
   UserEvent,
   WarningItem,
 } from "./legacy-types";
-import { classifyFile, formatSize, makeSteps } from "./legacy-workflow";
+import { makeSteps } from "./legacy-workflow";
+import { demoFiles, mergeReportFiles, ReportMaterials } from "./ReportMaterials";
+import { isComposingKey } from "../../lib/keyboard";
+import { useStickToBottom } from "../../components/workbench-shell/useStickToBottom";
 import type { AgentModuleSessionProps } from "../types";
-import { Button, Dialog } from "../../components/ui";
+import { Button, Dialog, EmptyState } from "../../components/ui";
 import { CoworkerSelector } from "../../components/workbench-shell/CoworkerSelector";
 import { ContextDivider, CoworkerSwitchCard, PriorSessionHistory } from "../../components/workbench-shell/BioAZHelper";
 import { SessionMinimap } from "../../components/workbench-shell/SessionMinimap";
@@ -85,8 +88,7 @@ export default function LegacyTumorReportWorkbench({ projectName, taskTitle, ini
   // 右侧面板：与 DMPK 同一个 WorkbenchPanel，但这里保持事件驱动——默认折叠，产物生成时自动展开一次
   const [inspectorOpen, setInspectorOpen] = useState(false);
   const [inspectorTopic, setInspectorTopic] = useState<InspectorTopic>("warnings");
-  /* tab 栏只放三个主面板；上传的文件、处理过程、生成过程收在加号菜单里，
-     系统永远不会自己把它们加回来。 */
+  // 初始可见三个主面板，随任务推进补充材料、校验与生成记录。
   const [visiblePanelIds, setVisiblePanelIds] = useState<string[]>(["warnings", "artifacts", "review"]);
   /** 用户自己点过 tab 之后，阶段推进不再抢视图，只在 tab 上打点 */
   const [tabPinnedByUser, setTabPinnedByUser] = useState(false);
@@ -125,8 +127,13 @@ export default function LegacyTumorReportWorkbench({ projectName, taskTitle, ini
   const fileInputRef = useRef<HTMLInputElement>(null);
   const composerInputRef = useRef<HTMLInputElement>(null);
   const chatScrollerRef = useRef<HTMLDivElement>(null);
-  const composerStackRef = useRef<HTMLDivElement>(null);
-  const chatBottomDistanceRef = useRef(0);
+  const [fileNotice, setFileNotice] = useState("");
+  const [draggingFiles, setDraggingFiles] = useState(false);
+  const preparing = stage === "empty" || stage === "uploaded";
+  const phase = {
+    empty: "准备材料", uploaded: "准备材料", validating: "正在校验", warning: "待核对风险",
+    generating: "生成中", generated: "待发起审核", reviewing: "审核中", review: "待处理建议", exported: "建议已处理",
+  }[stage];
 
   const protocolCount = files.filter((file) => file.kind === "protocol").length;
   const dataCount = files.filter((file) => file.kind === "data").length;
@@ -158,77 +165,45 @@ export default function LegacyTumorReportWorkbench({ projectName, taskTitle, ini
     setArtifactPreviewOpen(true);
   };
 
+  // 模拟进度计时与状态更新分离，避免 Strict Mode 重放 updater 时重复推进。
+  const advanceRef = useRef<() => void>(() => {});
+  advanceRef.current = () => {
+    if (stage === "validating") {
+      setStage("warning");
+      suggestTopic("warnings");
+    } else if (stage === "generating") {
+      setStage("generated");
+      openTopic("artifacts");
+    } else if (stage === "reviewing") {
+      setStage("review");
+      suggestTopic("review");
+    }
+  };
   useEffect(() => {
-    if (stage !== "validating") return;
-
-    setValidationProgress(0);
-    setExpandedThinking((current) => ({ ...current, validation: true }));
-
+    if (stage !== "validating" && stage !== "generating" && stage !== "reviewing") return;
+    const { key, steps, period, update } = {
+      validating: { key: "validation", steps: validationActionsBase.length, period: 900, update: setValidationProgress },
+      generating: { key: "generation", steps: generationActionsBase.length, period: 950, update: setGenerationProgress },
+      reviewing: { key: "review", steps: reviewActionsBase.length, period: 1200, update: setReviewProgress },
+    }[stage];
+    update(0);
+    setExpandedThinking((current) => ({ ...current, [key]: stage !== "reviewing" }));
+    let progress = 0;
+    let completion: number | undefined;
     const timer = window.setInterval(() => {
-      setValidationProgress((current) => {
-        const next = current + 1;
-        if (next >= validationActionsBase.length) {
-          window.clearInterval(timer);
-          window.setTimeout(() => {
-            setStage("warning");
-            setExpandedThinking((value) => ({ ...value, validation: false }));
-            suggestTopic("warnings");
-          }, 450);
-        }
-        return Math.min(next, validationActionsBase.length);
-      });
-    }, 900);
-
-    return () => window.clearInterval(timer);
-  }, [stage]);
-
-  useEffect(() => {
-    if (stage !== "generating") return;
-
-    setGenerationProgress(0);
-    setExpandedThinking((current) => ({ ...current, generation: true }));
-
-    const timer = window.setInterval(() => {
-      setGenerationProgress((current) => {
-        const next = current + 1;
-        if (next >= generationActionsBase.length) {
-          window.clearInterval(timer);
-          window.setTimeout(() => {
-            setStage("generated");
-            setExpandedThinking((value) => ({ ...value, generation: false }));
-            openTopic("artifacts");
-          }, 450);
-        }
-        return Math.min(next, generationActionsBase.length);
-      });
-    }, 950);
-
-    return () => window.clearInterval(timer);
-  }, [stage]);
-
-  useEffect(() => {
-    if (stage !== "reviewing") return;
-
-    setReviewProgress(0);
-    // 审核期间由成员状态卡负责「谁到哪了」，过程卡收起，避免两份专家清单同时展开
-    setExpandedThinking((current) => ({ ...current, review: false }));
-
-    const timer = window.setInterval(() => {
-      setReviewProgress((current) => {
-        const next = current + 1;
-        if (next >= reviewActionsBase.length) {
-          window.clearInterval(timer);
-          window.setTimeout(() => {
-            setStage("review");
-            setExpandedThinking((value) => ({ ...value, review: false }));
-            suggestTopic("review");
-          }, 450);
-        }
-        return Math.min(next, reviewActionsBase.length);
-      });
-    }, 1200);
-
-    return () => window.clearInterval(timer);
+      progress += 1;
+      update(progress);
+      if (progress < steps) return;
+      window.clearInterval(timer);
+      completion = window.setTimeout(() => {
+        setExpandedThinking((current) => ({ ...current, [key]: false }));
+        advanceRef.current();
+      }, 450);
+    }, period);
+    return () => {
+      window.clearInterval(timer);
+      window.clearTimeout(completion);
+    };
   }, [stage]);
 
   useEffect(() => {
@@ -273,95 +248,27 @@ export default function LegacyTumorReportWorkbench({ projectName, taskTitle, ini
     });
   }, [files.length, initialRequest, onSessionSnapshotChange, reviews, stage, userEvents, warnings]);
 
-  useEffect(() => {
-    const scroller = chatScrollerRef.current;
-    if (!scroller) return;
+  useStickToBottom(chatScrollerRef, [stage, validationProgress, generationProgress, reviewProgress, userEvents, followupState]);
 
-    const updateBottomDistance = () => {
-      const distance = Math.max(0, scroller.scrollHeight - scroller.clientHeight - scroller.scrollTop);
-      chatBottomDistanceRef.current = distance;
-    };
+  const pickFiles = (accept = ".docx,.xlsx") => {
+    const picker = fileInputRef.current;
+    if (!picker || !preparing) return;
+    picker.accept = accept;
+    picker.multiple = accept !== ".docx";
+    picker.click();
+  };
 
-    updateBottomDistance();
-    scroller.addEventListener("scroll", updateBottomDistance, { passive: true });
-    const resizeObserver = new ResizeObserver(updateBottomDistance);
-    resizeObserver.observe(scroller);
-
-    return () => {
-      scroller.removeEventListener("scroll", updateBottomDistance);
-      resizeObserver.disconnect();
-    };
-  }, []);
-
-  /* 那摞悬浮 composer 会长高（交接卡、风险决策卡都会加进来），
-     底部留白得跟着它走，否则最后一段回复被压在卡片底下。
-
-     两条路一起上：能改变这摞高度的 state 直接触发一次，ResizeObserver 兜住
-     换行、字体这类量不出来的变化。只靠 RO 是不够的——它在页面不渲染时
-     一次都不回调（与 rAF 冻结同源），那种环境下留白会停在初值。 */
-  useEffect(() => {
-    const stack = composerStackRef.current;
-    const scroller = chatScrollerRef.current;
-    if (!stack || !scroller) return;
-
-    const syncReserve = () => {
-      // 18px 是 .legacyComposerStack 的 bottom，再留一段呼吸
-      scroller.style.setProperty("--tumor-composer-reserve", `${Math.round(stack.getBoundingClientRect().height) + 42}px`);
-    };
-
-    syncReserve();
-    const resizeObserver = new ResizeObserver(syncReserve);
-    resizeObserver.observe(stack);
-    return () => resizeObserver.disconnect();
-  // 决策卡的展开态是 Composer 内部 state，够不着，由 ResizeObserver 兜
-  }, [stage, pendingCoworkerId, files.length, warnings, reviews]);
-
-  useEffect(() => {
-    if (chatBottomDistanceRef.current >= 120) return;
-    const timer = window.setTimeout(() => {
-      chatScrollerRef.current?.scrollTo({
-        top: chatScrollerRef.current.scrollHeight,
-        behavior: "smooth",
-      });
-    }, 120);
-
-    return () => window.clearTimeout(timer);
-  }, [stage, validationProgress, generationProgress, userEvents, followupState]);
-
-  const onFilesSelected = (selected: FileList | null) => {
-    if (!selected) return;
-    const nextFiles = Array.from(selected).map((file, index) => ({
-      id: `${file.name}-${file.size}-${index}`,
-      name: file.name,
-      size: formatSize(file.size),
-      kind: classifyFile(file),
-    }));
-    setFiles((current) => {
-      const incomingProtocol = nextFiles.filter((file) => file.kind === "protocol").slice(-1);
-      const incomingData = nextFiles.filter((file) => file.kind === "data");
-      const incomingIds = new Set(nextFiles.map((file) => file.id));
-      const retained = current.filter((file) => {
-        if (incomingIds.has(file.id)) return false;
-        if (file.kind === "protocol" && incomingProtocol.length) return false;
-        return true;
-      });
-      return [...retained, ...incomingProtocol, ...incomingData];
-    });
-    setStage(nextFiles.length > 0 ? "uploaded" : "empty");
-    setWarnings(initialWarnings);
-    setReviews(initialReviews);
-    setUserEvents([]);
-    setFollowupState("idle");
-    setValidationProgress(0);
-    setGenerationProgress(0);
-    setReviewProgress(0);
-    // 刚传完文件时该看的是文件本身；处理过程要等校验真正开始
+  const applyFiles = (next: UploadedFile[]) => {
+    setFiles(next);
+    setStage(next.length ? "uploaded" : "empty");
     suggestTopic("files");
   };
 
-  const onFilesDropped = (event: React.DragEvent<HTMLElement>) => {
-    event.preventDefault();
-    onFilesSelected(event.dataTransfer.files);
+  const onFilesSelected = (selected: FileList | null) => {
+    if (!preparing || !selected?.length) return;
+    const result = mergeReportFiles(files, Array.from(selected));
+    setFileNotice(result.notice);
+    if (result.added) applyFiles(result.files);
   };
 
   /* id 在 updater 外面生成。updater 必须是纯函数——React 会重复调用它，
@@ -372,15 +279,16 @@ export default function LegacyTumorReportWorkbench({ projectName, taskTitle, ini
   };
 
   const removeFile = (fileId: string) => {
-    const next = files.filter((file) => file.id !== fileId);
-    setFiles(next);
-    setStage(next.length ? "uploaded" : "empty");
+    setFileNotice("");
+    applyFiles(files.filter((file) => file.id !== fileId));
   };
 
   /* 「开始校验」不再单独发一条消息：附件那条气泡本身就是这次发送，
      文案写在气泡里。以前两者并存，同一个动作在对话里说了两遍。 */
   const startValidation = () => {
-    if (!canStart) return;
+    if (!canStart || !preparing) return;
+    if (composerText.trim()) sendComposerMessage(composerText);
+    setFileNotice("");
     setStage("validating");
     suggestTopic("process");
   };
@@ -483,13 +391,30 @@ export default function LegacyTumorReportWorkbench({ projectName, taskTitle, ini
 
   return (
     <>
-      <section className="workspace legacyTumorWorkspace">
+      <section className="workspace legacyTumorWorkspace" data-stage={stage}
+        onDragOver={(event) => {
+          if (!event.dataTransfer.types.includes("Files")) return;
+          event.preventDefault();
+          event.dataTransfer.dropEffect = preparing ? "copy" : "none";
+          if (preparing) setDraggingFiles(true);
+        }}
+        onDragLeave={(event) => {
+          if (!(event.relatedTarget instanceof Node && event.currentTarget.contains(event.relatedTarget))) setDraggingFiles(false);
+        }}
+        onDrop={(event) => {
+          event.preventDefault();
+          setDraggingFiles(false);
+          onFilesSelected(event.dataTransfer.files);
+        }}
+      >
+        {draggingFiles && preparing ? <div className="reportDropHint">松开以添加报告材料</div> : null}
         <header className="topbar">
           <div className="breadcrumb">
             <span>{projectName}</span>
             <ChevronRight size={15} />
             <strong>{taskTitle}</strong>
           </div>
+          <span className="reportPhase" role="status">{phase}</span>
           <PanelToggle open={inspectorOpen} onToggle={() => setInspectorOpen((current) => !current)} />
         </header>
 
@@ -499,8 +424,14 @@ export default function LegacyTumorReportWorkbench({ projectName, taskTitle, ini
           {handoffNotice ? <ContextDivider>{handoffNotice}</ContextDivider> : null}
           {/* 开场白与初始请求是会话的一部分，上传后不该消失 */}
           {initialRequest ? <div className="legacyInitialRequest" data-minimap="user" data-minimap-label={initialRequest}><p>{initialRequest}<MessageAttachments items={initialAttachments} /></p></div> : null}
-          <div className="legacyTumorOpening" data-minimap="agent" data-minimap-label="开场：肿瘤报告数字同事"><img src="/logo/bioaz-logo.svg" alt="" /><p>你好，我是肿瘤报告数字同事。我会先检查实验方案和原始数据，再完成风险确认、报告生成与专家审核。请通过下方加号上传方案 DOCX 和数据 XLSX。</p></div>
-          {/* 还没开始校验时对话流是空的，但这时发出去的补充说明也得留在屏幕上 */}
+          <div className="legacyTumorOpening" data-minimap="agent" data-minimap-label="肿瘤报告任务">
+            <img src="/logo/bioaz-logo.svg" alt="" />
+            <div><strong>肿瘤报告同事</strong><p>{preparing ? "添加方案和数据表后，我会先检查材料。你可以核对风险，再决定是否生成报告。" : "使用演示材料进行校验和审核。下方结果来自内置样例。"}</p></div>
+          </div>
+          {preparing ? (
+            <ReportMaterials files={files} notice={fileNotice} onPick={pickFiles} onRemove={removeFile}
+              onStart={startValidation} onDemo={() => { setFileNotice(""); applyFiles(demoFiles); }} />
+          ) : null}
           {stage === "empty" || stage === "uploaded" ? (
             <UserEventBubbles events={userEvents} after="upload" />
           ) : (
@@ -526,19 +457,13 @@ export default function LegacyTumorReportWorkbench({ projectName, taskTitle, ini
           )}
         </div>
 
-        <div className="legacyComposerStack" ref={composerStackRef}>
+        <div className="legacyComposerStack">
           {pendingCoworkerId ? <CoworkerSwitchCard from={businessCoworkers.find((item) => item.id === activeCoworkerId)?.name ?? "当前数字同事"} to={businessCoworkers.find((item) => item.id === pendingCoworkerId)?.name ?? "新数字同事"} endingCurrentFlow={stage !== "exported"} onConfirm={() => { onCoworkerChange(pendingCoworkerId); setPendingCoworkerId(null); }} onCancel={() => setPendingCoworkerId(null)} /> : null}
-          {!["warning", "review", "empty", "uploaded"].includes(stage) ? <CoworkerSelector coworkers={businessCoworkers} activeCoworkerId={activeCoworkerId} locked={stage !== "exported"} onChange={(id) => id !== activeCoworkerId && setPendingCoworkerId(id)} /> : null}
+          {stage === "exported" ? <CoworkerSelector coworkers={businessCoworkers} activeCoworkerId={activeCoworkerId} locked={false} onChange={(id) => id !== activeCoworkerId && setPendingCoworkerId(id)} /> : null}
           <Composer
             stage={stage}
-            files={files}
-            protocolCount={protocolCount}
-            dataCount={dataCount}
-            canStart={canStart}
             warnings={warnings}
             reviews={reviews}
-            onRemoveFile={removeFile}
-            onStartValidation={startValidation}
             onAcceptWarnings={acceptAllWarnings}
             onAcceptWarning={acceptWarning}
             onRejectWarnings={rejectWarnings}
@@ -548,7 +473,7 @@ export default function LegacyTumorReportWorkbench({ projectName, taskTitle, ini
             onConfirmAllReviews={confirmAllReviews}
             onAskFollowup={askFollowup}
             onSendMessage={sendComposerMessage}
-            onUpload={() => fileInputRef.current?.click()}
+            onUpload={() => pickFiles()}
             composerText={composerText}
             setComposerText={setComposerText}
             inputRef={composerInputRef}
@@ -565,10 +490,25 @@ export default function LegacyTumorReportWorkbench({ projectName, taskTitle, ini
           type="file"
           multiple
           accept=".docx,.xlsx"
-          onChange={(event) => onFilesSelected(event.target.files)}
+          onChange={(event) => { onFilesSelected(event.target.files); event.target.value = ""; }}
         />
         <WorkbenchPanelBody
+          onDismiss={() => setInspectorOpen(false)}
           panels={tumorPanels}
+          fallback={{ title: "任务材料", body: (
+            <EmptyState
+              icon={<Paperclip size={21} />}
+              title={files.length ? "已添加 " + files.length + " 个文件" : "等待添加材料"}
+              description={files.length ? "校验进度可在处理过程中查看。" : "添加方案和数据文件后，可在这里查看校验进度与结果。"}
+              action={files.length ? (
+                <Button size="small" onClick={() => openTopic(stage === "validating" ? "process" : "files")}>
+                  {stage === "validating" ? "查看处理过程" : "核对文件"}
+                </Button>
+              ) : (
+                <Button size="small" onClick={() => pickFiles()}>选择文件</Button>
+              )}
+            />
+          ) }}
           visibleIds={visiblePanelIds}
           onVisibleIdsChange={setVisiblePanelIds}
           activePanelId={inspectorTopic}
@@ -974,179 +914,6 @@ function SidebarRow({
   );
 }
 
-function UploadEmptyState({
-  files,
-  protocolCount,
-  dataCount,
-  canStart,
-  onUpload,
-  onRemoveFile,
-  onStartValidation,
-  onDrop,
-}: {
-  files: UploadedFile[];
-  protocolCount: number;
-  dataCount: number;
-  canStart: boolean;
-  onUpload: () => void;
-  onRemoveFile: (id: string) => void;
-  onStartValidation: () => void;
-  onDrop: (event: React.DragEvent<HTMLElement>) => void;
-}) {
-  const protocolFiles = files.filter((file) => file.kind === "protocol");
-  const dataFiles = files.filter((file) => file.kind === "data");
-
-  if (files.length) {
-    return (
-      <section className="emptyState">
-        <div
-          className={`uploadReadyPanel ${canStart ? "ready" : ""}`}
-          onDragOver={(event) => event.preventDefault()}
-          onDrop={onDrop}
-        >
-          <div className="uploadReadyHeader">
-            <span className="altarMark">
-              <img src="/logo/bioaz-logo.svg" alt="" />
-            </span>
-            <div>
-              <span className="altarEyebrow">文件准备</span>
-              <strong>检查上传文件，确认后开始校验</strong>
-              <small>文件满足要求后，会创建校验任务并进入对话流。</small>
-            </div>
-            <span className={`readySignal ${canStart ? "ok" : ""}`}>
-              <i />
-              {canStart ? "文件已满足要求" : "等待补齐文件"}
-            </span>
-          </div>
-
-          <div className="readyFileGroups">
-            <ReadyFileGroup
-              title="方案 DOCX"
-              emptyText="还需要 1 个方案 DOCX"
-              files={protocolFiles}
-              icon="protocol"
-              onRemoveFile={onRemoveFile}
-            />
-            <ReadyFileGroup
-              title="数据 XLSX"
-              emptyText="还需要 1 个以上数据 XLSX"
-              files={dataFiles}
-              icon="data"
-              onRemoveFile={onRemoveFile}
-            />
-          </div>
-
-          <div className="readyPanelActions">
-            <button className="secondaryButton compact" type="button" onClick={onUpload}>
-              <Paperclip size={15} />
-              继续上传
-            </button>
-            <button className="primaryButton compact" type="button" disabled={!canStart} onClick={onStartValidation}>
-              <Send size={15} />
-              开始校验
-            </button>
-          </div>
-        </div>
-      </section>
-    );
-  }
-
-  return (
-    <section className="emptyState">
-      <button
-        className={`documentAltar ${canStart ? "ready" : ""}`}
-        type="button"
-        onClick={onUpload}
-        onDragOver={(event) => event.preventDefault()}
-        onDrop={onDrop}
-      >
-        <span className="altarMark">
-          <img src="/logo/bioaz-logo.svg" alt="" />
-        </span>
-        <span className="altarEyebrow">报告任务</span>
-        <strong>拖入方案和数据，开始一份报告任务</strong>
-        <small>先得到可生成性判断，再进入风险确认、生成和专家检查。</small>
-        <span className="altarSlots">
-          <span className={`altarSlot ${protocolCount ? "filled" : ""}`}>
-            <FileText size={20} />
-            <span>
-              <strong>方案 DOCX</strong>
-              <small>{protocolCount ? "已就绪" : "试验方案、人员、材料与流程"}</small>
-            </span>
-          </span>
-          <span className={`altarSlot ${dataCount ? "filled" : ""}`}>
-            <FileSpreadsheet size={20} />
-            <span>
-              <strong>数据 XLSX</strong>
-              <small>{dataCount ? "已就绪" : "实验数据、统计汇总和图表来源"}</small>
-            </span>
-          </span>
-        </span>
-        <span className="altarActions">
-          <span>
-            <Paperclip size={15} />
-            选择文件
-          </span>
-          <span className={canStart ? "ok" : ""}>
-            {canStart ? "文件已满足要求" : "需要 1 个 DOCX 和 1 个以上 XLSX"}
-          </span>
-        </span>
-      </button>
-
-      {files.length ? (
-        <div className="altarFileList">
-          {files.map((file) => (
-            <span key={file.id}>
-              {file.kind === "data" ? <FileSpreadsheet size={14} /> : <FileText size={14} />}
-              {file.name}
-            </span>
-          ))}
-        </div>
-      ) : null}
-    </section>
-  );
-}
-
-function ReadyFileGroup({
-  title,
-  emptyText,
-  files,
-  icon,
-  onRemoveFile,
-}: {
-  title: string;
-  emptyText: string;
-  files: UploadedFile[];
-  icon: "protocol" | "data";
-  onRemoveFile: (id: string) => void;
-}) {
-  return (
-    <section className="readyFileGroup">
-      <div className="readyFileGroupTitle">
-        {icon === "data" ? <FileSpreadsheet size={17} /> : <FileText size={17} />}
-        <strong>{title}</strong>
-      </div>
-      {files.length ? (
-        files.map((file) => (
-          <div className="readyFileRow" key={file.id}>
-            {icon === "data" ? <FileSpreadsheet size={17} /> : <FileText size={17} />}
-            <span>{file.name}</span>
-            <small>{file.size}</small>
-            <button type="button" onClick={() => onRemoveFile(file.id)} aria-label="移除文件">
-              <X size={16} />
-            </button>
-          </div>
-        ))
-      ) : (
-        <div className="readyFileRow empty">
-          <Circle size={16} />
-          <span>{emptyText}</span>
-        </div>
-      )}
-    </section>
-  );
-}
-
 function formatElapsed(seconds: number) {
   if (seconds < 60) return `${seconds}s`;
   const minutes = Math.floor(seconds / 60);
@@ -1312,7 +1079,7 @@ function Conversation({
               actionLabel="打开产物面板"
               onAction={() => onInspector("artifacts")}
             >
-              我已基于冻结的校验事实生成 Word 报告、交付包、Prism 源文件、图片和 QC 结果。主对话只保留 Word 报告和交付包，其余过程产物与业务证据可在右侧面板查看；最终放行仍需完成专家检查与用户确认。
+              请先核对草稿与来源，审核后仍需人工签核。
             </AgentReply>
           ) : null}
 
@@ -1331,7 +1098,7 @@ function Conversation({
                 name="研究受试物对人小细胞肺癌 NCI-H82 细胞株在 BALB c nude 小鼠皮下异位移植瘤生长的作用报告-交付包.zip"
                 meta="Package · ZIP · 2.68 MB"
                 onPreview={() => onPreviewArtifact("package")}
-                downloadable
+                showManifest
               />
             </section>
           ) : null}
@@ -1391,12 +1158,12 @@ function Conversation({
                 />
               </section>
               <AgentReply
-                title="专家建议已确认完成。"
+                title="专家建议已处理，等待签核。"
                 tone="success"
                 actionLabel="查看审核问题列表"
                 onAction={() => onInspector("review")}
               >
-                专家建议已形成文档，可作为最终放行前的审核材料。当前报告已满足进入最终放行的前置条件，最终是否通过仍由 SD / QA / 统计角色签核决定。
+                建议已汇总成文档。最终放行由 SD、QA 和统计人员签核决定。
               </AgentReply>
             </>
           ) : null}
@@ -1628,14 +1395,8 @@ function ThinkingCard({
 
 function Composer({
   stage,
-  files,
-  protocolCount,
-  dataCount,
-  canStart,
   warnings,
   reviews,
-  onRemoveFile,
-  onStartValidation,
   onAcceptWarnings,
   onAcceptWarning,
   onRejectWarnings,
@@ -1653,14 +1414,8 @@ function Composer({
   onPreviewReview,
 }: {
   stage: Stage;
-  files: UploadedFile[];
-  protocolCount: number;
-  dataCount: number;
-  canStart: boolean;
   warnings: WarningItem[];
   reviews: ReviewItem[];
-  onRemoveFile: (id: string) => void;
-  onStartValidation: () => void;
   onAcceptWarnings: () => void;
   onAcceptWarning: (id: string) => void;
   onRejectWarnings: () => void;
@@ -1677,7 +1432,16 @@ function Composer({
   onOpenInspector: (topic: InspectorTopic) => void;
   onPreviewReview: () => void;
 }) {
-  const pendingReviews = reviews.filter((item) => item.status === "pending").slice(0, 3);
+  const preparing = stage === "empty" || stage === "uploaded";
+  const hasText = Boolean(composerText.trim());
+  const view = stage === "generated" || stage === "exported"
+    ? { panel: "artifacts", title: "查看产物" } as const
+    : stage === "review" || stage === "reviewing"
+      ? { panel: "review", title: "查看审核" } as const
+      : stage === "generating"
+        ? { panel: "generation", title: "生成进度" } as const
+        : { panel: "process", title: "查看校验" } as const;
+  const pendingReviews = reviews.filter((item) => item.status === "pending");
   const [expandedDecision, setExpandedDecision] = useState<"warning" | "review" | null>(null);
   const activeDecision = stage === "warning" ? "warning" : stage === "review" && pendingReviews.length > 0 ? "review" : null;
 
@@ -1722,74 +1486,27 @@ function Composer({
         />
       ) : null}
 
-      {stage === "empty" || stage === "uploaded" ? (
-        <div className="filePrep">
-          <div className={`requirementChip ${protocolCount ? "ok" : ""}`}>
-            方案 Word {protocolCount}/1
-          </div>
-          <div className={`requirementChip ${dataCount ? "ok" : ""}`}>
-            实验 Excel {dataCount}/1+
-          </div>
-        </div>
-      ) : null}
-
-      {files.length > 0 && (stage === "empty" || stage === "uploaded") ? (
-        <div className="fileRows">
-          {files.map((file) => (
-            <div className="fileRow" key={file.id}>
-              {file.kind === "data" ? <FileSpreadsheet size={17} /> : <FileText size={17} />}
-              <span>{file.name}</span>
-              <small>{file.size}</small>
-              <button type="button" onClick={() => onRemoveFile(file.id)} aria-label="移除文件">
-                <X size={16} />
-              </button>
-            </div>
-          ))}
-        </div>
-      ) : null}
-
       <div className="composer workbenchComposer">
-        <button className="attachIconButton" type="button" onClick={onUpload} aria-label="上传文件">
+        {preparing ? <button className="attachIconButton" type="button" onClick={onUpload} aria-label="上传文件">
           <Plus size={18} />
-        </button>
-        <input
-          ref={inputRef}
-          aria-label="补充报告要求"
-          value={composerText}
+        </button> : null}
+        <input ref={inputRef} aria-label="补充报告要求" value={composerText}
           onChange={(event) => setComposerText(event.target.value)}
-          placeholder={
-            stage === "empty" || stage === "uploaded"
-              ? "补充本次报告要求，或直接上传文件开始"
-              : "输入补充说明，或查看当前任务详情"
-          }
-        />
-        <button
-          className={`sendIconButton ${(stage === "empty" || stage === "uploaded") && canStart && !composerText.trim() ? "validationStartButton" : ""}`}
-          type="button"
-          disabled={(stage === "empty" || stage === "uploaded") && !canStart && !composerText.trim()}
-          onClick={() => {
-            if (composerText.trim()) {
-              onSendMessage(composerText);
-              return;
-            }
-            if (stage === "empty" || stage === "uploaded") {
-              onStartValidation();
-              return;
-            }
-            if (stage === "generated") {
-              onOpenInspector("artifacts");
-              return;
-            }
-            if (stage === "reviewing" || stage === "review" || stage === "exported") {
-              onOpenInspector("review");
-              return;
-            }
-            onOpenInspector("process");
+          onKeyDown={(event) => {
+            if (isComposingKey(event.nativeEvent) || event.key !== "Enter" || !hasText) return;
+            event.preventDefault();
+            onSendMessage(composerText);
           }}
-          aria-label={stage === "empty" || stage === "uploaded" ? "开始校验" : "发送"}
-        >
-          {(stage === "empty" || stage === "uploaded") && canStart && !composerText.trim() ? <><ShieldCheck size={16} /><span>开始校验</span></> : <Send size={17} />}
-        </button>
+          placeholder={preparing ? "补充本次报告要求（选填）" : "输入补充说明…"}
+        />
+        {hasText || preparing || stage === "generated" ? (
+          <button className="sendIconButton" type="button" disabled={!hasText}
+            onClick={() => onSendMessage(composerText)} aria-label="发送补充说明"><Send size={17} /></button>
+        ) : (
+          <button className="reportOpenPanel" type="button" onClick={() => onOpenInspector(view.panel)}>
+            {view.title}<PanelRight size={14} />
+          </button>
+        )}
       </div>
     </footer>
   );
@@ -1932,26 +1649,19 @@ function ReviewLaunchPanel({
   onOpenArtifacts: () => void;
 }) {
   return (
-    <article className="warningDecision reviewDecision">
-      <div className="warningDecisionHeader">
-        <div>
-          <span>专家小队审核</span>
-          <strong>报告产物已生成，可以发起专家小队审核</strong>
-        </div>
-        <small>待发起</small>
-      </div>
+    <article className="warningDecision reviewDecision reportLaunch">
+      <strong>草稿已生成，待发起审核</strong>
       <p className="responsibilityNote">
-        专家小队会检查数据溯源、统计口径、安全性和图表版式；审核完成后，再汇总需要人工确认或补充证据的建议。
+        检查数据来源、统计口径、安全性和图表版式。你可以逐条核对建议并追问依据。
       </p>
       <div className="warningActions">
-        <button className="decisionIcon" type="button" onClick={onOpenArtifacts} aria-label="查看产物">
-          <Eye size={16} />
+        <button className="secondaryButton compact" type="button" onClick={onOpenArtifacts} aria-label="查看产物">
+          <Eye size={15} aria-hidden="true" />查看产物
         </button>
-        <button className="primaryButton compact" type="button" onClick={onStartReview}>
-          发起专家小队审核
-        </button>
+        <button className="primaryButton compact" type="button" onClick={onStartReview}>发起专家小队审核</button>
       </div>
     </article>
+
   );
 }
 
@@ -1979,8 +1689,8 @@ function WarningDecisionPanel({
     <article className={`warningDecision stackDecision gateDecision ${expanded ? "isExpanded" : "isCollapsed"}`}>
       <button className="warningDecisionHeader decisionExpandHeader" type="button" aria-expanded={expanded} onClick={onToggleExpanded}>
         <div>
-          <span>需要确认的风险项</span>
-          <strong>校验可继续，但需要授权用户接受风险</strong>
+          <span>材料校验</span>
+          <strong>请核对 {pendingWarnings.length} 项风险</strong>
         </div>
         <small>
           {acceptedCount}/{warnings.length}
@@ -1988,18 +1698,14 @@ function WarningDecisionPanel({
         </small>
       </button>
       <div className="warningDecisionList">
-        {pendingWarnings.slice(0, 3).map((item, index) => {
+        {pendingWarnings.map((item, index) => {
           const detail = warningEvidence(item.id);
           return (
           <div
             className="decisionRow"
             key={item.id}
-            role="button"
-            tabIndex={0}
             onClick={onPreview}
-            onKeyDown={(event) => {
-              if (event.key === "Enter" || event.key === " ") onPreview();
-            }}
+
           >
             <span className="decisionIndex">
               {index + 1}
@@ -2011,18 +1717,19 @@ function WarningDecisionPanel({
               <p>影响：{detail.shortImpact}</p>
             </div>
             <div className="decisionInlineActions">
-              <button className="decisionIcon" type="button" onClick={onPreview} aria-label={`${item.title}预览证据`}>
+              <button className="decisionIcon" type="button" onClick={(event) => { event.stopPropagation(); onPreview(); }} aria-label={`${item.title}预览证据`}>
                 <Eye size={15} />
               </button>
               <button
                 className="decisionPrimary"
                 type="button"
+                  aria-label={`确认风险：${item.title}`}
                 onClick={(event) => {
                   event.stopPropagation();
                   onAcceptOne(item.id);
                 }}
               >
-                确认此项
+                {pendingWarnings.length === 1 ? "确认并生成" : "确认此项"}
               </button>
             </div>
           </div>
@@ -2034,14 +1741,14 @@ function WarningDecisionPanel({
           <Eye size={16} />
         </button>
         <button className="primaryButton compact" type="button" onClick={onAcceptAll}>
-          确认风险并继续生成
+          确认{acceptedCount ? "剩余" : "全部"}风险并生成
         </button>
         <button className="secondaryButton compact" type="button" onClick={onReject}>
           退回并替换文件
         </button>
       </div>
       <p className="responsibilityNote">
-        确认风险项只表示接受这些风险进入生成流程，不等于确认最终科学结论放行。
+        接受风险后将生成草稿，最终放行仍需人工签核。
       </p>
     </article>
   );
@@ -2065,14 +1772,14 @@ function ReviewDecisionPanel({
   onToggleExpanded: () => void;
 }) {
   const confirmedCount = reviews.filter((item) => item.status === "confirmed").length;
-  const pendingReviews = reviews.filter((item) => item.status === "pending").slice(0, 3);
+  const pendingReviews = reviews.filter((item) => item.status === "pending");
 
   return (
     <article className={`warningDecision reviewDecision stackDecision gateDecision ${expanded ? "isExpanded" : "isCollapsed"}`}>
       <button className="warningDecisionHeader decisionExpandHeader" type="button" aria-expanded={expanded} onClick={onToggleExpanded}>
         <div>
           <span>专家建议确认</span>
-          <strong>专家小队已完成检查，需要你处理关键建议</strong>
+          <strong>还有 {pendingReviews.length} 条建议待处理</strong>
         </div>
         <small>
           {confirmedCount}/{reviews.length}
@@ -2086,12 +1793,8 @@ function ReviewDecisionPanel({
           <div
             className="decisionRow"
             key={item.id}
-            role="button"
-            tabIndex={0}
             onClick={onPreviewEvidence}
-            onKeyDown={(event) => {
-              if (event.key === "Enter" || event.key === " ") onPreviewEvidence();
-            }}
+
           >
             <span className="decisionIndex">
               {index + 1}
@@ -2122,6 +1825,7 @@ function ReviewDecisionPanel({
               <button
                 className="decisionPrimary"
                 type="button"
+                  aria-label={`确认建议：${item.title}`}
                 onClick={(event) => {
                   event.stopPropagation();
                   onConfirmOne(item.id);
@@ -2139,7 +1843,7 @@ function ReviewDecisionPanel({
           <Eye size={16} />
         </button>
         <button className="primaryButton compact" type="button" onClick={onConfirmAll}>
-          全部确认
+          确认{confirmedCount ? "剩余" : "全部"}建议
         </button>
         <button className="secondaryButton compact" type="button" onClick={onAskFollowup}>
           补充问询
@@ -2199,19 +1903,11 @@ function TraceReference({ label }: { label: string }) {
   const reference = traceReferences.find((item) => item.label === label) ?? traceReferences[0];
 
   return (
-    <span className="traceRef">
+    <span className="traceRef" tabIndex={0} title={reference.detail}>
       {reference.label}
       <span className="traceTooltip">
         <strong>{reference.label}</strong>
         <span>{reference.detail}</span>
-        <button type="button">
-          <Eye size={12} />
-          预览
-        </button>
-        <button type="button">
-          <Download size={12} />
-          下载
-        </button>
       </span>
     </span>
   );
@@ -2249,20 +1945,45 @@ function stripExpertPrefix(source: string) {
     .trim();
 }
 
+function downloadManifest() {
+  const contents = [
+    "BioAZ · 报告产物清单（演示）",
+    "仅列出演示文件信息，报告需另行签核。",
+    "",
+    ...generationGroups.map(({ title, meta, count }) => [title, meta, count].join("\t")),
+  ].join("\r\n");
+  const url = URL.createObjectURL(new Blob(["\ufeff", contents], { type: "text/plain;charset=utf-8" }));
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "BioAZ-报告产物清单-演示.txt";
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function ManifestButton() {
+  return (
+    <button type="button" className="reportManifest" onClick={downloadManifest} title="导出演示清单（TXT）" aria-label="导出演示清单（TXT）">
+      <Download size={15} aria-hidden="true" />导出清单
+    </button>
+  );
+}
+
 function ArtifactCard({
   icon,
   title,
   name,
   meta,
   onPreview,
-  downloadable = false,
+  showManifest = false,
 }: {
   icon: React.ReactNode;
   title: string;
   name: string;
   meta: string;
   onPreview?: () => void;
-  downloadable?: boolean;
+  showManifest?: boolean;
 }) {
   return (
     <article className="artifactCard">
@@ -2276,11 +1997,8 @@ function ArtifactCard({
         <button type="button" onClick={onPreview} aria-label={`预览 ${title}`} title="预览">
           <Eye size={16} />
         </button>
-        {downloadable ? (
-          <button type="button" aria-label={`下载 ${title}`} title="下载">
-            <Download size={16} />
-          </button>
-        ) : null}
+        {showManifest ? <ManifestButton /> : null}
+
       </div>
     </article>
   );
@@ -2393,49 +2111,28 @@ function TumorPanelBody({ activeTopic, context }: { activeTopic: InspectorTopic;
       ) : null}
 
       {activeTopic === "artifacts" ? (
-        <div className="inspectorSection">
-          <div className="panelIntro">
-            <strong>交付产物</strong>
-            <p>核心交付在主对话中展示，其余过程产物和证据在这里预览或打开。</p>
+          <div className="reportDeliverables">
+            <header>
+              <strong>报告产物</strong>
+              <ManifestButton />
+            </header>
+            <p>可预览演示文件。导出的 TXT 清单仅含文件信息。</p>
+            {generationGroups.map((group) => (
+              <button type="button" className="reportDeliverable" key={group.kind}
+                aria-label={`预览${group.title}`}
+                onClick={() => onPreviewArtifact(group.kind as ArtifactPreviewKind)}
+              >
+                {artifactIcon(group.kind)}
+                <span>
+                  <strong>{group.title}</strong>
+                  <span>{group.meta}</span>
+                  <small>{group.count}</small>
+                </span>
+                <Eye size={15} aria-hidden="true" />
+              </button>
+            ))}
           </div>
-          {generationGroups.map((group) => (
-            <div className="artifactMini deliverable" key={group.title}>
-              <span className="deliverableIcon">{artifactIcon(group.kind)}</span>
-              <div>
-                <strong>{group.title}</strong>
-                <p>{group.meta}</p>
-                <small>{group.count}</small>
-              </div>
-              <div className="deliverableActions">
-                <button
-                  type="button"
-                  aria-label={`预览${group.title}`}
-                  onClick={() => onPreviewArtifact(group.kind as ArtifactPreviewKind)}
-                >
-                  <Eye size={14} />
-                </button>
-                {group.kind === "package" ? (
-                  <button type="button" aria-label={`下载${group.title}`}>
-                    <Download size={14} />
-                  </button>
-                ) : null}
-                <div className="moreMenuWrap">
-                  <button type="button" aria-label={`${group.title}更多操作`}>
-                    <MoreHorizontal size={14} />
-                  </button>
-                  <div className="moreMenu small">
-                    <button type="button">用其他方式打开</button>
-                    <button type="button">查看业务证据</button>
-                  </div>
-                </div>
-              </div>
-            </div>
-          ))}
-          <div className="auditNote">
-            <ShieldCheck size={17} />
-            <span>下载会先经过 CECH 项目权限校验。</span>
-          </div>
-        </div>
+
       ) : null}
     </>
   );
@@ -2447,25 +2144,21 @@ function TumorFilesPanel({ files, onPreviewWorkflow }: { files: UploadedFile[]; 
     return <div className="inspectorSection"><div className="panelIntro"><strong>上传的文件</strong><p>还没有上传实验方案和原始数据。</p></div></div>;
   }
   return (
-    <div className="inspectorSection">
-      <div className="panelIntro">
-        <strong>上传的文件</strong>
-        <p>本次任务的输入材料，校验、生成与审核都以这些文件为准。</p>
-      </div>
+    <div className="reportDeliverables">
+      <header><strong>任务材料</strong><small>{files.length} 份</small></header>
+      <p>这里只显示所选文件的信息。点击文件可查看内置样例的识别结果。</p>
       {files.map((file) => (
-        <div className="artifactMini deliverable" key={file.id}>
-          <span className="deliverableIcon">{file.kind === "data" ? <FileSpreadsheet size={18} /> : <FileText size={18} />}</span>
-          <div>
+        <button type="button" className="reportDeliverable" key={file.id}
+          aria-label={`查看识别示例，${file.name}`}
+          onClick={() => onPreviewWorkflow("validation", "recognized")}
+        >
+          {file.kind === "data" ? <FileSpreadsheet size={18} /> : <FileText size={18} />}
+          <span>
             <strong>{file.name}</strong>
-            <p>{file.kind === "data" ? "原始数据" : "实验方案"}</p>
-            <small>{file.size}</small>
-          </div>
-          <div className="deliverableActions">
-            <button type="button" aria-label={`预览${file.name}`} onClick={() => onPreviewWorkflow("validation", "recognized")}>
-              <Eye size={14} />
-            </button>
-          </div>
-        </div>
+            <small>{file.kind === "data" ? "原始数据" : "研究方案"} · {file.size}</small>
+          </span>
+          <Eye size={15} aria-hidden="true" />
+        </button>
       ))}
     </div>
   );
@@ -2474,27 +2167,27 @@ function TumorFilesPanel({ files, onPreviewWorkflow }: { files: UploadedFile[]; 
 const tumorPanelRegistry: InspectorPanelRegistry<TumorPanelContext> = [
   {
     id: "files",
-    label: "上传的文件",
+    label: "材料",
     icon: Paperclip,
     render: (context) => <TumorFilesPanel files={context.files} onPreviewWorkflow={context.onPreviewWorkflow} />,
   },
   {
     id: "process",
-    label: "处理过程",
+    label: "校验",
     icon: ListChecks,
     render: (context) => <TumorPanelBody activeTopic="process" context={context} />,
   },
   {
     id: "generation",
-    label: "生成过程",
-    icon: Sparkles,
+    label: "生成",
+    icon: FileText,
     available: (context) => ["generating", "generated", "reviewing", "review", "exported"].includes(context.stage),
     render: (context) => <TumorPanelBody activeTopic="generation" context={context} />,
   },
   {
     id: "warnings",
     /* 确认动作在对话流的阻断卡上，这里只给进度与依据 */
-    label: (context) => `风险确认 ${context.warnings.filter((item) => item.accepted).length}/${context.warnings.length}`,
+    label: (context) => `风险 ${context.warnings.filter((item) => item.accepted).length}/${context.warnings.length}`,
     icon: SearchCheck,
     primary: true,
     available: (context) => context.stage !== "empty" && context.stage !== "uploaded" && context.stage !== "validating",
@@ -2510,7 +2203,7 @@ const tumorPanelRegistry: InspectorPanelRegistry<TumorPanelContext> = [
   },
   {
     id: "review",
-    label: (context) => `专家建议 ${context.reviews.filter((item) => item.status === "confirmed").length}/${context.reviews.length}`,
+    label: (context) => `建议 ${context.reviews.filter((item) => item.status === "confirmed").length}/${context.reviews.length}`,
     icon: MessageSquare,
     primary: true,
     available: (context) => ["reviewing", "review", "exported"].includes(context.stage),
@@ -2525,7 +2218,7 @@ function getTumorPanels(context: TumorPanelContext) {
 function artifactIcon(kind: string) {
   if (kind === "package") return <FileArchive size={18} />;
   if (kind === "prism" || kind === "qc" || kind === "evidence") return <FileJson size={18} />;
-  if (kind === "figure") return <Sparkles size={18} />;
+  if (kind === "figure") return <ImageIcon size={18} />;
   if (kind === "word") return <FileCheck size={18} />;
   return <FileText size={18} />;
 }
@@ -2893,7 +2586,7 @@ function PackageArtifactPreview() {
     <div className="packagePreview">
       <div className="previewNotice">
         <ShieldCheck size={17} />
-        <span>所有下载会先经过 CECH 项目权限校验；预览不暴露临时 URL 或内部 bucket 路径。</span>
+          <span>演示环境仅提供预览和文件清单，正式交付包须经项目授权。</span>
       </div>
       {groups.map(([title, detail]) => (
         <div className="packageGroup" key={title}>

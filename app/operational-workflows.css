@@ -1,0 +1,2433 @@
+
+/* ═══ 参数补全的全屏面板 ═══════════════════════════════════════════════════
+   行内卡把 14 项参数切成四页,是为了在 composer 那点高度里放得下——不是因为
+   这些参数该被分批问。代价是后面的页在你填完前是禁用的,想先填「报告与报价」
+   那三项做不到。全屏取消分页,四组一次列全,哪一项都能先填。 */
+.previewModal.dmpkParamModal {
+  width: min(880px, calc(100vw - 40px));
+  height: min(720px, calc(100dvh - 40px));
+  max-height: none;
+  /* 头、可滚动的身体、脚。previewModal 原本只有两行。 */
+  grid-template-rows: auto minmax(0, 1fr) auto;
+}
+
+.dmpkParamModalBody {
+  min-height: 0;
+  overflow-y: auto;
+  padding: 20px 24px 24px;
+}
+
+.dmpkParamModalGroup + .dmpkParamModalGroup {
+  margin-top: 26px;
+}
+
+.dmpkParamModalGroup > h3 {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 0 0 12px;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 8px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+/* 每组自己报还差几项。滚到一半时,顶部那个总数已经看不见了。 */
+.dmpkParamModalGroup > h3 em {
+  flex: none;
+  color: var(--muted);
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 500;
+}
+
+.dmpkParamModalGroup .decisionRow + .decisionRow {
+  margin-top: 8px;
+}
+
+.dmpkParamModalFoot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border-top: 1px solid var(--line);
+  padding: 14px 24px;
+}
+
+.dmpkParamModalFoot p {
+  margin: 0;
+  color: var(--body);
+  font-size: 13px;
+}
+
+/* 黑色而不是品牌蓝。--brand 在这套系统里是「可点」的意思,到处都是;
+   这颗是这一屏唯一的落定动作,用中性的动作色把它跟满屏的选项按钮分开。 */
+.dmpkParamModalFoot .primaryButton {
+  background: var(--bioaz-action-primary);
+  border-color: var(--bioaz-action-primary);
+}
+
+.dmpkParamModalFoot .primaryButton:hover {
+  background: var(--bioaz-action-primary-hover);
+  border-color: var(--bioaz-action-primary-hover);
+}
+
+/* 回顶按钮要让开页脚,否则正好压在「完成」上。 */
+.dmpkParamModal .scrollTopButton {
+  bottom: 78px;
+}
+
+/* 计数和全屏入口平排一行,图标在右端。
+   带上父级选择器是为了赢过 `.warningDecisionHeader div { display: grid }`——
+   那条是 (0,1,1),单独一个 .parameterCardHeadActions 只有 (0,1,0),会被它按成
+   单列 grid,两个孩子就上下堆起来了。 */
+.warningDecisionHeader .parameterCardHeadActions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+/* 「整张卡可点开全屏」那条撤了：卡片现在是三级（折叠 → 展开 → 全屏），
+   点卡片直接跳到全屏会把中间那一级吞掉。开关移到卡头上，
+   光标和焦点环见 iteration.css 里 [role="button"] 那条。 */
+
+.parameterExpandButton {
+  display: grid;
+  width: 26px;
+  height: 26px;
+  flex: none;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: var(--bioaz-radius-tool);
+  background: transparent;
+  color: var(--body);
+  padding: 0;
+  cursor: pointer;
+  transition: background var(--bioaz-motion-standard) ease, color var(--bioaz-motion-standard) ease, border-color var(--bioaz-motion-standard) ease;
+}
+
+.parameterExpandButton:hover {
+  border-color: var(--bioaz-border-strong);
+  background: var(--bioaz-surface-subtle);
+  color: var(--ink);
+}
+
+.parameterExpandButton:focus-visible {
+  outline: 2px solid rgba(var(--bioaz-brand-rgb), 0.22);
+  outline-offset: 1px;
+}
+
+/* ═══ 工单 ═══════════════════════════════════════════════════════════════
+   表格而不是卡片流:工单是台账,人来这儿是为了扫和查——「哪几条待我处理」
+   「样本 9 那份现在在谁手上」。卡片一屏放三条,答不了第二个问题。 */
+/* 两行:筛选栏、列表面板。列名和分页都收进面板里了。 */
+.ticketsView {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  min-height: 0;
+  gap: 14px;
+  padding: 22px 26px 18px;
+}
+
+/* 列名 + 列表 + 分页 = 一个面板。
+   这一屏原本是三条互不相干的横条浮在白底上,分页孤零零钉在屏幕最底、
+   离最后一行 400px——而那片空白不是页面留白,是列表容器自己撑出来的。
+
+   align-self: start 让面板按内容定高(三条消息就三条高,分页紧跟在下面,
+   剩下的才是真正的页面留白);max-height: 100% 又给它封了顶,条数多了
+   面板长到满高为止,行在中间那格里滚,分页钉在卡底不动。
+
+   底色跟页面一样是白的,所以这张卡完全靠 1px 边框 + 圆角立住——
+   跟工单详情里「随单产物」「流转记录」是同一套。 */
+.messageListPanel {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  align-self: start;
+  min-height: 0;
+  max-height: 100%;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--bioaz-radius-control);
+  background: var(--bioaz-surface);
+}
+
+/* 列名和行必须在同一个滚动容器里。分成两个 grid 行的话,列表一出滚动条,
+   行的可用宽度就比列名少一条滚动条(实测差 15.2px),两边的列宽再也对不上——
+   而列名的全部意义就是逐格对齐。所以列名进来自己 sticky 住:不跟着滚,
+   又跟行共享同一个宽度上下文。 */
+.messageListScroll { min-height: 0; overflow-y: auto; }
+
+/* 标题、状态 tab、主按钮都 portal 进顶栏,跟数据中枢/数字团队/邮箱同一套,
+   所以这里不再有页内 h1——顶栏面包屑本来就在说「工单」。 */
+.ticketsCreateButton { display: inline-flex; align-items: center; gap: 6px; }
+
+.ticketsFilters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+
+.ticketsSearch {
+  display: flex;
+  min-width: 260px;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid var(--line);
+  border-radius: var(--bioaz-radius-tool);
+  background: var(--bioaz-surface);
+  padding: 0 9px;
+  color: var(--muted);
+  min-height: 32px;
+}
+
+.ticketsSearch input {
+  min-width: 0;
+  flex: 1;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font-size: 13px;
+  outline: 0;
+}
+
+.ticketsSearch button {
+  display: grid;
+  flex: none;
+  place-items: center;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  padding: 2px;
+  cursor: pointer;
+}
+
+.ticketsTableWrap {
+  min-height: 0;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--bioaz-radius-control);
+  background: var(--bioaz-surface);
+}
+
+.ticketsTable {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.ticketsTable th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  border-bottom: 1px solid var(--line);
+  background: var(--soft, var(--bioaz-surface-hover));
+  padding: 10px 12px;
+  color: var(--body);
+  font-size: 12px;
+  font-weight: 650;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.ticketsTable td {
+  border-bottom: 1px solid var(--line);
+  padding: 11px 12px;
+  color: var(--ink-soft);
+  vertical-align: middle;
+}
+
+.ticketsTable tbody tr:last-child td { border-bottom: 0; }
+.ticketsTable tbody tr:hover { background: var(--bioaz-surface-subtle); }
+
+.ticketsId { color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ticketsTime { color: var(--muted); white-space: nowrap; }
+.ticketsProject { max-width: 190px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.ticketsTitle { max-width: 340px; }
+.ticketsTitle strong { display: block; overflow: hidden; color: var(--ink); font-size: 13px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+
+/* 附件名跟标题同格:决定「要不要现在点开」的,往往是随单那份产物是什么。 */
+.ticketsAttach {
+  display: inline-flex;
+  max-width: 100%;
+  align-items: center;
+  gap: 4px;
+  margin-top: 3px;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 11.5px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ticketsActions { white-space: nowrap; }
+
+.ticketsActions button {
+  border: 0;
+  background: transparent;
+  padding: 0 6px;
+  color: var(--bioaz-agent-accent);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.ticketsActions button:first-child { padding-left: 0; }
+
+/* 球不在你手上时「处理」不可点。给个点不动的按钮比不给更让人困惑,
+   所以它变灰而不是消失——位置还在,说明这一列一直有两个动作。 */
+.ticketsActions button:disabled { color: var(--muted); cursor: not-allowed; }
+
+.ticketsEmpty { padding: 40px 12px; color: var(--muted); text-align: center; }
+
+/* 分页在面板底,不再是这一页的页脚——它是这个列表的分页。 */
+.ticketsPager {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border-top: 1px solid var(--line);
+  padding: 10px 14px;
+  color: var(--muted);
+  font-size: 12.5px;
+}
+
+.ticketsPager > div { display: flex; align-items: center; gap: 4px; }
+
+.ticketsPager button {
+  display: grid;
+  min-width: 28px;
+  height: 28px;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: var(--bioaz-radius-tool);
+  background: var(--bioaz-surface);
+  padding: 0 7px;
+  color: var(--ink-soft);
+  font-size: 12.5px;
+  cursor: pointer;
+}
+
+.ticketsPager button.active {
+  border-color: var(--bioaz-agent-accent);
+  background: var(--bioaz-agent-accent-soft);
+  color: var(--bioaz-agent-accent);
+}
+
+.ticketsPager button:disabled { color: var(--muted); cursor: not-allowed; opacity: .55; }
+
+/* ─── 工单详情 ─────────────────────────────────────────────────────────── */
+.previewModal.ticketDetailModal {
+  width: min(680px, calc(100vw - 40px));
+  height: auto;
+  max-height: min(720px, calc(100dvh - 40px));
+  grid-template-rows: auto minmax(0, 1fr);
+}
+
+.ticketDetailBody { min-height: 0; overflow-y: auto; padding: 20px 24px 24px; }
+
+.ticketDetailMeta {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 20px;
+  margin: 0 0 22px;
+}
+
+.ticketDetailMeta > div { display: grid; gap: 3px; }
+.ticketDetailMeta dt { color: var(--muted); font-size: 11.5px; }
+.ticketDetailMeta dd { margin: 0; color: var(--ink); font-size: 13px; }
+
+/* 这里原本还有一份 .ticketDetailFiles / .ticketDetailFlow 的定义,是工单还做成
+   弹窗那会儿留下的。详情改成整页之后,末尾那份接手了布局,但这份的 border 没人
+   覆盖、仍然生效——于是「随单产物」的卡片里又套出一层框。删掉:同一个组件不该
+   有两处定义,留着的那份迟早只剩几条属性还在偷偷生效。 */
+.ticketDetailFlow h3 {
+  margin: 0 0 10px;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 7px;
+  font-size: 13px;
+  font-weight: 650;
+}
+
+/* 流转记录的样式统一定义在文件末尾「工单二级页」那一节。
+   这里原本还有一份,给 li 加 border-left 画线、::before 画点,跟后面那份叠在一起,
+   于是屏幕上出现了两条竖线两个圆点。删掉——同一个组件不该有两处定义。 */
+
+/* ─── 交接对话框 ───────────────────────────────────────────────────────── */
+.previewModal.ticketHandoffModal {
+  width: min(620px, calc(100vw - 40px));
+  height: auto;
+  max-height: min(760px, calc(100dvh - 40px));
+  grid-template-rows: auto minmax(0, 1fr) auto;
+}
+
+.ticketHandoffBody {
+  display: grid;
+  min-height: 0;
+  overflow-y: auto;
+  gap: 16px;
+  padding: 20px 24px 24px;
+}
+
+.ticketHandoffField { display: grid; gap: 6px; }
+.ticketHandoffField > span { color: var(--body); font-size: 12px; font-weight: 600; }
+
+.ticketHandoffField input,
+.ticketHandoffField textarea {
+  border: 1px solid var(--line);
+  border-radius: var(--bioaz-radius-tool);
+  background: var(--bioaz-surface);
+  padding: 9px 11px;
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+  resize: vertical;
+}
+
+.ticketHandoffField input:focus,
+.ticketHandoffField textarea:focus {
+  border-color: var(--bioaz-agent-accent);
+  outline: 0;
+}
+
+.ticketHandoffRow {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.ticketHandoffFiles { display: grid; gap: 7px; }
+
+.ticketHandoffFiles article {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  border: 1px solid var(--line);
+  border-radius: var(--bioaz-radius-tool);
+  padding: 8px 10px;
+  color: var(--muted);
+}
+
+.ticketHandoffFiles article > div { min-width: 0; flex: 1; }
+.ticketHandoffFiles strong { display: block; overflow: hidden; color: var(--ink); font-size: 12.5px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.ticketHandoffFiles small { color: var(--muted); font-size: 11px; }
+.ticketHandoffFiles article > button { display: grid; flex: none; place-items: center; border: 0; background: transparent; color: var(--muted); padding: 2px; cursor: pointer; }
+
+.ticketHandoffUpload {
+  display: flex;
+  min-height: 34px;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 1px dashed var(--line-strong, var(--bioaz-border-strong));
+  border-radius: var(--bioaz-radius-tool);
+  background: transparent;
+  color: var(--body);
+  font-size: 12.5px;
+  cursor: pointer;
+}
+
+.ticketHandoffUpload:hover { border-color: var(--bioaz-agent-accent); color: var(--bioaz-agent-accent); }
+
+.ticketHandoffFoot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  border-top: 1px solid var(--line);
+  padding: 13px 24px;
+}
+
+/* 先说清楚交出去之后会怎样,再让人点确认。交接是有后果的动作,
+   不该让人点完才发现东西从自己列表里消失了。 */
+.ticketHandoffFoot p { margin: 0; color: var(--muted); font-size: 12px; }
+.ticketHandoffFoot strong { color: var(--ink); font-weight: 600; }
+.ticketHandoffFoot > div { display: flex; flex: none; gap: 8px; }
+
+/* 会话里的交接卡。工单不是「新建」出来的,是干完活交出去那一下留下的凭据——
+   所以入口长在活刚干完的地方,不在某个列表页的顶栏。 */
+.dmpkHandoffFields {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+}
+
+.dmpkHandoffFields > :is(label,div) {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+}
+
+.dmpkHandoffFields > label > span, .dmpkHandoffFields > div > label {
+  color: var(--body);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.dmpkHandoffFields .personPickerPanel { top: auto; bottom: calc(100% + 6px); max-height: min(320px, 45dvh); }
+.dmpkHandoffFields > label > input {
+  min-height: 32px;
+  border: 1px solid var(--line);
+  border-radius: var(--bioaz-radius-tool);
+  background: var(--bioaz-surface);
+  padding: 0 10px;
+  color: var(--ink);
+  font-size: 13px;
+}
+
+.dmpkHandoffFields > label > input:focus-visible {
+  border-color: var(--bioaz-agent-accent);
+  outline: 0;
+}
+
+/* ═══ 站内信:消息列表 ═════════════════════════════════════════════════════
+   到达面只回答「有人给了你一件事」。状态、处理人、流转链是那件事自己的属性,
+   要点进去才谈——摊在第一屏等于要求人先读懂一张台账才知道今天有什么事。 */
+/* 滚动归外面那层 .messageListScroll,这里只负责把行排下去。
+   上边线归列名画(border-bottom),两边都画就是双线。 */
+.messageList {
+  display: grid;
+  align-content: start;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* 列名。行里那几格排得整齐,但整齐本身不说明它们是什么——尤其右边那两格,
+   「已驳回 / 赵敏」并排时,不标注就看不出后者是当前处理人还是提出人。
+
+   两条规则共用同一份列宽,且必须挨着写:窄屏那条 media query 不带额外特异性,
+   谁写在后面谁生效——标题若单独定义在文件末尾,窄屏就只塌行不塌标题,
+   列名指到错的格子上,比没有列名更糟。
+
+   后两列定死宽度,不用 auto。auto 让每格按自己的内容定宽,而「状态 · 当前处理人」
+   这几个字比行里那颗状态 chip 宽得多,两边各算各的就永远对不齐。 */
+.messageRow,
+.messageListHead {
+  display: grid;
+  width: 100%;
+  grid-template-columns: 14px 108px minmax(0, 1fr) 132px 64px;
+  align-items: center;
+  gap: 12px;
+}
+
+.messageListHead {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  /* 不透明底色是 sticky 的前提:透明的话滚上来的行会从列名底下透出来。 */
+  background: var(--bioaz-surface-hover);
+  border-bottom: 1px solid var(--line);
+  padding: 10px 14px;
+  color: var(--bioaz-text-secondary);
+  font-size: var(--bioaz-type-label-size);
+  font-weight: 500;
+}
+
+/* 标题一律左对齐:行里的状态 chip 和时间都是从格子左边起排的,
+   标题若右对齐,列宽再准也还是错位。 */
+.messageListHead > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.messageRow {
+  border: 0;
+  border-bottom: 1px solid var(--bioaz-border-subtle);
+  background: transparent;
+  padding: 14px;
+  text-align: left;
+  cursor: pointer;
+  transition: background var(--bioaz-motion-standard) ease;
+}
+
+/* 最后一行不画下边线:面板自己的边框(或分页那条上边线)已经在那儿了,
+   两条挨着就成了双线。 */
+.messageList > li:last-child .messageRow,
+.messageList > li:last-child.messageEmpty { border-bottom: 0; }
+
+.messageRow:hover { background: var(--bioaz-surface-subtle); }
+
+.messageDot {
+  width: 7px;
+  height: 7px;
+  border-radius: var(--bioaz-radius-full);
+  background: transparent;
+}
+
+/* 未读只有「看没看过」这一个状态,跟工单自己的状态是两回事。
+   用侧栏那颗未读蓝,不用黄——黄是「要你动手」,而列表这一层还没到动手。 */
+.messageRow.isUnread .messageDot { background: var(--sidebar-dot-unread, var(--bioaz-agent-accent)); }
+.messageRow.isUnread strong { font-weight: 600; }
+
+.messageFrom {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  overflow: hidden;
+  color: var(--ink);
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.messageFrom svg { flex: none; color: var(--muted); }
+
+.messageBody { display: grid; min-width: 0; gap: 3px; }
+.messageBody strong { overflow: hidden; color: var(--ink); font-size: 14px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.messageBody small { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 12px; }
+.messageBody small em { display: inline-flex; align-items: center; gap: 4px; font-style: normal; }
+.messageTime { flex: none; color: var(--muted); font-size: 12px; white-space: nowrap; }
+.messageEmpty { border-bottom: 1px solid var(--line); padding: 40px 12px; color: var(--muted); font-size: 13px; text-align: center; }
+
+/* ═══ 二级:工单详情 ═══════════════════════════════════════════════════════
+   走整页而不是抽屉:DMPK 要在里面逐条批注、后面还要并排比对两版报价,
+   抽屉那点宽度放不下。 */
+.ticketDetailView { display: grid; align-content: start; gap: 18px; padding: 22px 4px 40px; }
+
+.ticketDetailHead { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 12px; }
+.ticketDetailBack { display: inline-flex; width: fit-content; align-items: center; gap: 6px; grid-column: 1 / -1; border: 0; background: transparent; padding: 0; color: var(--body); font-size: 13px; cursor: pointer; }
+.ticketDetailBack:hover { color: var(--ink); }
+.ticketDetailTitle { display: grid; gap: 4px; }
+.ticketDetailTitle > span { color: var(--muted); font-size: 12px; font-weight: 600; }
+.ticketDetailTitle h1 { margin: 0; font-size: 20px; }
+.ticketDetailTitle p { margin: 0; color: var(--body); font-size: 13px; }
+
+.ticketDetailFiles, .ticketDetailFlow, .ticketQaBrief, .quotationReviewPane { border: 1px solid var(--line); border-radius: var(--bioaz-radius-control); background: var(--bioaz-surface); padding: 16px 18px; }
+.ticketDetailFiles h2, .ticketDetailFlow h2, .ticketQaBrief h2, .quotationReviewPane h2 { margin: 0 0 12px; font-size: 13px; font-weight: 700; }
+.ticketQaBrief { display: grid; grid-template-columns: minmax(0, 1fr) minmax(280px, .72fr); align-items: start; gap: 18px; }
+.ticketQaBrief p { margin: 0; color: var(--muted); font-size: 12.5px; line-height: 1.65; }
+.ticketQaBrief dl { display: grid; gap: 8px; margin: 0; }
+.ticketQaBrief dl > div { display: grid; grid-template-columns: 88px minmax(0, 1fr); gap: 10px; border-bottom: 1px solid var(--line); padding-bottom: 8px; }
+.ticketQaBrief dl > div:last-child { border-bottom: 0; padding-bottom: 0; }
+.ticketQaBrief dt { color: var(--muted); font-size: 12px; }
+.ticketQaBrief dd { min-width: 0; margin: 0; color: var(--body); font-size: 12.5px; font-weight: 600; }
+
+/* 附件行不再自带边框:外面这张卡已经把「随单产物」圈出来了,里面每条再描一圈
+   就成了框套框——两层框说的是同一件事,而第二层只是把行挤窄。
+   多条时用分隔线区分,一条时连线也不要。 */
+.ticketDetailFiles article { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 9px 0; color: var(--body); }
+.ticketDetailFiles article + article { border-top: 1px solid var(--line); }
+.ticketDetailFiles article > svg { color: var(--muted); }
+/* 按名字选,不要写成「article 里的 div」——那样后来加进来的动作区(也是个 div)
+   会被一起套上 display:grid,两个按钮就竖着摞起来了。 */
+.ticketFileMeta { display: grid; gap: 2px; }
+.ticketDetailFiles strong { color: var(--ink); font-size: 13px; font-weight: 600; }
+.ticketDetailFiles small { color: var(--muted); font-size: 12px; }
+
+.ticketFileActions { display: flex; align-items: center; gap: 4px; }
+.ticketFileActions button {
+  min-height: 26px; border: 1px solid transparent; border-radius: var(--bioaz-radius-tool); background: transparent;
+  padding: 0 9px; color: var(--body); font-size: 12.5px; cursor: pointer;
+  transition: background var(--bioaz-motion-standard) ease, border-color var(--bioaz-motion-standard) ease;
+}
+.ticketFileActions button:hover { border-color: var(--line); background: var(--soft, var(--bioaz-surface-hover)); color: var(--ink); }
+
+/* 附件预览的皮肤搬去了 .quotePreviewModal——预览要显示的不再是一份干净的纸,
+   而是审批人当时那一屏(行内记号 + 右栏批注),两处不该各留一套。 */
+
+.ticketDetailActions { display: flex; align-items: center; justify-content: flex-end; gap: 10px; }
+.ticketDetailHint { margin: 0 auto 0 0; color: var(--muted); font-size: 12.5px; }
+
+/* 报价复核:锚点是计价条目,不是文档里的一段选区。报价单本来就是结构化的,
+   有名字的行比一段坐标更好定位,下一版也更容易验证「那一条改了没有」。 */
+.quotationReviewGroup + .quotationReviewGroup { margin-top: 18px; }
+.quotationReviewGroup h3 { margin: 0 0 8px; color: var(--body); font-size: 12px; font-weight: 700; }
+.quotationReviewLine { display: grid; gap: 8px; border: 1px solid var(--line); border-radius: var(--bioaz-radius-control); padding: 10px 12px; }
+.quotationReviewLine + .quotationReviewLine { margin-top: 8px; }
+.quotationReviewLine.hasNote { border-color: color-mix(in srgb, var(--bioaz-agent-accent) 34%, transparent); background: var(--bioaz-agent-accent-soft, var(--bioaz-brand-soft)); }
+.quotationReviewMeta { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 4px 12px; }
+.quotationReviewMeta strong { color: var(--ink); font-size: 13px; font-weight: 600; }
+.quotationReviewMeta small { grid-column: 1; color: var(--muted); font-size: 12px; }
+.quotationReviewMeta b { grid-row: 1 / 3; grid-column: 2; color: var(--ink); font-size: 14px; font-weight: 700; }
+.quotationReviewLine input { min-height: 32px; border: 1px solid var(--line); border-radius: var(--bioaz-radius-tool); background: var(--bioaz-surface); padding: 0 10px; color: var(--ink); font-size: 13px; }
+.quotationReviewLine input:focus-visible { border-color: var(--bioaz-agent-accent); outline: 0; }
+
+/* ═══ 收件箱:工单台账那一档的状态筛选 ═══════════════════════════════════
+   状态只属于台账。挂在消息列表上会让「今天有什么新的」和「那件事在谁那儿」
+   这两个问题混在一起答。 */
+.ticketStatusFilter { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+.ticketStatusFilter button {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 30px;
+  border: 1px solid var(--line); border-radius: var(--bioaz-radius-full); background: var(--bioaz-surface);
+  padding: 0 12px; color: var(--body); font-size: 12.5px; cursor: pointer;
+  transition: background var(--bioaz-motion-standard) ease, border-color var(--bioaz-motion-standard) ease, color var(--bioaz-motion-standard) ease;
+}
+.ticketStatusFilter button:hover { border-color: var(--bioaz-border-strong); background: var(--bioaz-surface-subtle); }
+.ticketStatusFilter button.active { border-color: transparent; background: var(--bioaz-action-primary); color: var(--bioaz-text-inverse); }
+.ticketStatusFilter button i { font-style: normal; font-size: 11px; opacity: .8; }
+
+.ticketsRow { cursor: pointer; }
+.ticketsRow:hover { background: var(--bioaz-surface-subtle); }
+.ticketsRow:focus-visible { outline: 2px solid rgba(var(--bioaz-brand-rgb), .22); outline-offset: -2px; }
+
+/* ═══ 报价审核画布 ═══════════════════════════════════════════════════════
+   跟 QA 审核台同一个骨架:左边原件、右边批注清单,点批注定位原件、点原件加批注。
+   差别只有一处——没有对话区。报价复核全程人工,拉一个 chatflow 进来只会长出
+   「这里能问 AI 吗」的期待,而它确实不能。 */
+.quoteReviewCanvas { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; height: 100%; gap: 14px; padding: 18px 4px 16px; }
+.quoteReviewHead { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 10px; }
+.quoteReviewHead .ticketDetailBack { grid-column: 1 / -1; }
+
+.quoteReviewBody { display: grid; min-height: 0; grid-template-columns: minmax(0, 1fr) 320px; gap: 14px; }
+.quoteDocPane { min-height: 0; overflow-y: auto; border: 1px solid var(--line); border-radius: var(--bioaz-radius-control); background: var(--soft, var(--bioaz-surface-hover)); padding: 20px; }
+
+.quoteDoc { max-width: 660px; margin: 0 auto; border: 1px solid var(--line); border-radius: var(--bioaz-radius-control); background: var(--bioaz-surface); padding: 26px 28px; box-shadow: 0 6px 20px rgba(15, 23, 42, .05); }
+.quoteDoc > header { display: grid; gap: 4px; border-bottom: 1px solid var(--line); padding-bottom: 14px; margin-bottom: 16px; }
+.quoteDoc > header strong { font-size: 17px; }
+.quoteDoc > header small { color: var(--muted); font-size: 12px; }
+.quoteDoc section + section { margin-top: 18px; }
+.quoteDoc h3 { margin: 0 0 8px; color: var(--body); font-size: 12px; font-weight: 700; }
+
+.quoteDocLine {
+  position: relative; display: grid; width: 100%;
+  grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px;
+  border: 1px solid transparent; border-radius: var(--bioaz-radius-tool); background: transparent;
+  padding: 9px 10px; text-align: left; cursor: pointer;
+  transition: background var(--bioaz-motion-standard) ease, border-color var(--bioaz-motion-standard) ease;
+}
+.quoteDocLine:hover { border-color: var(--line); background: var(--bioaz-surface-subtle); }
+.quoteDocLine.isActive { border-color: var(--bioaz-agent-accent); background: var(--bioaz-agent-accent-soft, var(--bioaz-brand-soft)); }
+/* 已批注的行在原件上留个记号——清单给结论,原件给证据,两边要能互相找到。 */
+.quoteDocLine.hasNote { background: rgba(var(--bioaz-warning-rgb), .07); }
+.quoteDocMark { position: absolute; top: 50%; left: -9px; width: 3px; height: 20px; border-radius: var(--bioaz-radius-full); background: var(--sidebar-dot-attention, var(--bioaz-warning)); transform: translateY(-50%); }
+.quoteDocLabel { display: grid; min-width: 0; gap: 2px; }
+.quoteDocLabel strong { color: var(--ink); font-size: 13px; font-weight: 600; }
+.quoteDocLabel small { color: var(--muted); font-size: 12px; }
+.quoteDocLine b { color: var(--ink); font-size: 13.5px; font-weight: 700; }
+
+.quoteNotePane { display: grid; min-height: 0; align-content: start; gap: 12px; overflow-y: auto; border: 1px solid var(--line); border-radius: var(--bioaz-radius-control); background: var(--bioaz-surface); padding: 16px; }
+.quoteNotePane > header { display: flex; align-items: baseline; justify-content: space-between; }
+.quoteNotePane > header strong { font-size: 13px; }
+.quoteNotePane > header small { color: var(--muted); font-size: 12px; }
+.quoteNoteHint, .quoteNoteEmpty { margin: 0; color: var(--muted); font-size: 12.5px; line-height: 1.7; }
+
+.quoteNoteEditor { display: grid; gap: 8px; border: 1px solid var(--bioaz-agent-accent-border, var(--bioaz-brand-border)); border-radius: var(--bioaz-radius-control); background: var(--bioaz-agent-accent-soft, var(--bioaz-brand-soft)); padding: 12px; }
+.quoteNoteEditor > span { color: var(--ink); font-size: 12.5px; font-weight: 600; }
+.quoteNoteEditor textarea { min-height: 76px; border: 1px solid var(--line); border-radius: var(--bioaz-radius-tool); background: var(--bioaz-surface); padding: 8px 10px; color: var(--ink); font: inherit; font-size: 13px; resize: vertical; }
+.quoteNoteEditor textarea:focus-visible { border-color: var(--bioaz-agent-accent); outline: 0; }
+.quoteNoteEditor > div { display: flex; justify-content: flex-end; gap: 8px; }
+
+.quoteNoteList { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+
+/* 外框长在 li 上,不长在 button 上。卡里现在有两个按钮(主体和删除),
+   写成 .quoteNoteList button 会把 width:100% 一并盖到删除图标上——
+   它就从 24px 撑成一整条,点标签旁边的空白都会误删。 */
+.quoteNoteList > li {
+  display: grid;
+  gap: 6px;
+  border: 1px solid var(--line);
+  border-radius: var(--bioaz-radius-tool);
+  background: var(--bioaz-surface);
+  padding: 10px;
+}
+.quoteNoteList > li:hover { background: var(--bioaz-surface-subtle); }
+.quoteNoteList > li.quoteNoteEmpty { border-left-color: var(--line); background: transparent; color: var(--muted); font-size: 12.5px; }
+.quoteNoteList strong { color: var(--ink); font-size: 12.5px; font-weight: 600; }
+.quoteNoteList p { margin: 0; color: var(--body); font-size: 12.5px; line-height: 1.6; }
+
+@media (max-width: 1100px) {
+  .quoteReviewBody { grid-template-columns: minmax(0, 1fr); }
+  .quoteNotePane { max-height: 320px; }
+}
+
+/* 一个列表:工单行挂状态,通知行挂「知会」。「这件事在谁那儿」不用切视图就读得出,
+   而知会本来就没有状态可读。 */
+.messageState { display: inline-flex; align-items: center; gap: 8px; }
+.messageAssignee { color: var(--muted); font-size: 12px; font-style: normal; }
+
+/* 知会没有状态,所以给它一个明确的「不用你动」的标记,而不是留一格空白——
+   空白会被读成「状态还没定」。 */
+.messageNoticeTag {
+  display: inline-flex; align-items: center; min-height: 22px;
+  border: 1px solid var(--line); border-radius: var(--bioaz-radius-full); background: var(--soft, var(--bioaz-surface-hover));
+  padding: 0 9px; color: var(--muted); font-size: 11.5px; font-style: normal;
+}
+.messageRow.isNotice strong { font-weight: 500; }
+.messageRow.isNotice .messageDot { background: transparent; }
+.messageRow.isNotice.isUnread .messageDot { background: var(--muted); }
+
+.noticeBody { border: 1px solid var(--line); border-radius: var(--bioaz-radius-control); background: var(--bioaz-surface); padding: 18px 20px; }
+.noticeBody p { margin: 0; color: var(--body); font-size: 13.5px; line-height: 1.9; white-space: pre-line; }
+
+@media (max-width: 900px) {
+  /* 标题行必须跟着行一起塌。只塌一边的话,列名会指到错的格子上——
+     那比没有列名更糟。 */
+  .messageRow, .messageListHead { grid-template-columns: 14px minmax(0, 1fr) 64px; }
+  .messageFrom, .messageState,
+  .messageListHead > span:nth-child(2),
+  .messageListHead > span:nth-child(4) { display: none; }
+}
+
+/* ═══ 报价审核画布 · 双形态 ═══════════════════════════════════════════════
+   同一张报价两种形态,共用一套锚点:切视图不丢批注,因为批注锚的是条目 id
+   而不是屏幕位置。审核在计算表那一侧做——Word 里没有单价也没有参数,
+   看不出数是怎么算出来的。 */
+.quoteReviewHeadMain { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; grid-column: 1 / -1; }
+
+.quoteFormSwitch { display: inline-flex; flex: none; gap: 2px; border: 1px solid var(--line); border-radius: var(--bioaz-radius-full); background: var(--soft, var(--bioaz-surface-hover)); padding: 3px; }
+.quoteFormSwitch button {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 28px;
+  border: 0; border-radius: var(--bioaz-radius-full); background: transparent; padding: 0 12px;
+  color: var(--body); font-size: 12.5px; cursor: pointer; transition: background var(--bioaz-motion-standard) ease, color var(--bioaz-motion-standard) ease;
+}
+.quoteFormSwitch button.active { background: var(--bioaz-surface); color: var(--ink); box-shadow: 0 1px 3px rgba(15, 23, 42, .1); }
+
+.quoteSheet, .quoteDoc { max-width: 900px; margin: 0 auto; border: 1px solid var(--line); border-radius: var(--bioaz-radius-control); background: var(--bioaz-surface); padding: 22px 24px; box-shadow: 0 6px 20px rgba(15, 23, 42, .05); }
+.quoteSheet > header, .quoteDoc > header { display: grid; gap: 4px; border-bottom: 1px solid var(--line); padding-bottom: 12px; margin-bottom: 14px; }
+.quoteSheet > header strong, .quoteDoc > header strong { font-size: 15px; }
+.quoteSheet > header small, .quoteDoc > header small { color: var(--muted); font-size: 12px; }
+
+.quoteSheetGrid { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 20px; }
+.quoteSheetGrid table, .quoteDocTable { width: 100%; border-collapse: collapse; }
+.quoteSheetGrid th, .quoteDocTable th { border-bottom: 1px solid var(--line); padding: 6px 8px; color: var(--muted); font-size: 11px; font-weight: 600; text-align: left; }
+.quoteSheetGrid td, .quoteDocTable td { border-bottom: 1px solid var(--line); padding: 4px 8px; vertical-align: top; font-size: 12.5px; }
+.quoteSheetParams h4 { margin: 0 0 6px; color: var(--body); font-size: 11.5px; font-weight: 700; }
+.quoteSheetParams h4 + table { margin-bottom: 16px; }
+
+.quoteCellButton { display: grid; width: 100%; gap: 2px; border: 0; background: transparent; padding: 3px 0; text-align: left; cursor: pointer; }
+.quoteCellButton strong { color: var(--ink); font-size: 12.5px; font-weight: 600; }
+.quoteCellButton small { color: var(--muted); font-size: 11.5px; line-height: 1.5; }
+.quoteCategoryCell { color: var(--body); font-size: 11.5px; font-weight: 600; white-space: nowrap; }
+/* 计算表的明细栏只有整张纸的一半多一点（复核画布里纸才 640 宽），表格的最小宽度必须压得住：
+   条目名和说明各占一行（原来两个 inline 元素挨着，"Species and strainC57" 连成一个词，
+   最小宽度就是这个词），分类名允许折行（"Clinical Pathology" 不折就是 130px）。
+   auto 布局下表格宽 = 各列最小宽度之和，超过栏宽就压到右边的参数表底下去。 */
+.quoteSheetItems td > strong, .quoteSheetItems td > small { display: block; }
+.quoteSheetItems td > small { color: var(--muted); font-size: 11.5px; line-height: 1.45; }
+.quoteSheetItems .quoteCategoryCell { white-space: normal; }
+.quoteNum { color: var(--ink); font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+/* 原表里那批「可编辑」的黄格子。它们是人能改的,也就是最该被核的。 */
+.quoteEditable { background: rgba(var(--bioaz-warning-rgb), .1); font-weight: 600; }
+.quoteTotalRow td { border-top: 1px solid var(--line-strong, var(--line)); font-weight: 700; }
+.quoteDocDesc { color: var(--body); font-size: 12px; line-height: 1.6; }
+.quoteDocNote { margin: 14px 0 0; border-top: 1px dashed var(--line); padding-top: 10px; color: var(--muted); font-size: 12px; }
+
+/* 批注在原件上的记号:阻断项是黄的,提醒是灰的——严重度必须在原件上就读得出,
+   不能只写在右边清单里,否则扫一遍原件不知道哪儿卡着。 */
+.quoteSheetGrid tr.hasNote td, .quoteDocTable tr.hasNote td { background: rgba(var(--bioaz-warning-rgb), .08); }
+.quoteSheetGrid tr.hasNote.is-advisory td, .quoteDocTable tr.hasNote.is-advisory td { background: rgba(17, 19, 24, .04); }
+.quoteSheetGrid tr.isActive td, .quoteDocTable tr.isActive td { background: var(--bioaz-agent-accent-soft, var(--bioaz-brand-soft)); box-shadow: inset 2px 0 0 var(--bioaz-agent-accent); }
+
+/* 批注编辑器。分类做成选项而不是自由文本:报价复核的改法就那么几类,
+   固定下来,下一版才能按类核验。 */
+.quoteNoteAnchor { color: var(--ink); font-size: 12.5px; font-weight: 600; }
+.quoteNoteCurrent { color: var(--muted); font-size: 11.5px; }
+.quoteNoteCats { display: flex; flex-wrap: wrap; gap: 5px; }
+.quoteNoteCats button { min-height: 26px; border: 1px solid var(--line); border-radius: var(--bioaz-radius-full); background: var(--bioaz-surface); padding: 0 9px; color: var(--body); font-size: 11.5px; cursor: pointer; }
+.quoteNoteCats button.active { border-color: transparent; background: var(--bioaz-action-primary); color: var(--bioaz-text-inverse); }
+/* 自定义分类名。跟「现值 → 建议值」同一种排法:左边一个说明,右边一个输入框。 */
+.quoteNoteCustom { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 7px; }
+.quoteNoteCustom > span { color: var(--muted); font-size: 11.5px; white-space: nowrap; }
+.quoteNoteCustom input { min-height: 30px; border: 1px solid var(--line); border-radius: var(--bioaz-radius-tool); background: var(--bioaz-surface); padding: 0 9px; font-size: 12.5px; }
+
+/* 现值按内容宽,别给它一格定死的窄列——「50.00」在 34px 里会跟箭头折成两行。 */
+.quoteNoteSuggest { display: grid; grid-template-columns: auto auto minmax(0, 1fr); align-items: center; gap: 7px; }
+.quoteNoteSuggest > svg { color: var(--muted); }
+.quoteNoteSuggestFrom { color: var(--muted); font-size: 11.5px; white-space: nowrap; }
+.quoteNoteSuggestFrom b { color: var(--body); font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.quoteNoteSuggest input { min-height: 30px; border: 1px solid var(--line); border-radius: var(--bioaz-radius-tool); background: var(--bioaz-surface); padding: 0 9px; font-size: 12.5px; }
+
+/* 提醒项收掉左侧那道琥珀,退回中性色:全都标成琥珀,「阻断」就不再是个信号。 */
+.quoteNoteList > li.is-advisory { border-left-color: var(--line); }
+.quoteNoteList b { color: var(--ink); font-size: 12px; font-variant-numeric: tabular-nums; }
+.quoteNoteRemove { display: grid; flex: none; width: 24px; height: 24px; place-items: center; border: 0; border-radius: 6px; background: transparent; padding: 0; color: var(--muted); cursor: pointer; }
+.quoteNoteRemove:hover { background: var(--soft, var(--bioaz-surface-hover)); color: var(--ink); }
+
+@media (max-width: 1240px) {
+  .quoteSheetGrid { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* ═══ 收件箱二级页 · 版式统一 ═══════════════════════════════════════════════
+   跟数据中枢、会话列共用同一条列宽与居中轴。之前详情页自带一套内距和宽度,
+   从列表点进去整块会横向跳一下——同一个空间不该有两套盒子。 */
+/* 列表和详情用同一个盒子:都铺满 workbenchView。之前给详情单独限了一道列宽,
+   结果从列表点进去整块横向跳 97px——同一个空间里不该有两套宽度。
+   审核画布更需要这个宽度:它要并排放原件和批注两栏。 */
+.ticketDetailView, .quoteReviewCanvas {
+  width: 100%;
+  max-width: none;
+  margin-inline: 0;
+}
+
+.ticketDetailHead { grid-template-columns: minmax(0, 1fr) auto; }
+.ticketDetailHead .ticketDetailTitle { grid-column: 1; }
+
+/* 流转记录:一条竖线穿到底,每格三件事排一行读完。
+   之前动作和时间被推到两端、中间一片空白,眼睛要横跳才拼得出一句话。
+
+   这一块必须自足。上一版我把重复的三份删到只剩一份,但留下的是**覆盖规则**、
+   删掉的才是基础——于是 ol 退回浏览器默认:display:block、list-style:decimal、
+   padding-left:40px,列表左边冒出 1. 2.,li 也不再是 grid,
+   grid-template-columns 一个字都没生效。删重复之前得先确认留下的那份自己站得住。 */
+.ticketDetailFlow ol {
+  position: relative;
+  display: grid;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ticketDetailFlow li {
+  position: relative;
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr);
+  align-items: start;
+  padding-bottom: 16px;
+  list-style: none;
+}
+.ticketDetailFlow li:last-child { padding-bottom: 0; }
+/* 这里原本有一条竖线连着各格。删了——上面已经有状态条在表达"走到哪一步",
+   这条线重复了同一件事,而且它跟圆点、跟备注块的左缘怎么都对不齐:三个不同的
+   x 各画一道浅色竖向元素,看起来就是一条线画歪了。
+   顺序由圆点从上到下排列本身表达,不需要再连一条线。 */
+.ticketFlowDot {
+  position: relative; z-index: 1; width: 7px; height: 7px; margin-top: 6px;
+  border-radius: var(--bioaz-radius-full); background: var(--line-strong, var(--bioaz-border-strong));
+}
+.ticketDetailFlow li.isLatest .ticketFlowDot { background: var(--bioaz-agent-accent); }
+.ticketFlowMain { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+.ticketFlowMain strong { color: var(--ink); font-size: 13px; font-weight: 600; }
+.ticketFlowMain small { color: var(--body); font-size: 12px; }
+.ticketFlowMain small i { margin-left: 4px; color: var(--muted); font-style: normal; }
+.ticketFlowMain time { margin-left: auto; color: var(--muted); font-size: 12px; white-space: nowrap; }
+/* 备注不再画 border-left。它落在第 2 列,而时间线那条竖线在第 1 列——
+   两条竖线不同 x、又都很淡,看起来就是一条线画歪了。改用浅底色块表示"这是引用",
+   竖线这一屏只留一条,就是时间线自己那条。 */
+.ticketFlowNote {
+  margin: 6px 0 0;
+  grid-column: 2;
+  border-radius: var(--bioaz-radius-tool);
+  background: var(--soft, var(--bioaz-surface-hover));
+  padding: 8px 10px;
+  color: var(--body);
+  font-size: 12.5px;
+  line-height: 1.7;
+  white-space: pre-line;
+}
+
+/* 处置按钮靠右,提示文字占左边剩下的空间——动作在右是这一屏其他地方的规矩。 */
+.ticketDetailActions { flex-wrap: wrap; }
+.ticketDetailHint { flex: 1 1 220px; }
+
+@media (max-width: 860px) {
+  .ticketDetailHead { grid-template-columns: minmax(0, 1fr); }
+  .ticketQaBrief { grid-template-columns: minmax(0, 1fr); }
+  .ticketFlowMain time { margin-left: 0; flex-basis: 100%; }
+  .ticketDetailActions { flex-direction: column; align-items: stretch; }
+  .ticketDetailActions button { width: 100%; }
+}
+
+/* 会话里那张交接卡:动作靠右,跟 composer 同宽——它就长在 composer 上方,
+   两者不同宽会看成两个不相干的东西。 */
+.dmpkHandoffCard .warningActions { display: flex; justify-content: flex-end; }
+
+/* ═══ 工单状态条 ═══════════════════════════════════════════════════════════
+   它跟流转记录不是一回事,之前混成一个组件才显得奇怪:
+   状态条答「这件事走到哪了」——只有四格,且永远只有四格;
+   流转记录答「都发生过什么」——随轮次增长。一个是位置,一个是历史。
+   驳回不占第五格,它是被打回到「审核」那一格,所以只把当前格子染红。 */
+.ticketStageBar {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* 末格按内容宽,不参与均分。四格各占 flex:1 时,末格的圆点和文字靠左排在自己
+   那一份里,右边就空出小两百像素——容器明明和卡片同宽,看起来却短了一截。
+   富余让给前面几格的连接线,末格贴住右缘,整条才真的铺满。 */
+.ticketStageBar li:last-child { flex: 0 0 auto; }
+
+.ticketStageBar li {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  align-items: center;
+  gap: 8px;
+  padding: 0 4px;
+}
+
+/* 连接线画在格子之间,最后一格右边不画——线的意思是「还有下一步」。 */
+.ticketStageBar li:not(:last-child)::after {
+  height: 1px;
+  flex: 1;
+  background: var(--line);
+  content: "";
+}
+.ticketStageBar li.is-done::after { background: var(--bioaz-agent-accent); }
+
+.ticketStageDot {
+  display: grid;
+  width: 20px;
+  height: 20px;
+  flex: none;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: var(--bioaz-radius-full);
+  background: var(--bioaz-surface);
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 600;
+}
+.ticketStageLabel { color: var(--muted); font-size: 12.5px; white-space: nowrap; }
+
+.ticketStageBar li.is-done .ticketStageDot { border-color: transparent; background: var(--bioaz-agent-accent); color: var(--bioaz-text-inverse); }
+.ticketStageBar li.is-done .ticketStageLabel { color: var(--body); }
+.ticketStageBar li.is-current .ticketStageDot { border-color: var(--bioaz-agent-accent); color: var(--bioaz-agent-accent); box-shadow: 0 0 0 3px var(--bioaz-agent-accent-soft, var(--bioaz-brand-soft)); }
+.ticketStageBar li.is-current .ticketStageLabel { color: var(--ink); font-weight: 600; }
+/* 驳回不是一个新阶段,是当前这一格出了问题——用色不用位置来说这件事。 */
+.ticketStageBar li.is-rejected .ticketStageDot { border-color: var(--sidebar-dot-attention, var(--bioaz-warning)); color: var(--sidebar-dot-attention, var(--bioaz-warning)); box-shadow: 0 0 0 3px rgba(var(--bioaz-warning-rgb), .12); }
+.ticketStageBar li.is-rejected .ticketStageLabel { color: var(--sidebar-dot-attention, var(--bioaz-warning)); font-weight: 600; }
+
+/* 头部收窄:工单号和类型已经在面包屑里,页内不再重复。 */
+.ticketDetailTitle h1 { margin: 0; font-size: 19px; line-height: 1.35; }
+.ticketDetailTitle p { margin: 4px 0 0; color: var(--muted); font-size: 12.5px; }
+
+/* 这两个头改用 div 而不是 header,是为了**不去匹配** `.workbenchView > header`。
+   那个选择器上挂着一整族为旧式标题栏写的规则:width min(920/1180/1240/--content-max)、
+   margin:0 auto、外加一条 border-bottom,净效果是宽度被钉成 1200px 再居中——
+   比下面的卡片左缩 102px、右短 101px,还白送一条横线。
+   最具体的那条是 `.dmpkWorkspace.workbenchMode .workbenchView > header` (0,3,1),
+   想靠特异性压过去就得再叠一层,而这个文件正是被这样叠坏的。换个标签,
+   四条规则一起绕开——h1 仍然承担标题语义,视图内部的 header landmark 可以不要。 */
+.ticketDetailHead,
+.quoteReviewHead {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px 16px;
+  margin-bottom: 4px;
+}
+
+@media (max-width: 860px) {
+  .ticketStageBar { flex-wrap: wrap; gap: 8px 12px; }
+  .ticketStageBar li { flex: 0 0 auto; }
+  .ticketStageBar li:not(:last-child)::after { display: none; }
+}
+
+/* ═══ 报价批注:选中即批注 ═════════════════════════════════════════════════
+   跟 QA 一样,批注是个**模式**。进了模式纸面透出一层底色,你知道自己在批注;
+   不分模式的话,想复制一段文字都会被一张卡打断,而读原件的时间远多于写批注。 */
+.quoteHeadTools { display: flex; align-items: center; gap: 10px; }
+.quoteAnnotateToggle {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 30px;
+  border: 1px solid var(--line); border-radius: var(--bioaz-radius-full); background: var(--bioaz-surface);
+  padding: 0 12px; color: var(--body); font-size: 12.5px; cursor: pointer;
+  transition: background var(--bioaz-motion-standard) ease, color var(--bioaz-motion-standard) ease, border-color var(--bioaz-motion-standard) ease;
+}
+.quoteAnnotateToggle.isOn {
+  border-color: transparent;
+  background: var(--bioaz-agent-accent-soft, var(--bioaz-brand-soft));
+  color: var(--bioaz-agent-accent);
+}
+
+/* 模式态:纸面整体透一层极淡的底,光标变十字。 */
+.quoteDocPane.isAnnotating { position: relative; background: var(--bioaz-agent-accent-soft, var(--bioaz-brand-soft)); }
+.quoteDocPane.isAnnotating .quoteSheet,
+.quoteDocPane.isAnnotating .quoteDoc { cursor: crosshair; }
+.quoteDocPane.isAnnotating ::selection { background: color-mix(in srgb, var(--bioaz-agent-accent) 22%, transparent); }
+
+/* 选中的那一行:淡紫蓝底,不要深色线框。线框是"这里有个控件"的语言,
+   而这一行是被指着的原文,不是控件——底色说"就是这一处"就够了。 */
+.quoteSheetGrid tr.isActive td,
+.quoteDocTable tr.isActive td {
+  background: var(--bioaz-agent-accent-soft, var(--bioaz-brand-soft));
+  box-shadow: none;
+}
+
+/* 已批注的行留一枚小气泡。严重度在原件上就读得出——扫一遍原件要能看出哪儿卡着,
+   不该非得跨到右栏才知道。 */
+.quoteRowBubble {
+  display: inline-grid; width: 16px; height: 16px; margin-left: 6px; place-items: center;
+  border-radius: var(--bioaz-radius-full); background: var(--sidebar-dot-attention, var(--bioaz-warning)); color: var(--bioaz-text-inverse);
+  vertical-align: middle;
+}
+.quoteSheetGrid tr.is-advisory .quoteRowBubble,
+.quoteDocTable tr.is-advisory .quoteRowBubble { background: var(--muted); }
+
+/* 就地气泡卡。跟 QA 的 qaAnnotationCard 一个量级:引用 + 一行输入 + 去向。 */
+.quoteNoteBubble {
+  position: absolute; right: 18px; z-index: 6; display: grid; width: min(300px, 62%); gap: 8px;
+  border: 1px solid var(--bioaz-agent-accent-border, var(--bioaz-brand-border)); border-radius: var(--bioaz-radius-control);
+  background: var(--bioaz-surface); padding: 12px; box-shadow: 0 12px 32px rgba(15, 23, 42, .14);
+  animation: quoteBubbleIn 140ms ease both;
+}
+@keyframes quoteBubbleIn { from { opacity: 0; } to { opacity: 1; } }
+.quoteNoteBubble blockquote {
+  display: grid; gap: 3px; margin: 0; border-left: 2px solid var(--bioaz-agent-accent);
+  padding-left: 8px; color: var(--ink); font-size: 12.5px; line-height: 1.5;
+}
+.quoteNoteBubble blockquote em { color: var(--muted); font-size: 11px; font-style: normal; }
+.quoteNoteRow { display: grid; grid-template-columns: minmax(0, 1fr) 28px; align-items: end; gap: 6px; }
+.quoteNoteRow textarea {
+  min-height: 32px; border: 1px solid var(--line); border-radius: var(--bioaz-radius-tool); background: var(--bioaz-surface);
+  padding: 7px 9px; color: var(--ink); font: inherit; font-size: 12.5px; resize: none;
+}
+.quoteNoteRow textarea:focus-visible { border-color: var(--bioaz-agent-accent); outline: 0; }
+.quoteNoteSend {
+  display: grid; width: 28px; height: 28px; place-items: center; border: 0; border-radius: var(--bioaz-radius-tool);
+  background: var(--bioaz-action-primary); color: var(--bioaz-text-inverse); cursor: pointer;
+}
+.quoteNoteSend:disabled { background: var(--bioaz-border-strong, var(--bioaz-border-strong)); cursor: default; }
+.quoteNoteKind { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.quoteNoteKind > button {
+  border: 0; border-radius: 6px; background: transparent; padding: 2px 6px;
+  color: var(--muted); font-size: 11.5px; cursor: pointer;
+}
+.quoteNoteKind > button.isOn { background: var(--soft, var(--bioaz-surface-hover)); color: var(--ink); font-weight: 600; }
+.quoteNoteKind > small { flex-basis: 100%; color: var(--muted); font-size: 11px; }
+
+/* 批注署名。一条不署名的批注答不了「这句话该问谁」,而追问原提出人正是
+   审核来回时最常做的事。 */
+.quoteNoteBy { color: var(--muted); font-size: 11px; }
+.quoteNoteBy i { margin-left: 4px; font-style: normal; }
+
+/* 列名的规则跟 .messageRow 放在一起,见上方消息列表一节——两者必须逐格同宽,
+   隔开写迟早走散(而且窄屏那条 media query 得排在两者之后才压得住)。 */
+
+/* ═══ 批注卡:操作与内容分层 ═══════════════════════════════════════════════
+   删除按钮跟标签同排,不再绝对定位压在卡上——它是这条批注的一个操作,
+   不是浮在上面的另一层。 */
+.quoteNoteList li { display: grid; gap: 6px; border: 1px solid var(--line); border-left-width: 3px; border-radius: var(--bioaz-radius-control); background: var(--bioaz-surface); padding: 10px 12px; }
+.quoteNoteList li.is-blocking { border-left-color: var(--sidebar-dot-attention, var(--bioaz-warning)); }
+.quoteNoteList li.is-advisory { border-left-color: var(--line-strong, var(--bioaz-border-strong)); }
+
+.quoteNoteHead { display: flex; align-items: center; gap: 6px; }
+.quoteNoteCat { color: var(--body); font-size: 11px; font-style: normal; }
+.quoteNoteSev { border-radius: 4px; padding: 1px 6px; font-size: 10.5px; font-style: normal; }
+.quoteNoteSev.is-blocking { background: rgba(var(--bioaz-warning-rgb), .16); color: var(--bioaz-warning); }
+.quoteNoteSev.is-advisory { background: var(--soft, var(--bioaz-surface-hover)); color: var(--muted); }
+.quoteNoteHead .quoteNoteRemove { margin-left: auto; }
+
+.quoteNoteOpen { display: grid; width: 100%; gap: 4px; border: 0; background: transparent; padding: 0; text-align: left; cursor: pointer; }
+.quoteNoteOpen strong { color: var(--ink); font-size: 12.5px; font-weight: 600; }
+.quoteNoteOpen p { margin: 0; color: var(--body); font-size: 12.5px; line-height: 1.6; }
+/* 现值划掉、建议值加重:一眼看出「从什么改成什么」,不用读完整句话。 */
+.quoteNoteDiff { display: inline-flex; align-items: center; gap: 5px; color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+.quoteNoteDiff s { text-decoration-thickness: 1px; }
+.quoteNoteDiff b { color: var(--ink); font-weight: 700; }
+
+/* ═══ 落定前的确认 ═══════════════════════════════════════════════════════ */
+.quoteDecisionDialog { width: min(520px, 100%); }
+.quoteDecisionFacts { display: grid; gap: 0; margin: 0; border: 1px solid var(--line); border-radius: var(--bioaz-radius-control); overflow: hidden; }
+.quoteDecisionFacts > div { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 12px; padding: 9px 12px; }
+.quoteDecisionFacts > div + div { border-top: 1px solid var(--line); }
+.quoteDecisionFacts dt { color: var(--muted); font-size: 12px; }
+.quoteDecisionFacts dd { margin: 0; color: var(--ink); font-size: 12.5px; }
+
+.quoteDecisionNotes { margin-top: 14px; }
+.quoteDecisionNotes h3 { margin: 0 0 8px; color: var(--body); font-size: 12px; font-weight: 700; }
+.quoteDecisionNotes ul { display: grid; gap: 8px; max-height: 220px; overflow-y: auto; margin: 0; padding: 0; list-style: none; }
+/* 四列:严重度、分类、锚点、建议值。列数必须跟子元素个数对上,少一列的话
+   最后那个会掉进隐式行——收件箱那条列名浮在半空就是这么来的。 */
+.quoteDecisionNotes li { display: grid; grid-template-columns: auto auto minmax(0, 1fr) auto; align-items: baseline; gap: 6px 8px; border-radius: var(--bioaz-radius-tool); background: var(--soft, var(--bioaz-surface-hover)); padding: 8px 10px; }
+.quoteDecisionNotes strong { color: var(--ink); font-size: 12.5px; font-weight: 600; }
+.quoteDecisionNotes b { color: var(--ink); font-size: 12px; font-variant-numeric: tabular-nums; }
+.quoteDecisionNotes p { grid-column: 1 / -1; margin: 0; color: var(--body); font-size: 12px; line-height: 1.6; }
+.quoteDecisionNote { margin: 14px 0 0; color: var(--body); font-size: 12.5px; }
+
+
+/* ═══ 演示范围切换（脚手架，上线前连同 demoLens 一起删）═══════════════════
+   做成一排分段按钮而不是三行带头像的行:它跟下面的账号切换是两条不同的轴,
+   长得一样就会被读成同一组七选一。 */
+/* 三档竖着排。
+   横着塞三个中文标签，在这个宽度里会折成「总览 / QA 审核」一行、
+   「DMPK 报价」自己一行——两行不等宽的方块，看着像坏了而不像一组三选一。
+   竖排之后三档一样宽、一样高，跟下面的账号行读起来也是同一种节奏。 */
+/* 选择器写成 `.accountMenu > .accountLensRow` (0,2,1) 不是啰嗦：菜单里有一条
+   `.accountMenu > div { grid-template-columns: 36px minmax(0,1fr) }`——那是给
+   账号行的头像 + 姓名两栏排的，(0,1,1) 压过单个 .accountLensRow (0,1,0)。
+   于是这三档被塞进了「头像列 + 姓名列」：总览挤进 36px、QA 审核占 1fr、
+   DMPK 报价折到第二行。图上那两行不等宽的方块就是这么来的。 */
+.accountMenu > .accountLensRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2px;
+  margin: 0 8px 6px;
+  border: 1px solid var(--line);
+  border-radius: var(--bioaz-radius-tool);
+  background: var(--soft, var(--bioaz-surface-hover));
+  padding: 2px;
+}
+
+/* 同样要压过一条 `.account button { width: 32px }`——那是给头像那颗圆钮定的
+   尺寸，却把 .account 里所有按钮都罩住了，这三档一直被压成 32px 宽的小方块。
+   跟 .quoteNoteList button 把删除图标撑成一整条是同一个坑的两面：
+   拿祖先 + 标签选按钮，迟早会捞到后来加进去的那些。 */
+.accountMenu > .accountLensRow button {
+  display: flex;
+  width: auto;
+  min-height: 28px;
+  align-items: center;
+  border: 0;
+  border-radius: var(--bioaz-radius-tool);
+  background: transparent;
+  padding: 0 10px;
+  color: var(--body);
+  font-size: 12px;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background var(--bioaz-motion-standard) ease, color var(--bioaz-motion-standard) ease;
+}
+
+.accountMenu > .accountLensRow button:hover { color: var(--ink); }
+/* 选中那档抬成白底:分段控件里"当前在哪一档"必须比 hover 更明确。 */
+.accountMenu > .accountLensRow button.isOn {
+  background: var(--bioaz-surface);
+  box-shadow: 0 1px 2px rgba(16, 24, 40, .06);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+/* ═══ 复核批注（随这件事走，谁打开都看得见）═══════════════════════════════
+   之前批注只活在审批人的画布里,而要改的那个人走的是另一条路——
+   他拿到的只有一行「批注 N 条」。suggested 建议值的全部意义就是让下一版
+   能被逐条核验,看不见它,这个字段就白设计了。 */
+.ticketDetailNotes { border: 1px solid var(--line); border-radius: var(--bioaz-radius-control); background: var(--bioaz-surface); padding: 16px 18px; }
+.ticketDetailNotes h2 {
+  display: flex; align-items: baseline; gap: 8px;
+  margin: 0 0 12px; font-size: 13px; font-weight: 700;
+}
+.ticketDetailNotes h2 small { color: var(--muted); font-size: 12px; font-weight: 400; }
+.ticketDetailNotes ul { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+/* 这里原来给「必须修订」加一道琥珀左边，「建议修订」再把它收掉。
+   那个收法的理由是对的（全都标成琥珀，必须修订就不再是信号），
+   只是没走到底：卡上已经有一枚 chip 在说轻重，那道边任何一档都是第二遍。
+   现在整条去掉，轻重只由 chip 说。 */
+.ticketDetailNotes > ul > li {
+  display: grid; gap: 5px;
+  border: 1px solid var(--line);
+  border-radius: var(--bioaz-radius-tool);
+  padding: 10px 12px;
+}
+.ticketDetailNoteHead { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.ticketDetailNoteHead strong { color: var(--ink); font-size: 12.5px; font-weight: 600; }
+.ticketDetailNotes p { margin: 0; color: var(--body); font-size: 12.5px; line-height: 1.7; }
+
+/* 预览里被批过的行。跟批注画布用同一套记号,免得同一件事在两处长得不一样。 */
+.quotePreviewPaper tr.hasNote { background: var(--bioaz-agent-accent-soft, var(--bioaz-brand-soft)); }
+.quotePreviewPaper tr.hasNote.is-blocking { background: rgba(var(--bioaz-warning-rgb), .1); }
+
+/* ═══ 退回修订卡 ═════════════════════════════════════════════════════════
+   被驳回的报价点「进入会话处理」回到原会话时，落在对话末尾。
+   「回到那个会话」只做到一半是没用的——回去了，但要改什么不在眼前，
+   撰写人还得切回站内信逐条读再切回来。所以批注跟着人一起回来。 */
+/* 长得跟参数补全卡一样:同样的边框、圆角、内距。
+   ----------------------------------------------------------------------
+   输入框上方那个槽位里会先后出现参数补全卡、退回修订卡、变更确认卡——
+   它们是同一类东西:需要人当场定一件事。原来退回卡多一道 3px 的琥珀左沿、
+   圆角也小一号,同一个位置上先后出现两种盒子,人会以为它们是两类控件。
+   琥珀那个信号交给头部的徽标和「待处理 N 条」,不必再由边框说一遍。 */
+.reworkCard {
+  /* 回顶按钮的定位父级。它要浮在卡上、而不是跟着内容滚走。 */
+  position: relative;
+  display: grid;
+  gap: 12px;
+  margin: 16px 0 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--bioaz-radius-container);
+  background: var(--bioaz-surface);
+  padding: 18px 20px;
+}
+
+/* 折叠态就是这张卡的常态:三条批注展开有半屏高,而它长在输入框上方——
+   越高,能看见的对话越少。头部先答「几条、还剩几条」,细节等要做决定时再展开。 */
+.reworkCard > header { display: flex; align-items: stretch; gap: 6px; }
+.reworkToggle {
+  display: flex; flex: 1; min-width: 0; align-items: center; gap: 10px;
+  border: 0; background: transparent; padding: 0; text-align: left; cursor: pointer;
+}
+.reworkTitle { display: grid; min-width: 0; flex: 1; gap: 2px; }
+.reworkTitle strong { color: var(--ink); font-size: 13.5px; font-weight: 650; }
+.reworkTitle small { overflow: hidden; color: var(--muted); font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
+.reworkChevron { flex: none; color: var(--muted); transition: transform var(--bioaz-motion-standard) ease; }
+.reworkCard.isOpen .reworkChevron { transform: rotate(180deg); }
+.reworkFullscreen {
+  display: grid; width: 28px; height: 28px; flex: none; place-items: center;
+  border: 1px solid var(--line); border-radius: var(--bioaz-radius-tool); background: var(--bioaz-surface);
+  padding: 0; color: var(--muted); cursor: pointer;
+}
+.reworkFullscreen:hover { background: var(--soft, var(--bioaz-surface-hover)); color: var(--ink); }
+
+/* 展开之后给固定高度加内部滚动:卡片可以长,但不能长到把对话挤没。
+   真要摊开逐条看,走全屏。 */
+.reworkBody { display: grid; gap: 12px; }
+.reworkBody.isScrollable { max-height: 320px; overflow-y: auto; padding-right: 2px; }
+/* 两颗都靠右。它们是同一组收尾动作——「先看看原件」和「就这样重出一版」，
+   分开钉在两端只会让人以为左边那颗是别的类别的东西。 */
+.reworkFoot { display: flex; align-items: center; justify-content: flex-end; gap: 10px; }
+.reworkBadge {
+  display: grid; width: 28px; height: 28px; flex: none; place-items: center;
+  border-radius: var(--bioaz-radius-full); background: rgba(var(--bioaz-warning-rgb), .14); color: var(--bioaz-warning);
+}
+.reworkCard > header > div { display: grid; flex: 1; gap: 2px; }
+.reworkCard > header strong { color: var(--ink); font-size: 13.5px; font-weight: 650; }
+.reworkCard > header small { color: var(--muted); font-size: 12px; }
+
+/* 「还剩几条必须改」是这张卡唯一需要读一眼就知道的数字。 */
+.reworkRemaining {
+  flex: none; border-radius: var(--bioaz-radius-full); background: rgba(var(--bioaz-warning-rgb), .16);
+  padding: 3px 9px; color: var(--bioaz-warning); font-size: 11.5px; font-style: normal;
+}
+.reworkRemaining.isClear { background: var(--soft, var(--bioaz-surface-hover)); color: var(--muted); }
+
+/* 驳回理由是总的判断，逐条批注是具体的账。两者分开排，不要混成一段。 */
+.reworkReason {
+  margin: 0; border-radius: var(--bioaz-radius-tool); background: var(--soft, var(--bioaz-surface-hover));
+  padding: 10px 12px; color: var(--body); font-size: 12.5px; line-height: 1.7;
+}
+
+.reworkGroup { display: grid; gap: 6px; }
+.reworkGroup > span { color: var(--muted); font-size: 11.5px; font-weight: 600; }
+.reworkGroup ul { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+
+/* 数字同事的开场白：说清楚看到了什么、打算怎么办。
+   不说这一句，下面那组卡就是凭空冒出来的表单。 */
+.reworkLead { margin: 0; color: var(--body); font-size: 12.5px; line-height: 1.7; }
+
+/* 动作横排在自己那一行、贴右边界。
+   ----------------------------------------------------------------------
+   上一版把它们竖着塞在右侧一条 auto 列里：那条列宽由「采纳方案」四个字定死,
+   两颗按钮就成了又窄又高的一竖条,而左边的方案文字被压到剩半幅。
+   卡本来就只有 composer 那么宽——横向的地方要留给读的东西,
+   按钮另起一行反而各自都松快。 */
+.reworkNote {
+  display: grid; gap: 10px;
+  border: 1px solid var(--line); border-radius: var(--bioaz-radius-tool); padding: 11px 12px;
+}
+.reworkNoteMain { display: grid; min-width: 0; gap: 6px; }
+.reworkNoteSide {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px;
+  border-top: 1px dashed var(--line); padding-top: 10px;
+}
+/* 两颗按钮同宽同高:它们是一组对等的选择,不是「主要动作 + 旁边那个」。 */
+.reworkNoteSide .reworkAction { min-width: 92px; justify-content: center; }
+.reworkNoteSide .reworkAction.isGhost { min-width: 0; }
+/* 定了的那条淡下去但不消失——「处理了几条」跟「还剩几条」是同一件事的两面。 */
+.reworkNote.isSettled { opacity: .55; }
+
+.reworkNoteHead { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.reworkNoteHead strong { color: var(--ink); font-size: 12.5px; font-weight: 600; }
+
+/* 批注原话跟数字同事的方案分开排：方案是对原话的解读，不是它的替代。
+   人要能看到原话再决定接不接受。 */
+.reworkNoteQuote { margin: 0; color: var(--muted); font-size: 12.5px; line-height: 1.7; }
+.reworkNotePlan {
+  display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: baseline; gap: 8px;
+  margin: 0; border-radius: var(--bioaz-radius-tool); background: var(--bioaz-agent-accent-soft, var(--bioaz-brand-soft));
+  padding: 8px 10px; color: var(--ink); font-size: 12.5px; line-height: 1.7;
+}
+.reworkNotePlan > span { color: var(--bioaz-agent-accent); font-size: 11.5px; font-weight: 600; }
+
+
+/* 定了的那一行:状态推到左边，撤销留在右边——跟未定时按钮的落点一致。 */
+.reworkNoteState { display: flex; margin: 0 auto 0 0; align-items: center; gap: 5px; color: var(--muted); font-size: 12px; }
+.reworkNoteState > svg { color: var(--bioaz-agent-accent); }
+
+/* 全屏里内容自己滚，脚在下面钉住。 */
+.reworkModal { width: min(820px, calc(100vw - 48px)); max-height: min(760px, calc(100dvh - 48px)); }
+/* 底部留 18px,跟左右对齐。原来是 4px——页脚几乎贴着弹窗下边框,
+   两颗按钮看着像掉出去了。 */
+.reworkModalBody { display: grid; grid-template-rows: minmax(0, 1fr) auto; min-height: 0; gap: 14px; overflow: hidden; padding: 18px 20px; }
+.reworkModalBody .reworkBody { min-height: 0; overflow-y: auto; }
+
+/* 卡里的回顶按钮要小一号、要抬到页脚上方:卡总共才 320px 高，
+   一颗 36px 的球压在右下角，挡的正好是「重新生成报价单」。 */
+.reworkCard .scrollTopButton { right: 14px; bottom: 58px; width: 30px; height: 30px; }
+/* 全屏里同理：页脚占掉底部约 48px，回顶球要落在它上面。 */
+.reworkModal .scrollTopButton { bottom: 62px; }
+
+/* ═══ 带批注的产物预览 ═══════════════════════════════════════════════════
+   审批人在批注台上看到的是：被批的那几行有记号，右栏一列批注。撰写人拿回
+   这一版之后，如果只给他一份干净的纸，他就得对着别处的清单在纸上找行——
+   而「哪一行」正是批注里最要紧的那个信息。所以这里把那一屏原样给出来，
+   区别只有一个：他不能落笔，只能读。
+
+   计算表和报价书都要有：DMPK 的产物本来就是一 Excel 一 Word。 */
+.quotePreviewModal {
+  width: min(1120px, calc(100vw - 48px));
+  height: min(780px, calc(100dvh - 48px));
+  max-height: none;
+  /* 头、身体、脚。previewModal 原本只有两行——少一行的话脚会掉进隐式轨道。 */
+  grid-template-rows: auto minmax(0, 1fr) auto;
+}
+.quotePreviewModal > header { gap: 16px; }
+.quotePreviewModal > header > div:first-child { min-width: 0; flex: 1; }
+.quotePreviewModal > header p { margin: 4px 0 0; color: var(--muted); font-size: 12px; }
+
+/* 带批注的报价：弹窗里和右侧画布里是同一个组件，容器不同而已。
+   工具条一行 + 主体一行；主体自己再分纸面与批注两栏。 */
+.annotatedQuote { display: grid; min-height: 0; grid-template-rows: auto minmax(0, 1fr); }
+.annotatedQuoteBar {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  border-bottom: 1px solid var(--line); padding: 12px 20px;
+}
+/* 长在面板里：不再自带边框和底色。
+   ----------------------------------------------------------------------
+   上一版这里给了一圈框，于是画布上出现了框套框套框——面板一层、这张卡一层、
+   纸面自己一层。QA 审核台是对的参照：文档就是一块平面，批注栏就是一块平面，
+   两块之间只有间距，没有第三个盒子。 */
+.annotatedQuote.isPanel { min-height: 0; height: 100%; }
+.annotatedQuote.isPanel .annotatedQuoteBar { border-bottom: 0; padding: 0 0 8px; }
+.annotatedQuote.isPanel .quotePreviewBody { padding: 0; }
+
+.quotePreviewBody { display: grid; min-height: 0; grid-template-columns: minmax(0, 1fr); gap: 14px; overflow: hidden; padding: 16px 20px; }
+.quotePreviewBody.hasNotes { grid-template-columns: minmax(0, 1fr) 320px; }
+.quotePreviewPaperWrap { position: relative; display: grid; min-height: 0; }
+/* 计算表在这一栏里必须叠成一列。
+   ----------------------------------------------------------------------
+   两栏版原来只由 `@media (max-width: 1240px)` 收拢——媒体查询问的是**视口**
+   有多宽,而这里被卡住的是**这一栏**：视口 1512px，纸面这栏却只有 699px。
+   于是左边计价明细那张表(最小 354px)撑破自己 307px 的轨道，横着压到右边
+   可编辑参数上，两张表叠在一起。
+
+   容器查询问的才是对的那个问题。不支持容器查询的浏览器落到默认的单列——
+   窄容器里本来就该是单列，降级方向是安全的。 */
+.quotePreviewPaper { container-type: inline-size; min-height: 0; overflow: auto; border: 1px solid var(--line); border-radius: var(--bioaz-radius-control); background: var(--soft, var(--bioaz-surface-hover)); padding: 20px; }
+.quotePreviewPaper .quoteSheetGrid { grid-template-columns: minmax(0, 1fr); }
+@container (min-width: 880px) {
+  .quotePreviewPaper .quoteSheetGrid { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); }
+}
+/* 报价预览保留可追溯的单价与本次金额。单元格使用当前报价的金额精度。 */
+.quoteSheet.isCalculated > header {
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+}
+.quoteSheet.isCalculated > header > b { grid-column: 2; grid-row: 1 / 3; font-size: 17px; font-variant-numeric: tabular-nums; }
+.quoteSheet.isCalculated .quoteSheetItems { min-width: 0; overflow-x: auto; }
+.quoteSheet.isCalculated .quoteSheetItems :is(td,th) { padding: 8px 6px; }
+.quoteSheet.isCalculated .quoteSheetItems th { white-space: nowrap; font-size: var(--bioaz-type-small-size); }
+.quoteSheet.isCalculated .quoteSheetItems th.quoteNum { text-align: right; }
+.quoteSheet.isCalculated .quoteCategoryCell { width: 62px; }
+.quoteSheet.isCalculated .sheetAmount { font-weight: 600; }
+.quoteSheet.isCalculated .quoteSheetItems td small { overflow-wrap: anywhere; margin-top: 2px; }
+.quoteSheet.isCalculated .quoteSheetItems .sheetSource { color: var(--bioaz-text-tertiary); }
+.quoteSheet.isCalculated .quoteEditable { background: var(--bioaz-surface-subtle); font-weight: 500; white-space: normal; overflow-wrap: anywhere; }
+@container (min-width: 880px) {
+  .quotePreviewPaper .quoteSheet.isCalculated .quoteSheetGrid { grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr); }
+}
+.quotePreviewPaperWrap .scrollTopButton { right: 18px; bottom: 16px; }
+
+.quotePreviewNotes { display: grid; min-height: 0; align-content: start; gap: 10px; overflow-y: auto; border: 1px solid var(--line); border-radius: var(--bioaz-radius-control); background: var(--bioaz-surface); padding: 14px 16px; }
+.quotePreviewNotes > header { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.quotePreviewNotes > header strong { font-size: 13px; }
+.quotePreviewNotes > header small { color: var(--muted); font-size: 12px; }
+.quotePreviewNotes ul { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+/* 外框长在 li 上,不长在 button 上。卡里那颗按钮铺满整条,
+   把 width/padding 写到 button 上就会跟外框打架。 */
+.quotePreviewNotes > ul > li {
+  border: 1px solid var(--line);
+  border-radius: var(--bioaz-radius-tool); overflow: hidden;
+  transition: border-color var(--bioaz-motion-standard) ease, background var(--bioaz-motion-standard) ease;
+}
+.quotePreviewNotes > ul > li.is-advisory { border-left-color: var(--line); }
+/* 选中的那条:跟纸面上那一行同一套强调色,两边一眼能对上是同一件事。 */
+.quotePreviewNotes > ul > li.isActive {
+  border-color: var(--bioaz-agent-accent);
+  background: var(--bioaz-agent-accent-soft, var(--bioaz-brand-soft));
+}
+.quotePreviewNoteBody {
+  display: grid; width: 100%; gap: 5px;
+  border: 0; background: transparent; padding: 10px 11px;
+  text-align: left; cursor: pointer;
+}
+.quotePreviewNotes > ul > li:hover { background: var(--bioaz-surface-subtle); }
+.quotePreviewNotes > ul > li.isActive:hover { background: var(--bioaz-agent-accent-soft, var(--bioaz-brand-soft)); }
+.quotePreviewNoteBody strong { color: var(--ink); font-size: 12.5px; font-weight: 600; }
+.quotePreviewNoteText { color: var(--body); font-size: 12.5px; line-height: 1.6; }
+.quotePreviewNoteHead { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+/* 「这一条批在计算表上」是一句解释,不是第二颗按钮——整条已经能点了,
+   里面再嵌一颗按钮只会多出一个不知道该点哪个的选择。 */
+.quoteNoteOffForm {
+  justify-self: start; border: 1px dashed var(--line); border-radius: var(--bioaz-radius-full);
+  padding: 3px 9px; color: var(--muted); font-size: 11.5px;
+}
+
+.quotePreviewFoot { display: flex; align-items: center; justify-content: space-between; gap: 10px; border-top: 1px solid var(--line); padding: 12px 20px; }
+
+/* ═══ 退回批注面板 ═══════════════════════════════════════════════════════
+   赵敏这一圈要跑的是：读批注 → 找到那一格 → 改 → 确认。三个面各有分工——
+   批注与原件是**参照**，参数收集是**动手的地方**，对话是**落笔的地方**。
+   所以画布里不是三根平级的柱子：左边参照、右边参数收集，对话在画布模式下
+   自动收成底部那颗浮动 dock，一直在但不占列宽。 */
+.dmpkReworkPanel { display: grid; gap: 12px; align-content: start; min-height: 0; }
+/* 铺开时：头部与驳回理由各占一行，剩下的全给那块平面。
+   auto auto 1fr 三轨对三个孩子——数错一个，多出来的那个会掉进隐式轨道，
+   而隐式轨道是 auto，于是内容再多也不滚，直接把面板撑破。 */
+.dmpkReworkPanel.isExpanded { grid-template-rows: auto auto minmax(0, 1fr); height: 100%; }
+.dmpkReworkPanel.isExpanded:not(:has(.dmpkReworkReason)) { grid-template-rows: auto minmax(0, 1fr); }
+
+/* 驳回理由跟在标题块里，不再单开一条通栏——纸面才是这一屏要看的东西，
+   顶上每多一段，它就晚一寸开始。 */
+.dmpkReworkReason {
+  margin: 4px 0 0; color: var(--body); font-size: 12.5px; line-height: 1.6;
+}
+/* 收在右侧面板里时它是独立一段，那儿地方够，给底色好读 */
+.dmpkReworkPanel .dmpkReworkReason {
+  margin: 0; border-radius: var(--bioaz-radius-tool); background: var(--soft, var(--bioaz-surface-hover));
+  padding: 10px 12px; line-height: 1.7;
+}
+
+/* 批注栏上没有动作按钮：它是说明书，不是操作台。
+   改这件事只有一条路——右侧参数收集里人自己点。在批注上再放一颗「去改」，
+   等于给了第二条路径，而两条路径迟早会对不上。 */
+
+/* 铺开时左参照、右动手。参数那一栏定宽 300px：它是表单，宽了不会更好读，
+   而原件那边多一寸就多一行看得见的条目。 */
+/* 侧栏那 320px 里读不了两栏并排的报价单。收起时只给标题和驳回理由，
+   要看原件就把它铺到中间去——那颗全屏按钮本来就在 tab 栏右端。 */
+.dmpkReworkPanel:not(.isExpanded) .annotatedQuote { display: none; }
+
+/* 送审前的最后一道关口：落不到参数格上的那几条批注。
+   它是这一轮唯一一个「不说清楚就出不去」的地方——说明栏因此从选填变必填。 */
+.dmpkHandoffUnresolved {
+  display: grid; gap: 6px;
+  border: 1px solid var(--line);
+  border-radius: var(--bioaz-radius-control); background: var(--soft, var(--bioaz-surface-hover)); padding: 11px 13px;
+}
+.dmpkHandoffUnresolved > strong { color: var(--ink); font-size: 12.5px; font-weight: 650; }
+.dmpkHandoffUnresolved ul { display: grid; gap: 3px; margin: 0; padding-left: 18px; }
+.dmpkHandoffUnresolved li { color: var(--body); font-size: 12.5px; }
+.dmpkHandoffUnresolved > span { color: var(--muted); font-size: 11.5px; line-height: 1.6; }
+.dmpkHandoffRequired {
+  margin-left: 6px; border-radius: var(--bioaz-radius-full); background: rgba(var(--bioaz-warning-rgb), .16);
+  padding: 1px 7px; color: var(--bioaz-warning); font-size: 10.5px; font-style: normal;
+}
+
+/* 从会话外面进来的一件事：产物被退回、被通过、被转交。
+   它靠左但不是气泡——那句话不是当前这个人说的，也不是数字同事说的，
+   是发生在他俩之外的一件事。所以既不给气泡底色，也不给头像，
+   **只靠那枚方向图标**：一个带回转箭头的圆标已经足够说明「东西是从外面回来的」，
+   再加一条彩色竖线是同一句话说两遍。 */
+.dmpkInboundEvent {
+  display: grid; grid-template-columns: 26px minmax(0, 1fr); align-items: start; gap: 10px;
+  margin: 14px 0 4px;
+  padding: 8px 0;
+}
+.dmpkInboundMark {
+  display: grid; width: 26px; height: 26px; place-items: center;
+  border-radius: var(--bioaz-radius-full); background: rgba(var(--bioaz-warning-rgb), .14); color: var(--bioaz-warning);
+}
+.dmpkInboundEvent > div { display: grid; gap: 6px; min-width: 0; }
+.dmpkInboundEvent strong { color: var(--ink); font-size: 13px; font-weight: 600; }
+
+/* ═══ 报价版本 ═══════════════════════════════════════════════════════════
+   摊成一列历史，不做成版本下拉。下拉的默认状态只显示一个值，于是
+   「这一单出过几版」被藏在了点开之后——而返工场景里，出过第二版
+   这件事本身就是要给人看的信息。最新那版展开，旧版收成一行留在原地。 */
+.dmpkQuoteVersions { display: grid; gap: 8px; }
+.dmpkQuoteVersion { border: 1px solid var(--line); border-radius: var(--bioaz-radius-control); background: var(--bioaz-surface); overflow: hidden; }
+.dmpkQuoteVersion.isCurrent { border-color: var(--bioaz-agent-accent-border, var(--bioaz-brand-border)); }
+.dmpkQuoteVersion > button {
+  display: grid; width: 100%; grid-template-columns: auto minmax(0, 1fr) auto auto;
+  align-items: center; gap: 10px;
+  border: 0; background: transparent; padding: 11px 12px; text-align: left; cursor: pointer;
+}
+.dmpkQuoteVersion > button:hover { background: var(--soft, var(--bioaz-surface-hover)); }
+.dmpkQuoteVersionTag {
+  border-radius: var(--bioaz-radius-tool); background: var(--bioaz-agent-accent-soft, var(--bioaz-brand-soft));
+  padding: 2px 8px; color: var(--bioaz-agent-accent);
+  font-size: 11.5px; font-weight: 650; font-variant-numeric: tabular-nums;
+}
+.dmpkQuoteVersionMeta { display: grid; min-width: 0; gap: 1px; }
+.dmpkQuoteVersionMeta strong { color: var(--ink); font-size: 12.5px; font-weight: 600; }
+.dmpkQuoteVersionMeta small { color: var(--muted); font-size: 11.5px; }
+.dmpkQuoteVersionNow {
+  border-radius: var(--bioaz-radius-full); background: var(--bioaz-status-success-soft);
+  padding: 2px 8px; color: var(--bioaz-status-success); font-size: 10.5px; font-style: normal;
+}
+.dmpkQuoteVersionChevron { color: var(--muted); transition: transform var(--bioaz-motion-standard) ease; }
+.dmpkQuoteVersion > button[aria-expanded="true"] .dmpkQuoteVersionChevron { transform: rotate(180deg); }
+.dmpkQuoteVersionFiles { display: grid; gap: 6px; border-top: 1px solid var(--line); padding: 10px 12px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .dmpkQuoteVersionChevron { transition: none; }
+}
+
+/* 收起态的批注清单。侧栏放不下报价单，但放得下批注本身。 */
+.dmpkReworkList { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+/* 不给左侧强调竖条。
+   每张卡上已经有一枚「必须修订 / 建议修订」的 chip 在说同一件事，
+   竖条是第二遍——而且「圆角卡片配一条彩色左边」这个组合本身
+   已经成了一种套路，用多了整屏都在喊，谁也不比谁响。
+   轻重交给 chip，卡片只负责把话装好。 */
+.dmpkReworkList > li {
+  display: grid; gap: 4px;
+  border: 1px solid var(--line);
+  border-radius: var(--bioaz-radius-tool); padding: 10px 11px;
+}
+.dmpkReworkListHead { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.dmpkReworkListHead strong { color: var(--ink); font-size: 12.5px; font-weight: 600; }
+.dmpkReworkList p { margin: 0; color: var(--body); font-size: 12.5px; line-height: 1.6; }
+/* 铺成画布之后清单让位给原件——那时两栏并排，右栏本来就是这份清单。 */
+.dmpkReworkPanel.isExpanded .dmpkReworkList { display: none; }
+
+/* ═══ 退回批注入口卡（composer 上方）═══════════════════════════════════
+   批注收进右侧一个 tab 之后就太安静了：这是当下最要紧的一件事，
+   却跟「报价规则」并排躺着。跟 QA 那张「审批决策」卡同一个位置、
+   同一个职责——把当前这件事和它的出口摆在手边。 */
+.dmpkReworkNotice {
+  display: grid; gap: 10px;
+  margin: 0 0 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--bioaz-radius-container); background: var(--bioaz-surface); padding: 16px 18px;
+}
+.dmpkReworkNotice > header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.dmpkReworkNotice > header > div { display: grid; gap: 2px; }
+.dmpkReworkNotice > header span { color: var(--muted); font-size: 11.5px; font-weight: 600; }
+.dmpkReworkNotice > header strong { color: var(--ink); font-size: 13.5px; font-weight: 650; }
+.dmpkReworkNotice > header i {
+  flex: none; border-radius: var(--bioaz-radius-full); background: var(--soft, var(--bioaz-surface-hover));
+  padding: 3px 9px; color: var(--muted); font-size: 11.5px; font-style: normal;
+}
+.dmpkReworkNotice > header i.isBlocking { background: rgba(var(--bioaz-warning-rgb), .16); color: var(--bioaz-warning); }
+.dmpkReworkNotice > p { margin: 0; color: var(--body); font-size: 12.5px; line-height: 1.7; }
+.dmpkReworkNotice > footer { display: flex; justify-content: flex-end; }
+.dmpkReworkNotice > footer button {
+  display: inline-flex; min-height: 30px; align-items: center; gap: 6px;
+  border: 1px solid transparent; border-radius: var(--bioaz-radius-tool);
+  background: var(--bioaz-action-primary); padding: 0 12px;
+  color: var(--bioaz-text-inverse); font-size: 12.5px; cursor: pointer;
+  transition: background var(--bioaz-motion-standard) ease;
+}
+.dmpkReworkNotice > footer button:hover { background: #2b2f37; }
+
+/* 「看原件」是次要动作：现在第一步是直接改，画布只在要核对原文时才去。
+   做成描边而不是实心——实心按钮会把人往那儿引，而那不是主路。 */
+.dmpkReworkNotice > footer button.isGhost {
+  border-color: var(--line-strong);
+  background: transparent;
+  color: var(--body);
+}
+.dmpkReworkNotice > footer button.isGhost:hover { background: var(--surface); color: var(--ink); }
+
+/* ═══ 退回批注画布 ═══════════════════════════════════════════════════════
+   它占的是**对话那一列**，不是整个工作区。右边那 320px 面板照旧在，
+   底部一颗药丸——这就是 QA 审核台的形状：中间是要看的，右边是要动手的，
+   底下是要确认的。铺满整屏（panelFocus）会把「改」和「确认」一起赶走，
+   而这一屏的活恰恰要三样同时在。 */
+.dmpkReworkCanvas {
+  display: grid;
+  min-height: 0;
+  /* 两轨：标题块 + 纸面。理由已经收进标题块，不再单占一行。 */
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 8px;
+  overflow: hidden;
+  padding: 12px 20px 96px;
+  /* 从下方长出来——入口卡就在那个位置，画布是它展开的结果。
+     只动 transform 和 opacity：这两样合成器能直接接手，不触发重排。 */
+  animation: dmpkReworkCanvasIn 260ms cubic-bezier(0.32, 0.72, 0, 1) both;
+}
+
+@keyframes dmpkReworkCanvasIn {
+  from { opacity: 0; transform: translateY(10px) scale(0.995); }
+  to { opacity: 1; transform: none; }
+}
+
+/* 收起时对话回来。它不是「另一个页面」，是刚才被盖住的那一个，
+   所以用同一条曲线、更短的时长——回来的东西不该比出去的还隆重。 */
+.dmpkWorkspace:not(.isReworkCanvas) > .dmpkChatScroller {
+  animation: dmpkChatReturn 200ms cubic-bezier(0.32, 0.72, 0, 1) both;
+}
+
+@keyframes dmpkChatReturn {
+  from { opacity: 0; transform: translateY(-6px); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dmpkReworkCanvas,
+  .dmpkWorkspace:not(.isReworkCanvas) > .dmpkChatScroller { animation: none; }
+}
+.dmpkReworkCanvas:not(:has(.dmpkReworkReason)) { grid-template-rows: auto minmax(0, 1fr); }
+
+.dmpkReworkCanvas > header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.dmpkReworkCanvas > header > div { display: grid; gap: 2px; }
+.dmpkReworkCanvas > header strong { color: var(--ink); font-size: 14px; font-weight: 650; }
+.dmpkReworkCanvas > header small { color: var(--muted); font-size: 12px; }
+.dmpkReworkCanvas > header > button {
+  display: grid; width: 28px; height: 28px; flex: none; place-items: center;
+  border: 1px solid var(--line); border-radius: var(--bioaz-radius-tool); background: var(--bioaz-surface);
+  color: var(--muted); cursor: pointer;
+  transition: background var(--bioaz-motion-standard) ease, color var(--bioaz-motion-standard) ease;
+}
+.dmpkReworkCanvas > header > button:hover { background: var(--soft, var(--bioaz-surface-hover)); color: var(--ink); }
+
+/* 画布态下 composer 换成了药丸，底部那 96px 内距是给它的落脚点；
+   不留的话滚到底时最后一行会被药丸压住。 */
+.dmpkWorkspace.isReworkCanvas > .dmpkComposerWrap { display: none; }
+
+/* 叠在另一个弹窗之上时要抬一层。原来两层同一个 z-index，后来的那层靠 DOM
+   插入顺序侥幸压住——而 portal 的插入顺序不该是「谁在上面」的依据。
+
+   140 不是随手写的：.modalBackdrop 在这个仓库里被定义了两次
+   （globals.css 写 80，review.css:3465 写 100），实际生效的是后加载的 100。
+   照 globals 里那条挑个 9x 的数会正好压在下面——审计报的 193 条跨文件重复，
+   踩起来就是这个样子。 */
+.modalBackdrop.isStacked { z-index: 140; background: rgba(17, 24, 39, 0.28); }
+
+/* ═══ 卡片按钮 ═══════════════════════════════════════════════════════════
+   .primaryButton / .secondaryButton 在这个仓库里高度对不齐是老问题
+   （design-system.md 记过：模块样式与通用样式特异性相同，靠文件顺序决胜负）。
+   卡片里的按钮不去参与那场竞争，自己定死一套：同高、同圆角、同内距。 */
+.reworkAction {
+  display: inline-flex; min-height: 30px; align-items: center; gap: 6px;
+  border: 1px solid var(--line); border-radius: var(--bioaz-radius-tool);
+  background: var(--bioaz-surface); padding: 0 12px;
+  color: var(--body); font-size: 12.5px; font-weight: 500;
+  white-space: nowrap; cursor: pointer;
+  transition: background var(--bioaz-motion-standard) ease, border-color var(--bioaz-motion-standard) ease;
+}
+.reworkAction:hover:not(:disabled) { border-color: var(--line-strong, var(--bioaz-border-strong)); background: var(--bioaz-surface-subtle); color: var(--ink); }
+.reworkAction.isPrimary {
+  border-color: transparent;
+  background: var(--bioaz-action-primary);
+  color: var(--bioaz-text-inverse);
+}
+.reworkAction.isPrimary:hover:not(:disabled) { background: #2b2f37; color: var(--bioaz-text-inverse); }
+.reworkAction:disabled { border-color: var(--line); background: var(--soft, var(--bioaz-surface-hover)); color: var(--muted); cursor: not-allowed; }
+.reworkAction.isGhost { min-height: 26px; border-color: transparent; background: transparent; color: var(--muted); padding: 0 8px; }
+.reworkAction.isGhost:hover { background: var(--soft, var(--bioaz-surface-hover)); color: var(--ink); }
+
+/* 定了的那一行:状态在左，撤销在右。 */
+
+
+/* ═══ 变更确认卡 ═════════════════════════════════════════════════════════
+   跟参数收集卡、交接卡同一个槽位、同一种形态：都长在输入框上方，
+   都是「需要你当场定一件事」的卡。 */
+.changeConfirmCard {
+  display: grid; gap: 12px;
+  margin: 0 0 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--bioaz-radius-container); background: var(--bioaz-surface); padding: 18px 20px;
+}
+.changeConfirmCard > header { display: flex; align-items: center; gap: 10px; }
+.changeConfirmBadge {
+  display: grid; width: 28px; height: 28px; flex: none; place-items: center;
+  border-radius: var(--bioaz-radius-full);
+  background: var(--bioaz-agent-accent-soft, var(--bioaz-brand-soft));
+  color: var(--bioaz-agent-accent);
+}
+.changeConfirmCard > header strong { display: block; color: var(--ink); font-size: 13.5px; font-weight: 650; }
+.changeConfirmCard > header small { color: var(--muted); font-size: 12px; }
+
+.changeConfirmGroup { display: grid; gap: 6px; }
+.changeConfirmGroup > span {
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px;
+  color: var(--muted); font-size: 11.5px; font-weight: 600;
+}
+/* 分两组的意义全在这行小字上：改参数的会同步到右侧，改报价单的不会。
+   不说清楚，人会以为每一条都能在右边找到对应的那一格。 */
+.changeConfirmGroup > span em { color: var(--muted); font-size: 11px; font-style: normal; font-weight: 400; }
+.changeConfirmGroup ul { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.changeConfirmGroup li {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+  border-radius: var(--bioaz-radius-tool); background: var(--soft, var(--bioaz-surface-hover)); padding: 8px 11px;
+}
+.changeConfirmGroup li strong { color: var(--ink); font-size: 12.5px; font-weight: 600; }
+.changeConfirmCard > footer { display: flex; justify-content: flex-end; gap: 8px; }
+
+/* ═══ 读文件 ═══════════════════════════════════════════════════════════
+   解析轨迹跟原来三种运行记录共用 .agentRun / .timeline 骨架，
+   只多两样：每步「读出了什么」走既有的 p，「原文在哪」是一枚小标。 */
+.timelineAnchor {
+  display: inline-block; margin-left: 8px; border-radius: var(--bioaz-radius-full);
+  background: var(--soft, var(--bioaz-surface-hover)); padding: 1px 7px;
+  color: var(--muted); font-size: 11px; font-style: normal; font-weight: 600; white-space: nowrap;
+  vertical-align: 1px;
+}
+
+/* 顶栏右侧两颗图标钮并排。原来只有面板开关一颗，space-between 正好把它推到右边；
+   多一颗就得先并成一组，否则摘要钮会落在正中间。 */
+.dmpkTopbarTools { display: flex; align-items: center; gap: 4px; flex: none; }
+.dmpkTopbarTools > button:disabled { opacity: .45; cursor: default; }
+
+/* 会话摘要：一张台账快照，不是气泡。左边同一枚 logo 标，右边四段定义列表。 */
+.dmpkSessionSummary {
+  display: grid; gap: 10px;
+  border: 1px solid var(--line); border-radius: 18px; background: var(--bioaz-surface);
+  padding: 14px 18px;
+}
+.dmpkSessionSummary > header { display: flex; align-items: center; gap: 10px; }
+.dmpkSessionSummary > header strong { color: var(--ink); font-size: 13.5px; font-weight: 650; }
+.dmpkSessionSummary > header small { color: var(--muted); font-size: 12px; }
+.dmpkSessionSummary dl { display: grid; gap: 8px; margin: 0; }
+.dmpkSessionSummary dl > div { display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 10px; align-items: baseline; }
+.dmpkSessionSummary dt { color: var(--muted); font-size: 12px; font-weight: 600; }
+.dmpkSessionSummary dd { margin: 0; color: var(--body); font-size: 13px; line-height: 1.6; }
+
+/* 输入材料里的一份来源：文件名 + 格式/角色 + 判定出的标题 + 读出来的事实。 */
+.dmpkSourceCard {
+  display: grid; gap: 8px;
+  border: 1px solid var(--line); border-radius: var(--bioaz-radius-control); background: var(--bioaz-surface);
+  padding: 11px 12px;
+}
+.dmpkSourceCard.isUnread { border-style: dashed; }
+.dmpkSourceCard > header { display: grid; grid-template-columns: 16px minmax(0, 1fr); gap: 9px; align-items: start; color: var(--muted); }
+.dmpkSourceCard > header svg { margin-top: 2px; }
+.dmpkSourceCard > header div { display: grid; gap: 1px; min-width: 0; }
+.dmpkSourceCard > header strong { color: var(--ink); font-size: 12.5px; font-weight: 600; overflow-wrap: anywhere; }
+.dmpkSourceCard > header small { color: var(--muted); font-size: 11.5px; }
+.dmpkSourceTitle { margin: 0; color: var(--body); font-size: 12.5px; line-height: 1.5; }
+
+/* 事实列表：一行一条，数量在标题上，明细折在下面。
+   37 行采样事件平铺在 320px 的一栏里是一堵墙，折成一行才扫得动。 */
+.dmpkFactList { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.dmpkFactList > li { border-radius: var(--bioaz-radius-tool); background: var(--soft, var(--bioaz-surface-hover)); }
+.dmpkFactList > li > button {
+  display: grid; width: 100%; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto;
+  align-items: center; column-gap: 8px; row-gap: 2px;
+  border: 0; background: transparent; padding: 7px 10px; text-align: left; cursor: pointer; color: inherit;
+}
+.dmpkFactList > li > button:disabled { cursor: default; }
+.dmpkFactList > li > button:not(:disabled):hover { background: var(--bioaz-surface-hover, rgba(0, 0, 0, .03)); border-radius: inherit; }
+.dmpkFactHead { display: flex; align-items: baseline; gap: 6px; min-width: 0; }
+.dmpkFactHead strong { color: var(--ink); font-size: 12.5px; font-weight: 600; }
+.dmpkFactHead em { color: var(--muted); font-size: 11px; font-style: normal; }
+/* 八维序号：①–⑧ 一个圈字，跟在标题前面。用 P0 表里的序号本身，不另造图标。 */
+.dmpkFactDim { flex: none; align-self: center; color: var(--muted); font-size: 13px; font-style: normal; line-height: 1; }
+.dmpkFactList > li.dmpkFactDimNote { padding: 2px 10px 0; background: transparent; color: var(--muted); font-size: 11px; }
+.dmpkFactList > li > button > small { grid-column: 1; color: var(--muted); font-size: 11.5px; }
+.dmpkFactChevron { grid-column: 2; grid-row: 1 / span 2; color: var(--muted); }
+.dmpkFactList > li > button[aria-expanded="true"] .dmpkFactChevron { transform: rotate(180deg); }
+.dmpkFactList ol { display: grid; gap: 3px; margin: 0; padding: 2px 10px 9px 26px; }
+.dmpkFactList ol li { color: var(--body); font-size: 12px; line-height: 1.5; }
+
+
+/* ═══ 确认状态 ═════════════════════════════════════════════════════════
+   台账上只标「识别」——机器认出来、人还没点头的那几行。已确认的不标：
+   多数行都是确认过的，每行挂一枚等于什么都没说。 */
+.paramFieldStatus {
+  flex: none; border-radius: var(--bioaz-radius-full);
+  background: var(--soft, var(--bioaz-surface-hover)); padding: 1px 7px;
+  color: var(--muted); font-size: 10.5px; font-style: normal; font-weight: 600; white-space: nowrap;
+}
+.paramConfirmAllButton {
+  flex: none; border: 1px solid var(--line); border-radius: var(--bioaz-radius-tool);
+  background: var(--bioaz-surface); padding: 4px 9px;
+  color: var(--ink); font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap;
+}
+.paramConfirmAllButton:hover { border-color: var(--bioaz-agent-accent-border, var(--bioaz-brand-border)); background: var(--bioaz-agent-accent-soft, var(--bioaz-brand-soft)); color: var(--bioaz-agent-accent); }
+
+/* ═══ 原文依据 ═════════════════════════════════════════════════════════
+   值后面一枚小标写锚点；点开在这一行下面插一张小卡：材料名、位置、原句。
+   人改过的换成「人填」，卡里写原文为 X、已改为 Y。 */
+.paramFieldSource {
+  display: inline-flex; flex: none; max-width: 96px; overflow: hidden;
+  align-items: center; justify-content: center;
+  border: 1px solid var(--line); border-radius: var(--bioaz-radius-full);
+  background: var(--bioaz-surface); padding: 0 7px;
+  color: var(--muted); font-size: 10.5px; font-weight: 600; line-height: 16px;
+  text-overflow: ellipsis; white-space: nowrap; cursor: pointer;
+}
+.paramFieldSource:hover, .paramFieldSource.isOpen {
+  border-color: color-mix(in srgb, var(--brand) 18%, white);
+  background: color-mix(in srgb, var(--brand) 6%, white);
+  color: var(--brand);
+}
+.paramFieldSource.is-manual { border-style: dashed; }
+.paramFieldSourceCard {
+  display: grid; gap: 5px;
+  margin: 2px 0 6px; border: 1px solid var(--bioaz-agent-accent-border, var(--bioaz-brand-border)); border-radius: var(--bioaz-radius-control);
+  background: var(--bioaz-surface); padding: 9px 11px;
+}
+.paramFieldSourceCard.is-manual { border-style: dashed; border-color: var(--line); background: var(--soft, var(--bioaz-surface-hover)); }
+.paramFieldSourceCard > header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; }
+.paramFieldSourceCard > header strong { color: var(--ink); font-size: 12px; font-weight: 650; overflow-wrap: anywhere; }
+.paramFieldSourceCard > header em { color: var(--muted); font-size: 11px; font-style: normal; }
+.paramFieldSourceCard > small { color: var(--muted); font-size: 11px; }
+.paramFieldSourceCard blockquote {
+  margin: 0; padding: 2px 0;
+  color: var(--body); font-size: 12px; line-height: 1.6;
+}
+
+/* 输入材料里「这份材料喂了哪几项」：参数名、值、锚点，一行一项。 */
+.dmpkSourcePatchList { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; }
+.dmpkSourcePatchList li {
+  display: flex; align-items: baseline; gap: 6px; min-width: 0;
+  border-top: 1px dashed var(--line); padding: 4px 0;
+  font-size: 11.5px;
+}
+.dmpkSourcePatchList li:first-child { border-top: 0; }
+.dmpkSourcePatchList li > span { flex: none; color: var(--muted); }
+.dmpkSourcePatchList li > strong { min-width: 0; overflow: hidden; color: var(--ink); font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.dmpkSourcePatchList li > em { flex: none; margin-left: auto; color: var(--muted); font-size: 10.5px; font-style: normal; }
+
+/* ═══ 待重出 ═══════════════════════════════════════════════════════════
+   出过的那版跟眼前的参数 / 单价对不上了。版本卡上一枚 chip，卡里一句话 + 出口；
+   交接卡上同一句话——不拦，但送出去的是旧的这件事得说在手指要按的地方。 */
+.dmpkQuoteVersion.isStale { border-style: dashed; }
+.dmpkQuoteVersionStale {
+  border-radius: var(--bioaz-radius-full); background: rgba(var(--bioaz-warning-rgb), .14);
+  padding: 2px 8px; color: var(--bioaz-warning); font-size: 10.5px; font-style: normal; white-space: nowrap;
+}
+.dmpkQuoteVersionStaleNote {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 10px;
+  margin: 0 0 4px; border-radius: var(--bioaz-radius-tool); background: var(--soft, var(--bioaz-surface-hover)); padding: 7px 10px;
+  color: var(--body); font-size: 11.5px; line-height: 1.5;
+}
+.dmpkQuoteVersionStaleNote button {
+  display: inline-flex; align-items: center; gap: 3px;
+  border: 0; background: transparent; padding: 0;
+  color: var(--bioaz-agent-accent); font-size: 11.5px; font-weight: 600; cursor: pointer; white-space: nowrap;
+}
+.dmpkHandoffStale {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px;
+  border: 1px dashed rgba(var(--bioaz-warning-rgb), .5); border-radius: var(--bioaz-radius-control);
+  background: rgba(var(--bioaz-warning-rgb), .08); padding: 9px 12px;
+  color: var(--bioaz-warning); font-size: 12px; line-height: 1.55;
+}
+.dmpkHandoffStale > span { flex: 1 1 240px; color: var(--body); }
+.dmpkHandoffStale > button {
+  border: 1px solid rgba(var(--bioaz-warning-rgb), .5); border-radius: var(--bioaz-radius-tool); background: var(--bioaz-surface);
+  padding: 4px 10px; color: var(--bioaz-warning); font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap;
+}
+
+/* 纸面上单价旁的一行小字：走的哪一档、是不是手动价。
+   必须允许折行：.quoteNum 是 nowrap，这行小字若也 nowrap，「In life -TOX- (per animal/week)」
+   会把单价列撑到 200px，整张明细表比它那一栏宽出去，压到右边的参数表底下。
+   上限 128px、靠右——它是单价下面的一行注，不是一列。 */
+.quoteNumNote { display: block; max-width: 128px; margin-left: auto; color: var(--muted); font-size: 10.5px; font-weight: 400; line-height: 1.3; white-space: normal; }
+
+/* ═══ 空间首页 ═════════════════════════════════════════════════════════
+   层级从上到下：空间（插画 + 一枚标签）→ 问句 → 本空间的专家（四张动作卡，最重）
+   → 输入框 → 空间概览（一条横条，最轻）。
+   概览第一版是一行裸文字，第二版是三张跟专家卡同款的小卡——七张卡一样重，
+   看不出谁是动作、谁是说明。现在是一条浅底横条，数字之间细线隔开，没有各自的边框。 */
+
+/* 顶上的插画：线稿，一处品牌紫。尺寸跟原来 logo 那格差不多，标题区不用重排。 */
+/* .newTaskIntro 的 justify-items 在某处被改成了 start（logo 和标题各自写了 justify-self: center 才居中），
+   所以插画和标签也得各自声明，不能指望父级。 */
+.spaceMark { display: grid; width: 132px; height: 104px; place-items: center; justify-self: center; }
+.spaceMark svg { width: 100%; height: 100%; overflow: visible; }
+.spaceMarkLinks { stroke: var(--bioaz-border-strong); }
+.spaceMarkFolder { fill: var(--bioaz-surface); stroke: var(--bioaz-text-disabled); }
+.spaceMarkFolder .spaceMarkTab { fill: var(--bioaz-brand-soft); stroke: var(--review-brand, var(--bioaz-brand-primary)); }
+.spaceMarkNode { fill: var(--bioaz-surface); stroke: var(--bioaz-text-disabled); }
+.spaceMarkNode.isAccent { stroke: var(--review-brand, var(--bioaz-brand-primary)); }
+.spaceMarkNode.isAccent circle:last-of-type { fill: var(--bioaz-brand-soft); }
+
+/* 插画下面那枚标签：这是个什么空间、几个任务。 */
+.spaceKindChip {
+  display: inline-flex; align-items: baseline; gap: 4px; justify-self: center;
+  margin-top: 10px; border: 1px solid var(--line); border-radius: var(--bioaz-radius-full);
+  background: var(--bioaz-surface); padding: 2px 10px;
+  color: var(--muted); font-size: 11.5px; font-weight: 600; letter-spacing: .02em;
+}
+.spaceKindChip em { color: var(--muted); font-style: normal; font-weight: 400; }
+/* 有插画和标签时，标题区的上边距收一点——插画本身没有 logo 那圈留白。 */
+.newTaskIntro.isSpaceHome .newTaskHeading { margin-top: 10px; }
+
+/* 四张专家卡上方的组名。空间首页上它和「配置专家」同一行：组名靠左，配置靠右。 */
+.quickStartEyebrow {
+  display: block; width: min(1040px, 100%); margin: 0 0 8px; padding: 0 2px;
+  color: var(--muted); font-size: 12px; font-weight: 600; letter-spacing: .02em;
+}
+/* 宽度跟下面的卡片网格同一个公式（几张卡就几个 215px），左边缘才对得齐。 */
+.quickStartEyebrowRow { display: flex; align-items: center; justify-content: space-between; width: min(calc(var(--quick-start-count, 4) * 215px), 100%); margin: 0 0 8px; }
+.quickStartEyebrowRow > .quickStartEyebrow { width: auto; margin: 0; }
+.quickStartConfigure {
+  display: inline-flex; align-items: center; gap: 4px;
+  border: 1px solid transparent; border-radius: var(--bioaz-radius-full); background: transparent;
+  padding: 2px 8px; color: var(--muted); font: inherit; font-size: 11.5px; font-weight: 500; cursor: pointer;
+  transition: color var(--bioaz-motion-standard) ease, border-color var(--bioaz-motion-standard) ease, background-color var(--bioaz-motion-standard) ease;
+}
+.quickStartConfigure:hover { border-color: var(--line); background: var(--bioaz-surface); color: var(--ink); }
+
+/* 专家介绍在固定位置预留高度，悬停或键盘聚焦时不遮挡输入内容。 */
+.spaceExpertGuide {
+  display: grid;
+  align-items: center;
+  width: 100%;
+  margin-top: var(--bioaz-space-3);
+  color: var(--bioaz-text-secondary);
+  font-size: var(--bioaz-type-label-size);
+  line-height: 1.65;
+}
+.spaceExpertGuide > * {
+  grid-area: 1 / 1;
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 2px var(--bioaz-space-5);
+  margin: 0;
+}
+.spaceExpertGuide > p { align-items: center; gap: 7px; color: var(--bioaz-text-tertiary); }
+.spaceExpertGuide strong { font-weight: 500; color: var(--bioaz-text-tertiary); margin-inline-end: 9px; }
+.spaceExpertGuide > [aria-hidden="true"] { visibility: hidden; pointer-events: none; }
+
+/* 概览：三张矮卡 */
+.spaceOverview {
+  display: grid; gap: 6px;
+  width: min(860px, 100%); margin-top: 16px;
+  justify-self: center; /* 跟输入框那一栏对齐——同宽、同轴 */
+}
+.spaceOverviewEyebrow { padding: 0 2px; color: var(--muted); font-size: 12px; font-weight: 600; letter-spacing: .02em; }
+.spaceOverviewCards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.spaceOverviewCard {
+  position: relative; display: grid; gap: 3px; align-content: start; overflow: hidden;
+  min-height: 78px;
+  border: 1px solid var(--line); border-radius: var(--bioaz-radius-control);
+  background: var(--soft, var(--bioaz-surface-hover)); padding: 12px 14px 11px;
+  color: var(--muted); font: inherit; text-align: left; cursor: pointer;
+  transition: border-color var(--bioaz-motion-spatial) ease, background-color var(--bioaz-motion-spatial) ease, box-shadow var(--bioaz-motion-spatial) ease, transform var(--bioaz-motion-spatial) ease;
+}
+.spaceOverviewCard > * { position: relative; z-index: 1; }
+/* 右侧线稿：比专家卡的底纹稍微"在"一点——这张卡上没有图标，它是唯一的图像。 */
+.spaceOverviewCard > .overviewMotif { position: absolute; z-index: 0; right: 10px; top: 50%; width: 58px; height: 54px; color: var(--line-strong); transform: translateY(-50%); transition: color var(--bioaz-motion-spatial) ease, transform var(--bioaz-motion-spatial) ease; }
+.spaceOverviewNum { display: flex; align-items: baseline; gap: 5px; }
+.spaceOverviewNum strong { color: var(--ink); font-size: 20px; font-weight: 650; line-height: 1; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.spaceOverviewNum span { color: var(--body); font-size: 12.5px; font-weight: 600; }
+.spaceOverviewCard small { color: var(--muted); font-size: 11.5px; line-height: 1.4; }
+/* 箭头：hover 才出来，出来时从左边滑进右上角 */
+.spaceOverviewCard > svg:last-child { position: absolute; z-index: 2; right: 10px; top: 10px; color: var(--muted); opacity: 0; transform: translate(-4px, 4px); transition: opacity var(--bioaz-motion-standard) ease, transform var(--bioaz-motion-standard) ease; }
+.spaceOverviewCard:hover:not(:disabled) { border-color: var(--bioaz-brand-border); background: var(--bioaz-brand-soft); }
+.spaceOverviewCard:hover:not(:disabled) > .overviewMotif { color: var(--bioaz-brand-primary); transform: translateY(-50%); }
+.spaceOverviewCard:hover:not(:disabled) > svg:last-child { opacity: 1; transform: translate(0, 0); }
+.spaceOverviewCard:disabled { cursor: default; opacity: .7; }
+
+/* 「设置空间专家」弹窗里的列表：一行一位，勾选框在左，说明在右。 */
+/* 只保留一个可交互的选中标记。 */
+.spaceCoworkerList { display: grid; gap: var(--bioaz-space-1); margin: 0; padding: 0; list-style: none; }
+.spaceCoworkerList label {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) 18px;
+  align-items: center;
+  gap: var(--bioaz-space-3);
+  padding: var(--bioaz-space-3);
+  border: 1px solid transparent;
+  border-radius: var(--bioaz-radius-control);
+  cursor: pointer;
+}
+.spaceCoworkerList label:hover { background: var(--bioaz-surface-hover); }
+.spaceCoworkerList label:has(input:checked) { background: var(--bioaz-surface-subtle); border-color: var(--bioaz-border); }
+.spaceCoworkerList label:has(input:focus-visible) { border-color: var(--bioaz-brand-primary); box-shadow: 0 0 0 2px var(--bioaz-agent-focus-ring); }
+.spaceCoworkerList input { accent-color: var(--bioaz-brand-primary); width: 15px; height: 15px; margin: 0; }
+.spaceCoworkerIcon { display: grid; place-items: center; color: var(--bioaz-brand-ink); }
+.spaceCoworkerIcon .roleMotif { width: 40px; height: 32px; }
+.spaceCoworkerCopy { display: grid; gap: 3px; min-width: 0; }
+.spaceCoworkerCopy strong { color: var(--bioaz-text-primary); font-size: var(--bioaz-type-body-size); font-weight: 600; }
+.spaceCoworkerCopy small { color: var(--bioaz-text-tertiary); font-size: var(--bioaz-type-label-size); }
+.spaceCoworkerFeedback { min-height: 20px; margin: var(--bioaz-space-3) 0 0; color: var(--bioaz-text-secondary); font-size: var(--bioaz-type-small-size); }
+.spaceCoworkerFeedback.isEmpty { color: var(--bioaz-warning); }
+
+
+/* ═══ 报价明细 ═════════════════════════════════════════════════════════
+   按工作包分段，一行一项服务：范围与公式在小字，金额靠右；算不出的行
+   用状态 chip 顶替金额，原因写在算式那一行。 */
+.dmpkQuoteLines { gap: 10px; }
+.dmpkQuotePackage { display: grid; gap: 4px; }
+.dmpkQuotePackage > header {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 8px;
+  padding: 6px 2px 2px;
+}
+.dmpkQuotePackage > header strong { color: var(--ink); font-size: 12.5px; font-weight: 650; }
+.dmpkQuotePackage > header span { color: var(--body); font-size: 12px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.dmpkQuotePackage > header em { color: var(--muted); font-style: normal; }
+.dmpkQuotePackage ul { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.dmpkQuoteLine {
+  display: grid; gap: 4px;
+  border: 1px solid var(--line); border-radius: var(--bioaz-radius-tool); background: var(--bioaz-surface);
+  padding: 8px 10px;
+}
+.dmpkQuoteLine:not(.is-priced) { border-style: dashed; background: var(--soft, var(--bioaz-surface-hover)); }
+.dmpkQuoteLine.isManual { border-color: var(--bioaz-agent-accent-border, var(--bioaz-brand-border)); }
+.dmpkQuoteLineHead { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 8px; }
+.dmpkQuoteLineHead > div { display: grid; gap: 1px; min-width: 0; }
+.dmpkQuoteLineHead strong { color: var(--ink); font-size: 12.5px; font-weight: 600; }
+.dmpkQuoteLineHead small { color: var(--muted); font-size: 11px; line-height: 1.45; }
+.dmpkQuoteLineHead > b { color: var(--ink); font-size: 12.5px; font-weight: 650; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.dmpkQuoteLineStatus {
+  border-radius: var(--bioaz-radius-full); padding: 1px 7px;
+  font-size: 10.5px; font-style: normal; font-weight: 600; white-space: nowrap;
+  background: var(--soft, var(--bioaz-surface-hover)); color: var(--muted);
+}
+.dmpkQuoteLineStatus.is-pending-confirm { background: rgba(var(--bioaz-warning-rgb), .14); color: var(--bioaz-warning); }
+.dmpkQuoteLineStatus.is-missing-param { background: var(--bioaz-agent-accent-soft, var(--bioaz-brand-soft)); color: var(--bioaz-agent-accent); }
+.dmpkQuoteLineMath {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px;
+  color: var(--body); font-size: 11.5px; font-variant-numeric: tabular-nums;
+}
+.dmpkQuoteLineMath > small { flex-basis: 100%; color: var(--muted); font-size: 11px; line-height: 1.5; }
+.dmpkQuoteLinePrice { display: inline-flex; align-items: baseline; gap: 5px; }
+.dmpkQuoteLinePrice b { color: var(--ink); font-weight: 600; }
+.dmpkQuoteLinePrice em {
+  border-radius: var(--bioaz-radius-full); background: var(--bioaz-agent-accent-soft, var(--bioaz-brand-soft)); padding: 0 6px;
+  color: var(--bioaz-agent-accent); font-size: 10.5px; font-style: normal; font-weight: 600;
+}
+.dmpkQuoteLinePrice s { color: var(--muted); }
+.dmpkQuoteLineMath input {
+  width: 92px; border: 1px solid var(--bioaz-agent-accent-border, var(--bioaz-brand-border)); border-radius: var(--bioaz-radius-tool);
+  background: var(--bioaz-surface); padding: 3px 7px; color: var(--ink); font: inherit; font-size: 12px;
+}
+.dmpkQuoteLineActions { display: inline-flex; gap: 8px; margin-left: auto; }
+.dmpkQuoteLineActions button, .dmpkQuoteLineGo {
+  display: inline-flex; align-items: center; gap: 3px;
+  border: 0; background: transparent; padding: 0;
+  color: var(--bioaz-agent-accent); font-size: 11.5px; font-weight: 600; cursor: pointer; white-space: nowrap;
+}
+.dmpkQuoteLineMath > .dmpkQuoteLineGo { margin-left: auto; }
+.dmpkQuoteTotal {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 8px;
+  margin-top: 4px; border-top: 1px solid var(--line); padding: 10px 2px 2px;
+}
+.dmpkQuoteTotal > span { display: grid; gap: 1px; color: var(--body); font-size: 12.5px; font-weight: 600; }
+.dmpkQuoteTotal em { color: var(--muted); font-size: 11px; font-style: normal; font-weight: 400; }
+.dmpkQuoteTotal strong { color: var(--ink); font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+/* ═══ 报价板块（2026-09-21 会议定的右栏正主） ═══════════════════════════════
+   板块可折叠：段头是一颗整行按钮，写名字、几项、几项待定、小计——折着也读得出状态。
+   一段里一行一项服务，两行字：名字 + 「数量 × 单价」，下一行待测物 · 检测方法。
+   第一版是每行一张 2×2 的表（四个标签四个值），27 行下来整栏都是字——标签去掉，靠位置说话。
+   单价旁一支小铅笔是唯一能动的地方：改价在行下展开成「原价 → 新价 → 确认」。 */
+.dmpkQuoteSections { gap: 6px; }
+.dmpkSection { display: grid; gap: 4px; }
+.dmpkSectionHead {
+  display: flex; align-items: center; gap: 6px; width: 100%;
+  border: 0; border-radius: var(--bioaz-radius-tool); background: transparent;
+  padding: 7px 4px; font: inherit; text-align: left; cursor: pointer;
+}
+.dmpkSectionHead:hover { background: var(--soft, var(--bioaz-surface-hover)); }
+.dmpkSectionHead > svg { flex: none; color: var(--muted); transform: rotate(-90deg); transition: transform var(--bioaz-motion-standard) ease; }
+.dmpkSection.isOpen > .dmpkSectionHead > svg { transform: rotate(0); }
+.dmpkSectionHead > strong { flex: 1 1 auto; min-width: 0; color: var(--ink); font-size: 12.5px; font-weight: 650; }
+.dmpkSectionHead > span { display: inline-flex; align-items: baseline; gap: 6px; flex: none; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.dmpkSectionHead > span small { color: var(--muted); font-size: 11px; }
+.dmpkSectionHead > span b { color: var(--ink); font-size: 12px; font-weight: 650; }
+.dmpkSection ul { display: grid; margin: 0 0 4px; padding: 0 0 0 14px; list-style: none; }
+.dmpkSectionRow {
+  display: grid;
+  gap: 2px;
+  border-top: 1px solid var(--bioaz-border);
+  padding: 8px 4px;
+  font-variant-numeric: tabular-nums;
+}
+.dmpkSectionRow:is(.isManual, .isEditing) { background: var(--bioaz-surface-subtle); }
+.dmpkSectionRowMain { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.dmpkSectionRowName { flex: 1; min-width: 0; color: var(--bioaz-text-primary); font-size: 13px; font-weight: 500; line-height: 1.45; }
+.dmpkSectionRowPrice { display: inline-flex; align-items: center; gap: 4px; flex: none; white-space: nowrap; }
+.dmpkSectionRowPrice > b { color: var(--bioaz-text-primary); font-size: 13px; font-weight: 600; }
+.dmpkSectionRowFacts { color: var(--bioaz-text-secondary); font-size: var(--bioaz-type-small-size); line-height: 1.55; overflow-wrap: anywhere; }
+.dmpkSectionRowPrice .dmpkPriceEdit { width: 24px; height: 24px; align-items: center; justify-content: center; border-radius: var(--bioaz-radius-tool); }
+.dmpkSectionRowPrice .dmpkPriceEdit:hover { background: var(--bioaz-surface-hover); }
+.dmpkSectionRowManual { display: inline-flex; align-items: baseline; gap: 6px; color: var(--bioaz-agent-accent); font-size: 11px; font-weight: 600; }
+.dmpkSectionRowManual button { border: 0; background: transparent; padding: 0; color: var(--muted); font: inherit; font-weight: 500; cursor: pointer; }
+.dmpkSectionRowManual button:hover { color: var(--ink); }
+/* 铅笔：常态很淡，行 hover 才深。它是每行都有的东西，都亮着就是一列铅笔。 */
+.dmpkPriceEdit { display: inline-flex; align-self: center; border: 0; background: transparent; padding: 0 0 0 2px; color: var(--muted); opacity: .55; cursor: pointer; transition: opacity var(--bioaz-motion-standard) ease, color var(--bioaz-motion-standard) ease; }
+.dmpkSectionRow:hover .dmpkPriceEdit, .dmpkPriceEdit:focus-visible { opacity: 1; color: var(--bioaz-agent-accent); }
+.dmpkSectionRowPrice .dmpkQuoteLineGo { margin-left: 2px; }
+.dmpkRowFix {
+  display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+  padding: 0 6px; height: 26px; border: 0; border-radius: var(--bioaz-radius-tool);
+  font: inherit; font-size: var(--bioaz-type-small-size); cursor: pointer;
+  background: var(--amber-soft); color: var(--bioaz-status-warning);
+}
+.dmpkRowFix.isStatic { cursor: default; font-style: normal; }
+button.dmpkRowFix:is(:hover,:focus-visible) { box-shadow: inset 0 0 0 1px currentColor; }
+.dmpkPriceEditor small[role="alert"] { color: var(--bioaz-status-warning); }
+/* 改价编辑器：原价一行、新价一行 */
+.dmpkPriceEditor { display: grid; gap: 5px; width: 100%; margin-top: 4px; }
+.dmpkPriceEditor > small { color: var(--muted); font-size: 11px; }
+.dmpkPriceEditor > span { display: flex; align-items: center; gap: 6px; }
+.dmpkPriceEditor input {
+  flex: 1 1 96px; min-width: 0; border: 1px solid var(--bioaz-agent-accent-border, var(--bioaz-brand-border)); border-radius: var(--bioaz-radius-tool);
+  background: var(--bioaz-surface); padding: 4px 8px; color: var(--ink); font: inherit; font-size: 12px;
+}
+.dmpkPriceEditor button {
+  border: 1px solid var(--line); border-radius: var(--bioaz-radius-tool); background: var(--bioaz-surface);
+  padding: 3px 9px; color: var(--body); font: inherit; font-size: 11.5px; font-weight: 600; cursor: pointer; white-space: nowrap;
+}
+.dmpkPriceEditor button.isConfirm { border-color: var(--bioaz-action-primary); background: var(--bioaz-action-primary); color: var(--bioaz-text-inverse); }
+.dmpkPriceEditor button:disabled { cursor: default; opacity: .5; }
+/* 板块的尾卡：合计 / 本单规则 / 两扇门，三段用细线隔开，一块浅底。
+   第一版是三行散着的文字（合计一行、胶囊一行、两个裸链接一行），看着像没排完。 */
+.dmpkSectionFooter {
+  display: grid; margin-top: 6px;
+  border: 1px solid var(--line); border-radius: var(--bioaz-radius-control); background: var(--soft, var(--bioaz-surface-hover));
+  overflow: hidden;
+}
+.dmpkSectionFooter > * { padding: 9px 12px; }
+.dmpkSectionFooter > * + * { border-top: 1px solid var(--line); }
+/* 合计那一行沿用 .dmpkQuoteTotal 的字号，但它在卡里，不再自带上边线和外距 */
+.dmpkSectionFooter > .dmpkQuoteTotal { margin: 0; border-top: 0; padding: 10px 12px; }
+.dmpkSectionRules { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.dmpkSectionRulesLabel { color: var(--muted); font-size: 11px; font-weight: 600; letter-spacing: .02em; }
+.dmpkSectionRule {
+  display: inline-flex; align-items: center; gap: 3px;
+  border: 1px solid var(--line); border-radius: var(--bioaz-radius-full); background: var(--bioaz-surface);
+  padding: 2px 8px; color: var(--body); font-size: 11.5px; font-weight: 600;
+}
+.dmpkSectionRule button { display: inline-flex; border: 0; background: transparent; padding: 0 0 0 2px; color: var(--muted); cursor: pointer; }
+.dmpkSectionRule button:hover { color: var(--bioaz-agent-accent); }
+/* 人工调整项：折扣 / 其他费用两枚，值在标签后面，铅笔同板块行；改的时候就地展开成输入框 */
+.dmpkSectionAdjust { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
+.dmpkSectionAdjustItem { display: inline-flex; align-items: center; gap: 4px; font-size: 11.5px; color: var(--body); }
+.dmpkSectionAdjustItem em { font-style: normal; color: var(--muted); }
+.dmpkSectionAdjustItem b { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+.dmpkSectionAdjustItem.isSet b { color: var(--bioaz-agent-accent); }
+.dmpkSectionAdjustItem .dmpkPriceEdit { opacity: .55; }
+.dmpkSectionAdjust:hover .dmpkPriceEdit { opacity: 1; }
+.dmpkSectionAdjustClear { border: 0; background: transparent; padding: 0; color: var(--muted); font: inherit; font-size: 11px; cursor: pointer; }
+.dmpkSectionAdjustClear:hover { color: var(--ink); }
+.dmpkSectionAdjustTotal { margin-left: auto; color: var(--body); font-size: 12px; }
+.dmpkSectionAdjustTotal b { color: var(--ink); font-weight: 650; font-variant-numeric: tabular-nums; }
+.dmpkPriceEditor.isInline { width: auto; margin-top: 0; }
+.dmpkPriceEditor.isInline input { flex-basis: 72px; width: 72px; }
+/* 两扇门：等宽的两颗按钮；没权限的那扇是同样大小的一块灰字，位置不变 */
+.dmpkSectionDoors { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; padding: 8px; }
+.dmpkSectionDoor {
+  display: inline-flex; align-items: center; justify-content: center; gap: 5px; min-height: 30px;
+  border: 1px solid var(--line); border-radius: var(--bioaz-radius-tool); background: var(--bioaz-surface);
+  padding: 4px 8px; color: var(--body); font: inherit; font-size: 11.5px; font-weight: 600; line-height: 1.3; text-align: center;
+  cursor: pointer; transition: border-color var(--bioaz-motion-standard) ease, color var(--bioaz-motion-standard) ease;
+}
+.dmpkSectionDoor:hover { border-color: var(--line-strong); color: var(--ink); }
+.dmpkSectionDoor > svg { color: var(--muted); }
+/* 没权限的那扇：同样大小的一块灰字，虚线框，位置不变 */
+.dmpkSectionDoor.isLocked { border-style: dashed; background: transparent; color: var(--muted); font-weight: 500; cursor: help; }
+.dmpkSectionDoor.isLocked:hover { border-color: var(--line); color: var(--muted); }
+
+/* 对话里那张「本单命中的价目」表 */
+.dmpkCatalogHits td small { display: block; color: var(--muted); font-size: 10.5px; font-weight: 400; }
+.dmpkCatalogHits td b { color: var(--ink); font-weight: 600; }
+.dmpkCatalogHits tr[data-status="manual"] td:nth-child(3) { color: var(--bioaz-agent-accent); }
+.dmpkCatalogHits tr[data-status="no-catalog"] td { color: var(--muted); }
+
+/* ── 工作包：挂在「检测」组字段下面的一叠小卡（modules/dmpk-quotation/packageBlocks.tsx）──
+   比台账的组低一级：浅底、小字、缩进；标签行说清这一叠是什么。 */
+.paramFieldMark { display: inline-block; margin-right: 4px; color: var(--muted); font-style: normal; font-size: 12px; }
+.dmpkPackageCards { display: grid; gap: 4px; margin: 6px 0 4px 12px; padding: 8px 8px 6px; border-radius: var(--bioaz-radius-control); background: var(--soft); }
+.dmpkPackageCardsHead { display: flex; align-items: baseline; gap: 8px; padding: 0 4px 4px; }
+.dmpkPackageCardsHead > span { font-size: 11px; font-weight: 700; letter-spacing: .06em; color: var(--muted); }
+.dmpkPackageCardsHead > small { color: var(--muted); font-size: 11px; }
+.dmpkPackageCard { border: 1px solid var(--line); border-radius: var(--bioaz-radius-tool); background: var(--bioaz-surface); min-width: 0; }
+.dmpkPackageCardHead { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; column-gap: 8px; width: 100%; border: 0; background: transparent; padding: 7px 10px; text-align: left; color: inherit; cursor: pointer; font: inherit; }
+.dmpkPackageCardHead:hover { background: var(--bioaz-surface-hover, rgba(0, 0, 0, .025)); }
+.dmpkPackageCardHead > strong { font-size: 12.5px; font-weight: 600; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dmpkPackageCardHead > span { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); }
+.dmpkPackageCardHead > span > em { font-size: 11px; font-style: normal; }
+.dmpkPackageCardHead > span svg { transition: transform var(--bioaz-motion-standard) ease; }
+.dmpkPackageCardHead[aria-expanded="true"] > span svg { transform: rotate(180deg); }
+.dmpkPackageCardTag { margin-left: 6px; color: var(--bioaz-agent-accent); font-size: 10.5px; font-style: normal; font-weight: 600; }
+.dmpkPackageCardTag.isPrimary { color: var(--muted); }
+.dmpkPackageCard .inspectorParameterFields { grid-template-columns: minmax(0, 1fr); min-width: 0; padding: 0 6px 6px; }
+.paramCollectList .dmpkPackageCard .inspectorParameterField { padding: 6px 4px 6px 14px; min-height: 30px; }
+.paramCollectList .dmpkPackageCard .inspectorParameterField > span:first-child { font-size: 12px; }
+.paramCollectList .dmpkPackageCard .inspectorParameterField > strong { font-size: 12px; }
+.paramCollectList .inspectorParameterField.isStatic > span:first-child { flex: none; white-space: nowrap; }
+.paramCollectList .inspectorParameterField.isStatic > strong { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.inspectorParameterField.isStatic { cursor: default; }
+.inspectorParameterField.dmpkPackageCardNote > strong { color: var(--muted); font-weight: 500; }
+.dmpkPackageCardRemove { display: inline-flex; align-items: center; gap: 4px; margin: 4px 0 2px 14px; border: 0; background: transparent; padding: 0; color: var(--muted); font-size: 11.5px; cursor: pointer; }
+.dmpkPackageCardRemove:hover { color: var(--ink); }
+.dmpkPackageAdd { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; padding: 4px 4px 0; font-size: 12px; color: var(--muted); }
+.dmpkPackageAdd > span { display: inline-flex; align-items: center; gap: 4px; }
+.dmpkPackageAdd > button { border: 1px dashed var(--line-strong); border-radius: var(--bioaz-radius-full); background: var(--bioaz-surface); padding: 2px 10px; color: var(--ink); font-size: 12px; font-weight: 600; cursor: pointer; }
+.dmpkPackageAdd > button:hover { border-style: solid; background: var(--soft); }
+
+/* 报价明细：按板块 / 按组两颗胶囊，和按组那种一行三格的份额行 */
+.dmpkQuoteCut { display: inline-flex; gap: 2px; padding: 2px; border: 1px solid var(--line); border-radius: var(--bioaz-radius-full); background: var(--soft); justify-self: start; }
+.dmpkQuoteCut > button { border: 0; border-radius: var(--bioaz-radius-full); background: transparent; padding: 3px 11px; color: var(--muted); font-size: 12px; font-weight: 600; cursor: pointer; }
+.dmpkQuoteCut > button[aria-selected="true"] { background: var(--bioaz-surface); color: var(--ink); box-shadow: 0 1px 2px rgba(0, 0, 0, .06); }
+.dmpkQuoteGroupShare { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: baseline; gap: 8px; padding: 5px 8px; border-radius: var(--bioaz-radius-tool); background: var(--soft); font-size: 12px; }
+.dmpkQuoteGroupShare > span { color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dmpkQuoteGroupShare > small { color: var(--muted); font-size: 11.5px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.dmpkQuoteGroupShare > b { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.dmpkQuoteGroupHead { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 8px; cursor: pointer; border-radius: var(--bioaz-radius-tool); }
+.dmpkQuoteGroupHead:hover { background: var(--bioaz-surface-hover, rgba(0, 0, 0, .03)); }
+.dmpkQuoteGroupChevron { color: var(--muted); transition: transform var(--bioaz-motion-standard) ease; }
+.dmpkQuoteGroupHead[aria-expanded="true"] .dmpkQuoteGroupChevron { transform: rotate(180deg); }
+
+/* 审核画布第三张纸：依据与变更（components/workbench-shell/QuoteReviewCanvas.tsx ReviewEvidencePaper） */
+.reviewEvidenceGrid { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 20px; }
+.reviewEvidenceGrid h3 { display: flex; align-items: baseline; gap: 8px; margin: 0 0 10px; font-size: 13px; font-weight: 700; color: var(--ink); }
+.reviewEvidenceGrid h3 em { color: var(--muted); font-size: 11.5px; font-style: normal; font-weight: 500; }
+.reviewEvidenceList, .reviewChangeList { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.reviewEvidenceList > li { border: 1px solid var(--line); border-radius: var(--bioaz-radius-tool); padding: 8px 10px; background: var(--bioaz-surface); }
+.reviewEvidenceList > li[data-kind="manual"] { border-color: var(--amber); }
+.reviewEvidenceHead { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: baseline; gap: 8px; }
+.reviewEvidenceHead strong { font-size: 12.5px; color: var(--ink); }
+.reviewEvidenceHead b { font-size: 12.5px; color: var(--ink); font-weight: 600; }
+.reviewEvidenceHead i { color: var(--muted); font-size: 10.5px; font-style: normal; white-space: nowrap; }
+.reviewEvidenceList > li[data-kind="document"] .reviewEvidenceHead i { color: var(--bioaz-agent-accent); }
+.reviewEvidenceList > li[data-kind="manual"] .reviewEvidenceHead i { color: var(--amber); }
+.reviewEvidenceList > li > p { margin: 5px 0 0; color: var(--body); font-size: 11.5px; line-height: 1.5; }
+.reviewEvidenceList > li > p > span { display: block; color: var(--muted); font-size: 10.5px; }
+.reviewChangeList > li { display: grid; gap: 2px; border-left: 3px solid var(--line); padding: 2px 0 2px 10px; }
+.reviewChangeList > li[data-kind="price"], .reviewChangeList > li[data-kind="adjustment"] { border-left-color: var(--amber); }
+.reviewChangeList > li[data-kind="package"] { border-left-color: var(--bioaz-agent-accent); }
+.reviewChangeList > li strong { font-size: 12.5px; color: var(--ink); }
+.reviewChangeList > li small { color: var(--body); font-size: 11.5px; }
+.reviewChangeList > li span { color: var(--muted); font-size: 10.5px; }
+@media (max-width: 1100px) { .reviewEvidenceGrid { grid-template-columns: 1fr; } }
+
+/* 板块按上层四类分之后，工作包退到行上做小标；明细面板段头列出这一类里有哪几个工作包 */
+/* 工作包小标整个一块换行，不在「样品采集」中间断开 */
+.dmpkSectionRowPkg { display: inline-block; margin-left: 6px; color: var(--muted); font-size: 10.5px; font-style: normal; font-weight: 500; white-space: nowrap; }
+.dmpkQuotePackageTags { margin-left: 6px; color: var(--muted); font-size: 11px; font-style: normal; font-weight: 400; }
+
+/* ── 正文里的识别清单 + hover 溯源卡（modules/dmpk-quotation/views.tsx RecognizedList）── */
+/* 回复里的一段：图标 + 标题一行，下面是内容。识别清单、还缺的项各一段，段头底色不同，一眼分得开。 */
+.dmpkReplySection { margin-top: 12px; border: 1px solid var(--line); border-radius: var(--bioaz-radius-container); background: var(--bioaz-surface); overflow: visible; }
+.dmpkReplySection + .dmpkReplySection { margin-top: 10px; }
+.dmpkReplySection > header { display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-bottom: 1px solid var(--line); border-radius: var(--bioaz-radius-container) var(--bioaz-radius-container) 0 0; }
+.dmpkReplySection > header strong { font-size: 13px; color: var(--ink); }
+.dmpkReplySection > header em { color: var(--muted); font-size: 11.5px; font-style: normal; }
+.dmpkReplySection > header em.isDone { color: var(--green); }
+.dmpkReplySection > header button { margin-left: auto; display: inline-flex; align-items: center; gap: 4px; border: 1px solid var(--line); border-radius: var(--bioaz-radius-full); background: var(--bioaz-surface); padding: 3px 10px; font-size: 12px; font-weight: 600; color: var(--ink); cursor: pointer; }
+.dmpkReplySection > header button:hover { border-color: var(--line-strong); background: var(--soft); }
+.dmpkReplySectionIcon { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 50%; flex: none; }
+.dmpkReplySection:is(.dmpkRecognized,.dmpkMissing) > header { background: var(--bioaz-surface-subtle); }
+.dmpkRecognized .dmpkReplySectionIcon { color: var(--bioaz-text-selected); }
+.dmpkMissing .dmpkReplySectionIcon { color: var(--bioaz-status-warning); }
+.dmpkMissing > ul { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 10px 12px; list-style: none; }
+.dmpkMissing > ul > li { display: inline-flex; align-items: baseline; gap: 6px; background: var(--bioaz-surface-subtle); border-radius: var(--bioaz-radius-tool); padding: 3px 8px; font-size: 12px; color: var(--ink); }
+.dmpkMissing > ul > li small { color: var(--muted); font-size: 10.5px; }
+/* 识别清单按四类分块：块头一行小标题（类名 + 几项），块内两列。跟右栏台账、报价板块同一套四类。 */
+.dmpkRecognizedGroup { border-top: 1px solid var(--line); }
+.dmpkRecognizedGroup:first-of-type { border-top: 0; }
+.dmpkRecognizedGroup > h5 { display: flex; align-items: baseline; gap: 6px; margin: 0; padding: 7px 12px 2px; color: var(--ink); font-size: 11.5px; font-weight: 700; letter-spacing: .02em; }
+.dmpkRecognizedGroup > h5 > i { color: var(--muted); font-size: 10.5px; font-style: normal; font-weight: 600; }
+.dmpkRecognizedGroup > ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0; margin: 0; padding: 0 0 4px; list-style: none; }
+.dmpkRecognizedGroup > ul > li { position: relative; display: grid; grid-template-columns: 78px minmax(0, 1fr) auto auto; align-items: center; gap: 8px; min-height: 34px; padding: 4px 12px; font-size: 12.5px; }
+.dmpkRecognizedGroup > ul > li:nth-child(odd) { border-right: 1px solid var(--line); }
+.dmpkRecognizedLabel { color: var(--muted); }
+.dmpkRecognizedValue { color: var(--ink); font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* 点过「确认」、还躺在输入框里的：值先不变色，动作位换成一枚亮着的对勾（再点撤回） */
+.dmpkRecognizedActions button.isQueued { display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 24px; padding: 0; border-color: var(--bioaz-border); background: var(--bioaz-surface); color: var(--bioaz-text-selected); }
+.dmpkRecognizedActions button.isQueued:hover { background: var(--bioaz-agent-accent-soft); color: var(--bioaz-agent-accent); }
+/* 输入框里的确认 chip：前面带对勾，底色淡一点——它不是改值，是点头 */
+.draftTabs button.isConfirm { border-color: var(--bioaz-agent-accent-border, var(--line)); background: var(--bioaz-agent-accent-soft); color: var(--bioaz-agent-accent); }
+.draftTabs button.isConfirm > svg:first-child,
+.draftTabs button.isChange > svg:first-child { flex: none; }
+/* 改价 / 改规则的 chip：琥珀色——它动的是账，跟填参数不是一回事 */
+.draftTabs button.isChange { border-color: var(--amber); background: var(--amber-soft); color: var(--amber); }
+
+/* ═══ 改动引导卡（09-28 会后：改价 / 改规则要说清楚"管多远"）═══════════════
+   三步一行一步：改什么 → 改成什么 → 管多远。定完落 composer 一颗 chip，发送才生效。
+   卡片本体沿用 .dmpkEditProposalCard 那副样子，这里只加步骤的骨架。 */
+.dmpkChangeGuide > header { position: relative; align-items: flex-start; }
+.dmpkChangeGuide > header small { display: block; color: var(--muted); font-size: 11.5px; line-height: 1.55; }
+.dmpkChangeGuideClose { position: absolute; top: -2px; right: -2px; display: inline-flex; border: 0; background: transparent; padding: 2px; color: var(--muted); cursor: pointer; }
+.dmpkChangeGuideClose:hover { color: var(--ink); }
+.dmpkChangeStep { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 10px; align-items: start; }
+.dmpkChangeStep > i {
+  display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px;
+  border-radius: var(--bioaz-radius-full); background: var(--soft); color: var(--muted);
+  font-size: 11px; font-style: normal; font-weight: 700;
+}
+.dmpkChangeStep > div { display: grid; gap: 6px; min-width: 0; }
+.dmpkChangeStep label { color: var(--ink); font-size: 12px; font-weight: 650; }
+.dmpkChangeSegmented { display: inline-flex; gap: 0; border: 1px solid var(--line); border-radius: var(--bioaz-radius-full); padding: 2px; width: fit-content; }
+.dmpkChangeSegmented button {
+  border: 0; border-radius: var(--bioaz-radius-full); background: transparent; padding: 4px 12px;
+  color: var(--body); font: inherit; font-size: 12px; font-weight: 600; cursor: pointer;
+}
+.dmpkChangeSegmented button.isOn { background: var(--ink); color: var(--bioaz-text-inverse); }
+.dmpkChangeGuide .dmpkPriceChange { flex-wrap: wrap; gap: 8px; }
+.dmpkChangeGuide .dmpkPriceChange em { color: var(--muted); font-size: 11.5px; font-style: normal; }
+.dmpkChangeArrow { color: var(--muted); }
+.dmpkChangeGuide .dmpkPriceChange input {
+  width: 96px; border: 1px solid var(--bioaz-agent-accent-border, var(--line)); border-radius: var(--bioaz-radius-tool);
+  background: var(--bioaz-surface); padding: 4px 8px; color: var(--ink); font: inherit; font-size: 12px;
+}
+.dmpkChangeGuide .dmpkRuleSentencePreview input {
+  width: 56px; margin: 0 4px; border: 1px solid var(--bioaz-agent-accent-border, var(--line)); border-radius: var(--bioaz-radius-tool);
+  background: var(--bioaz-surface); padding: 4px 8px; color: var(--ink); font: inherit; font-size: 12px;
+}
+.dmpkChangeScopes { display: grid; gap: 6px; }
+.dmpkChangeScopes button {
+  display: grid; gap: 2px; width: 100%; text-align: left;
+  border: 1px solid var(--line); border-radius: var(--bioaz-radius-control);
+  background: var(--bioaz-surface); padding: 8px 10px; font: inherit; cursor: pointer;
+}
+.dmpkChangeScopes button:hover:not(:disabled) { border-color: var(--line-strong); }
+.dmpkChangeScopes button.isOn { border-color: var(--bioaz-agent-accent); background: var(--bioaz-agent-accent-soft); }
+.dmpkChangeScopes button.isLocked { opacity: .55; cursor: not-allowed; }
+.dmpkChangeScopes b { display: flex; align-items: center; gap: 6px; color: var(--ink); font-size: 12.5px; font-weight: 650; }
+.dmpkChangeScopes b > i {
+  border-radius: var(--bioaz-radius-full); background: var(--soft); padding: 1px 6px;
+  color: var(--muted); font-size: 10px; font-style: normal; font-weight: 600;
+}
+.dmpkChangeScopes small { color: var(--muted); font-size: 11px; line-height: 1.5; }
+.dmpkChangeGuide > footer button:disabled { opacity: .45; cursor: not-allowed; }
+/* 右栏同步：正在改的那一行点亮 */
+.dmpkSectionRow.isTarget { border-color: var(--bioaz-agent-accent); box-shadow: 0 0 0 3px var(--bioaz-agent-accent-soft); }
+.dmpkRecognizedSource { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 50%; color: var(--bioaz-agent-accent); background: var(--bioaz-agent-accent-soft); cursor: help; outline: none; }
+.dmpkRecognizedSource:hover, .dmpkRecognizedSource:focus-visible { background: var(--bioaz-agent-accent); color: #fff; }
+.dmpkRecognizedManual { font-size: 10px; font-weight: 700; letter-spacing: .02em; }
+/* 溯源卡：从小标下面长出来，宽一点，压在正文上；hover 和键盘聚焦都开 */
+.dmpkRecognizedPop { position: absolute; top: calc(100% + 6px); left: 50%; z-index: 6; display: none; width: min(288px, 70vw); overflow-wrap: anywhere; transform: translateX(-50%); border: 1px solid var(--line); border-radius: var(--bioaz-radius-control); background: var(--bioaz-surface); padding: 10px 12px; box-shadow: 0 12px 32px rgba(23, 25, 30, .12); text-align: left; cursor: default; }
+.dmpkRecognizedSource:hover .dmpkRecognizedPop, .dmpkRecognizedSource:focus-visible .dmpkRecognizedPop, .dmpkRecognizedSource:focus-within .dmpkRecognizedPop { display: grid; gap: 6px; }
+.dmpkRecognizedGroup li:nth-child(even) .dmpkRecognizedPop { right: 0; left: auto; transform: none; }
+.dmpkRecognizedGroup:last-of-type .dmpkRecognizedPop { bottom: calc(100% + 6px); top: auto; }
+.dmpkRecognizedPop em { display: flex; flex-wrap: wrap; gap: 4px 8px; color: var(--ink); font-size: 11.5px; font-style: normal; font-weight: 600; }
+.dmpkRecognizedPop em i { color: var(--muted); font-style: normal; font-weight: 500; }
+.dmpkRecognizedPop q { display: block; color: var(--body); font-size: 12px; line-height: 1.55; quotes: "「" "」"; }
+.dmpkRecognizedActions { display: inline-flex; align-items: center; gap: 4px; justify-self: end; }
+.dmpkRecognizedActions button { border: 1px solid var(--line); border-radius: var(--bioaz-radius-full); background: var(--bioaz-surface); padding: 2px 9px; font-size: 11.5px; font-weight: 600; color: var(--ink); cursor: pointer; }
+.dmpkRecognizedActions button:hover { border-color: var(--line-strong); background: var(--soft); }
+.dmpkRecognizedActions button.isEdit { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 22px; padding: 0; color: var(--muted); }
+.dmpkRecognizedOk { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 50%; background: var(--soft); color: var(--muted); }
+
+/* 台账组头标题后的一小句：「检测 PK / TK · TOX」——组折着也知道里面挂了什么 */
+.paramGroupHint { margin-left: 8px; color: var(--muted); font-size: 11px; font-style: normal; font-weight: 500; }
+.dmpkAnimalGroups {
+  margin: 8px 10px 12px;
+  padding: 10px;
+  border: 1px solid var(--bioaz-border);
+  border-radius: var(--bioaz-radius-control);
+  background: var(--bioaz-surface-subtle);
+}
+
+.dmpkAnimalGroups > header { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
+.dmpkAnimalGroups > header div { display: grid; gap: 2px; }
+.dmpkAnimalGroups > header small { color: var(--bioaz-text-secondary); font-size: 11px; }
+.dmpkAnimalGroups > header button { border: 1px solid var(--bioaz-border-strong); border-radius: 7px; background: var(--bioaz-surface); padding: 5px 8px; color: var(--bioaz-text-primary); cursor: pointer; }
+.dmpkAnimalGroupList { display: grid; gap: 6px; }
+.dmpkAnimalGroupRow { display: grid; grid-template-columns: minmax(62px, 1fr) minmax(62px, 1fr) 64px 72px auto; gap: 6px; align-items: center; }
+.dmpkAnimalGroupRow input, .dmpkAnimalGroupRow select { min-width: 0; height: 30px; border: 1px solid var(--bioaz-border-strong); border-radius: 7px; background: var(--bioaz-surface); color: var(--bioaz-text-primary); padding: 0 7px; }
+.dmpkAnimalGroupRow label { display: flex; align-items: center; gap: 3px; color: var(--bioaz-text-secondary); font-size: 11px; }
+.dmpkAnimalGroupRow label input { width: 44px; }
+.dmpkAnimalGroupRow button.isDanger { border: 0; background: transparent; color: var(--bioaz-text-secondary); cursor: pointer; font-size: 11px; }
+
+.dmpkCollectionEvents { margin: 8px 10px 12px; padding: 10px; border: 1px solid var(--bioaz-border); border-radius: 10px; background: var(--bioaz-surface-subtle); }
+.dmpkCollectionEvents > header { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
+.dmpkCollectionEvents > header div { display: grid; gap: 2px; }
+.dmpkCollectionEvents > header small { color: var(--bioaz-text-secondary); font-size: 11px; }
+.dmpkCollectionEvents > header button { border: 1px solid var(--bioaz-border-strong); border-radius: 7px; background: var(--bioaz-surface); padding: 5px 8px; color: var(--bioaz-text-primary); cursor: pointer; }
+.dmpkCollectionEventList { display: grid; gap: 8px; }
+.dmpkCollectionEventRow { display: grid; gap: 6px; padding-top: 8px; border-top: 1px solid var(--bioaz-border); }
+.dmpkCollectionEventRow:first-child { padding-top: 0; border-top: 0; }
+.dmpkCollectionEventFields { display: grid; grid-template-columns: minmax(76px, 1fr) minmax(72px, 1fr) 76px; gap: 6px; align-items: center; }
+.dmpkCollectionEventFields input { min-width: 0; height: 30px; border: 1px solid var(--bioaz-border-strong); border-radius: 7px; background: var(--bioaz-surface); color: var(--bioaz-text-primary); padding: 0 7px; }
+.dmpkCollectionEventFields label { display: flex; align-items: center; gap: 3px; color: var(--bioaz-text-secondary); font-size: 11px; }
+.dmpkCollectionEventFields label input { width: 50px; }
+.dmpkCollectionPurposes { display: flex; align-items: center; gap: 5px; color: var(--bioaz-text-secondary); font-size: 11px; }
+.dmpkCollectionPurposes button { border: 1px solid var(--bioaz-border-strong); border-radius: 999px; background: var(--bioaz-surface); padding: 3px 8px; color: var(--bioaz-text-secondary); cursor: pointer; }
+.dmpkCollectionPurposes button.isOn { border-color: var(--bioaz-agent-accent-border); background: var(--bioaz-agent-accent-soft); color: var(--bioaz-agent-accent); }
+.dmpkCollectionPurposes em { color: var(--bioaz-success); font-style: normal; }
+.dmpkCollectionPurposes button.isDanger { margin-left: auto; border: 0; background: transparent; color: var(--bioaz-text-secondary); }
+
+.dmpkPricingGovernance { margin: 8px 10px 12px; padding: 10px; border: 1px solid var(--bioaz-border); border-radius: 10px; background: var(--bioaz-surface-subtle); }
+.dmpkPricingGovernance > header { display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; }
+.dmpkPricingGovernance > header div { display: grid; gap: 2px; }
+.dmpkPricingGovernance > header small { color: var(--bioaz-text-secondary); font-size: 11px; }
+.dmpkPricingGovernance > header > span { flex: none; border-radius: 999px; padding: 3px 7px; font-size: 10px; }
+.dmpkPricingGovernance > header > span.isReady { background: var(--bioaz-success-soft); color: var(--bioaz-success); }
+.dmpkPricingGovernance > header > span.isWarning { background: var(--bioaz-warning-soft); color: var(--bioaz-warning); }
+.dmpkPricingGovernance > ul { display: grid; gap: 5px; margin: 10px 0 0; padding: 0; list-style: none; }
+.dmpkPricingGovernance > ul li { display: flex; justify-content: space-between; gap: 10px; color: var(--bioaz-text-secondary); font-size: 11px; }
+.dmpkPricingGovernance > ul b { color: var(--bioaz-text-primary); font-weight: 500; text-align: right; }
+.dmpkPricingPending { display: grid; gap: 5px; margin-top: 10px; padding-top: 9px; border-top: 1px solid var(--bioaz-border); }
+.dmpkPricingPending > strong { font-size: 11px; }
+.dmpkPricingPending p { display: grid; gap: 1px; margin: 0; }
+.dmpkPricingPending p span { font-size: 11px; color: var(--bioaz-text-primary); }
+.dmpkPricingPending p em, .dmpkPricingPending small { font-size: 10px; color: var(--bioaz-warning); font-style: normal; }

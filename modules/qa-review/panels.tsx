@@ -1,11 +1,12 @@
 "use client";
 
-import { Bot, GitCompare, ListChecks, MessageSquarePlus, Sparkles, User } from "lucide-react";
+import { Bot, GitCompare, ListChecks, MessageSquarePlus, FileSearch, User } from "lucide-react";
 import type { ResolvedInspectorPanel } from "../../components/workbench-inspector/WorkbenchInspector";
 import { Button, StatusChip } from "../../components/ui";
 import {
   diffBetween,
   formatPageRef,
+  qaDocument,
   qaFindings,
   qaFindingCategoryLabel,
   qaFindingStateLabel,
@@ -56,8 +57,8 @@ export function getQaReviewPanels(context: PanelContext): ResolvedInspectorPanel
   return [
     {
       id: "ai-review",
-      label: "AI文件审核",
-      icon: Sparkles,
+      label: "审核意见",
+      icon: FileSearch,
       state: "populated",
       isDefault: true,
       primary: true,
@@ -66,7 +67,7 @@ export function getQaReviewPanels(context: PanelContext): ResolvedInspectorPanel
     },
     {
       id: "ai-diff",
-      label: "AI文件比对",
+      label: "版本比对",
       icon: GitCompare,
       state: "populated",
       isDefault: false,
@@ -145,6 +146,9 @@ function AiReviewPanel({ role, locked, findings, findingStates, activeFindingId,
                     <small>{formatPageRef(finding.docPage, finding.innerPage)}</small>
                   </span>
                   <p>[{finding.recordId}] {finding.text}</p>
+                  {finding.docPage > qaDocument.pageCount && (
+                    <small className="qaCitationWarning">引用页超出文档范围，请核对版本</small>
+                  )}
                 </button>
                 <footer className="qaFindingActions">
                   <span className={`qaFindingState state-${state}`}>{qaFindingStateLabel[state]}</span>

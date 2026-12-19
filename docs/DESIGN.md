@@ -11,6 +11,22 @@ AI chat product or a marketing surface. UI decisions should prioritize stable
 reading rhythm, traceable workflow state, clear operations, and low visual
 noise.
 
+## V2 task workspace · 2026-12-19
+
+The conversation and action area share a 900 px maximum content width. The inspector occupies its own column. The final grid row follows the height of the input and current decision form. The transcript follows new output only while the reader is near the bottom. A short screen uses a scrolling decision list with the action area kept in view.
+
+### DMPK quotation
+
+- “暂存” queues the extracted value. A second click removes it. “提交 N 项” sends the current batch through the existing handler. The generation step still warns about unconfirmed values.
+- The inspector displays group, quantity, unit price and line amount. Read the line amount from `lineAmount` for both the inspector and the sheet. Preserve a real zero and use a dash when the calculation is unavailable. The current example uses USD.
+- Keep Word and Excel previews visible above the handoff form. The reviewer list opens upward. Selecting a reviewer and submitting the handoff are separate actions.
+
+### Tumor report
+
+- Accept a single DOCX and multiple XLSX files. Choosing a different DOCX replaces the prior entry. A second file with an identical name and byte count is skipped with a warning. This is local metadata comparison. The report uses fixed example content.
+- Start validation from the materials list even when a note is present. A user can return from the risk gate to replace inputs and rerun validation.
+- Risk acceptance advances the draft. Confirming review suggestions creates an example review record. Final sign-off remains with authorized people. Six output previews use demo data. Only the TXT manifest is downloadable in this sequence.
+
 ## Executable Foundations
 
 The implementation is the primary reference:
@@ -28,15 +44,42 @@ this document.
 
 Confirmed visual foundations:
 
-- Brand primary: `#2900FF`, reserved for the Logo and primary CTA
-- Agent/process accent: `#5C60B8`
-- Canvas: `#F7F8FA`
+- Brand primary: `#2E58CE`, shared by primary actions, selection, focus, and agent state
+- Neutral canvas: `#F6F7F8`
 - Surface: `#FFFFFF`
+- Text on neutral surfaces uses `#191D26`, `#484F5D` and `#646D7D` in descending order of emphasis.
+- The small selection fill is `#E6EDFF` with `#2246AE` for its label. Active buttons have matching border and fill.
+- Success `#176B53`, warning `#8B550E` and danger `#AD3B3A` always have text labels.
+  Dense price tables use a small dot to avoid repeating a row of filled badges.
+- On the home screen and in the directory, the same role uses the same illustration.
+  Use `RoleMotif` with the module id, falling back to the directory id.
+- File and pricing assistants have a reserved bottom area so that the last row can scroll clear of the input.
 - Body copy: `14px / 22px`
 - Font weights: `400 / 500 / 600`
-- Radius: `8px` tools, `12px` controls, `16px` containers
+- Radius: `6px` tools, `8px` controls, `12px` containers
 - Spacing: 4px base grid
 - Borders before shadows
+
+Run `npm run audit:theme` when editing colors. It checks selected solid text/background pairs, the RGB aliases, both SVG marks and the standalone HTML preview. Also review the live workbench for contrast on translucent or interactive surfaces.
+
+## V2 interaction details
+
+- Confirming an IME candidate keeps the message in the composer. Shift+Enter
+  adds a line on the task home. Text expands to 140px or 20% of the viewport,
+  whichever is smaller. Choosing a project returns focus to the message.
+- Escape dismisses the topmost registered layer. Modal dialogs contain Tab and
+  return focus to the opener. Hover and keyboard focus expose the same task
+  guide below the list of experts.
+- The quotation assistant matches local keywords and suggests an editor.
+  Ambiguous input requires an explicit destination. Rule text is appended on
+  confirmation, with separate in-memory drafts for each scenario. Leaving
+  quotation management discards these drafts. Other choices open their tabs.
+  Attachment chips represent local metadata. The prototype does not parse them.
+- QA shows the document and findings after the simulated run. Page counts use
+  unresolved findings on each document page. Printed page labels are shown
+  separately. Invalid references keep the viewer on the current page and
+  display a warning. A sample document layout is reused across the page index.
+  No uploaded file is analyzed.
 
 ## Current Tumor Report Flow
 
@@ -69,10 +112,10 @@ There is no large upload card or drag-and-drop altar.
 
 ### Chatflow
 
-- Keep Logo and primary CTA in the existing brand blue.
-- Use low-saturation `#5C60B8` for process nodes, process status, weak links,
-  and secondary emphasis.
-- Use translucent derivatives for process backgrounds and borders.
+- Use the same BioAZ blue for the Logo, primary CTA, selected states, and active
+  process status. Neutral text and surfaces carry the rest of the hierarchy.
+- Keep process links, backgrounds, and borders low-contrast. Avoid separate
+  purple accents, luminous gradients, or decorative glow.
 - Keep normal text neutral and visually dominant.
 - Align Agent text, process rows, confirmation Gates, files, and Composer to one
   content grid.
@@ -119,7 +162,7 @@ There is no large upload card or drag-and-drop altar.
 - Treat coworker selection, attachments, input, help, and send as one stable
   input system.
 - Use a neutral default border.
-- Show a subtle `#5C60B8` focus ring only when focused.
+- Show a subtle BioAZ blue focus ring only when focused.
 - Keep a fixed visual gap between the confirmation Gate and Composer.
 
 #### Capability Entry (Plus Menu)
@@ -168,9 +211,8 @@ I bring in and which abilities apply*, never *who does the work*.
 `WorkbenchComposer` owns the plus menu, chip row, and drop handling, and is
 wired into new-task home, DMPK quotation, and the DMPK rule assistant. The
 Helper drawer uses the same component with the menu disabled — a two-level
-floating submenu has nowhere to go in a narrow drawer. The legacy tumor-report
-composer is untouched; its plus button drives a scripted demo upload, not a
-file picker.
+floating submenu has nowhere to go in a narrow drawer. The legacy report composer and the empty panel
+share the same file picker for the scripted upload flow.
 
 Keyboard triggers (`/` for skills, `@` for files) are deliberately deferred.
 They need cursor measurement, inline popover placement, and trigger-character
@@ -193,13 +235,13 @@ cleanup — almost nothing is shared with the floating menu.
 
 ### Shared Shell Surface
 
-- The entire product uses `#F7F8FA` as a shared grey base.
+- The entire product uses `#F6F7F8` as a shared neutral canvas.
 - Sidebar remains directly on the grey base rather than becoming a card.
 - Home, BioAZ Helper, Digital Team, Data Hub, DMPK, and tumor-report content
   use one shared `WorkbenchShell` and one large white workspace surface.
 - The white workspace keeps 12px from the top, right, and bottom viewport edges,
   with an 8px grey gutter beside Sidebar.
-- The workspace uses the 16px container radius, a light border, and only subtle
+- The workspace uses the 12px container radius, a light border, and only subtle
   elevation.
 - The workspace Header and content area are both pure white. Do not add tinted
   header strips, gradients, decorative blocks, or duplicate inner columns.
@@ -252,14 +294,15 @@ once nothing floats, the reason disappears.
 - **Tabs.** From a per-module registry of `ResolvedInspectorPanel`;
   `available()` gates a panel by stage, the `+` menu decides which available
   panels are shown, and each tab carries an `×` to hide itself. The selected tab
-  is marked by a grey underline, not a filled background. The `×` always
+  uses a fine accent underline. The `×` always
   occupies its 16px and only toggles visibility — sizing it on hover makes the
   whole tab strip jump. The last remaining tab keeps neither `×` nor the ability
   to be unchecked, so the panel can never become an exit-less blank.
 - **Collapse.** The topbar toggle collapses the panel; the gutter and panel
-  columns disappear and the conversation takes the full width. Below 1200px the
-  open panel is a fixed overlay drawer pinned to the right edge instead of a
-  layout column.
+  columns disappear and the conversation takes the full width. From 800px
+  to 1199px the panel starts at 320px. Below 800px it becomes a drawer
+  with its own close button, backdrop and keyboard focus boundary. The
+  navigation sidebar moves off canvas below 1024px.
 - **Defaults.** DMPK opens expanded on the parameter tab, because parameter
   collection is its main working surface. Tumor report stays event-driven per
   the rule above: collapsed by default, auto-opened once when artifacts are
@@ -309,8 +352,8 @@ once nothing floats, the reason disappears.
 - In DMPK the conversation column, the parameter card, and the Composer all use
   one `--dmpk-column` width and one centre axis. Do not give any of them a
   separate width.
-- Process nodes, weak links, and auxiliary status use low-saturation purple-blue
-  `#5C60B8`; Logo and primary brand identity keep the primary brand blue.
+- Process nodes and active states use the same low-saturation BioAZ blue as
+  primary actions. Supporting links and weak statuses stay neutral.
 - User messages are right-aligned rounded rectangles without chat tails.
 - Business-specific forms, quotation tables, and parameter structures keep
   their domain hierarchy rather than copying another module's content layout.
@@ -338,7 +381,7 @@ signal that is not another copy of the process timeline.
   a generic workspace/folder hierarchy.
 - A project page uses two bounded overview lanes: project materials and task
   outputs. Each shows at most five recent items, has no nested scrollbar, and
-  uses a white-to-`#5C60B8` 4–6% fade plus an explicit `View all` action.
+  uses a subtle neutral edge fade plus an explicit `View all` action.
 - Clicking a file previews it. Clicking the lane title or `View all` opens the
   full-width list for that category.
 - Full lists share one table grammar but keep category-specific meaning. The
@@ -350,9 +393,8 @@ signal that is not another copy of the process timeline.
 - Project files are reached from the project's three-dot menu rather than a
   permanent task-like Sidebar row. A clickable topbar breadcrumb carries the
   hierarchy from Data Hub to project, category, folder, or recycle bin.
-- File-management primary actions such as Upload use the shared black primary
-  button. Low-saturation purple-blue remains a focus, status, and weak-link
-  color rather than a default action fill.
+- File-management primary actions such as Upload use the shared BioAZ blue
+  button. Status and focus states use the same semantic token family.
 - The file assistant remains a bottom Chatbot affordance. It is a compact pill
   until clicked, then expands into the Composer and states its current scope.
   Clicking outside collapses it without an intermediate hover state.

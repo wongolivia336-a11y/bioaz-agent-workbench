@@ -1,5 +1,6 @@
 "use client";
 
+import { isComposingKey } from "../../lib/keyboard";
 import { ArrowRight, Check, ChevronDown, CircleDollarSign, CircleHelp, CornerDownLeft, Edit3, Eye, FileSpreadsheet, FileText, ListChecks, Maximize2, Quote, Send, Sparkles, TriangleAlert, X } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ComposerChipTray as SharedComposerChipTray, ParameterTaskCard, formatParamValue } from "../../components/params";
@@ -244,7 +245,7 @@ export function DmpkChangeGuideCard({ proposal, canPublish, onQueue, onCancel }:
                 step="0.01"
                 value={price}
                 aria-label="新单价"
-                placeholder={`新单价 ¥${seedPrice?.unit ? ` / ${seedPrice.unit}` : ""}`}
+                placeholder={`新单价 USD${seedPrice?.unit ? ` / ${seedPrice.unit}` : ""}`}
                 onChange={(event) => setPrice(event.target.value)}
               />
             </div>
@@ -322,7 +323,7 @@ function RuleScopePreview() {
  *
  * 读完文件，回复下面列出认出来的每一项：标签、值、一枚来源小标。小标 hover / 聚焦时
  * 从下面长出一张小卡——哪份材料、哪一节、原句是什么；人改过原文的写「原文为 X，已改为 Y」。
- * 每项一颗「确认」，右上一颗「全部确认」；确认过的换成对勾，不再催。
+ * 暂存的字段仍能撤回，提交后才切换为已确认。
  * 值和状态从会话取，不存在消息里：人在别处改了、确认了，这张清单跟着变。
  */
 function RecognizedList({ ids, fields, fieldStatus, queuedIds = [], onConfirmField, onConfirmAll, onEditField }: {
@@ -351,9 +352,9 @@ function RecognizedList({ ids, fields, fieldStatus, queuedIds = [], onConfirmFie
         <i className="dmpkReplySectionIcon"><ListChecks size={14} aria-hidden="true" /></i>
         <strong>识别到 {items.length} 项</strong>
         {pendingCount
-          ? <em>{pendingCount - queuedCount ? `${pendingCount - queuedCount} 项待确认` : ""}{queuedCount ? `${pendingCount - queuedCount ? " · " : ""}${queuedCount} 项待发送` : ""}</em>
+          ? <em>{pendingCount - queuedCount ? `${pendingCount - queuedCount} 项待确认` : ""}{queuedCount ? `${pendingCount - queuedCount ? " · " : ""}${queuedCount} 项已暂存` : ""}</em>
           : <em className="isDone">已全部确认</em>}
-        {pendingCount - queuedCount > 0 && onConfirmAll ? <button type="button" onClick={onConfirmAll}><Check size={13} aria-hidden="true" />全部确认</button> : null}
+        {pendingCount - queuedCount > 0 && onConfirmAll ? <button type="button" onClick={onConfirmAll}><Check size={13} aria-hidden="true" />全部暂存</button> : null}
       </header>
       {groups.map(({ group, items: groupItems }) => (
         <section className="dmpkRecognizedGroup" key={group.id}>
@@ -391,10 +392,10 @@ function RecognizedList({ ids, fields, fieldStatus, queuedIds = [], onConfirmFie
                       <i className="dmpkRecognizedOk" title="已确认"><Check size={12} aria-hidden="true" /></i>
                     ) : queued ? (
                       /* 点过了：对勾亮着、落在输入框里等发送。再点一下撤回。 */
-                      <button type="button" className="isQueued" aria-label={`撤回确认：${field.label}`} title="已加入输入框，发送后生效；点击可撤回" onClick={() => onConfirmField?.(field.id)}><Check size={12} aria-hidden="true" /></button>
+                      <button type="button" className="isQueued" aria-label={`撤回暂存：${field.label}`} title="已暂存，点击撤回" onClick={() => onConfirmField?.(field.id)}><Check size={12} aria-hidden="true" /></button>
                     ) : (
                       <>
-                        {onConfirmField ? <button type="button" onClick={() => onConfirmField(field.id)}>确认</button> : null}
+                        {onConfirmField ? <button type="button" onClick={() => onConfirmField(field.id)} aria-label={`暂存：${field.label}`}>暂存</button> : null}
                         {onEditField ? <button type="button" className="isEdit" aria-label={`修改：${field.label}`} title="修改该项取值" onClick={() => onEditField(field.id)}><Edit3 size={12} aria-hidden="true" /></button> : null}
                       </>
                     )}
@@ -706,7 +707,7 @@ export function DmpkComposer({ reworkNotice, unresolvedNotes, editProposal, onHa
             value={text}
             onChange={(event) => setText(event.target.value)}
             onKeyDown={(event) => {
-              if (event.key === "Enter") onSend();
+              if (!isComposingKey(event.nativeEvent) && event.key === "Enter") onSend();
               // 光标在空输入框上按退格，删掉最后一个 chip——chip 多到要折叠时，
               // 逐个去点那个叉号是最烦的一件事
               if (event.key === "Backspace" && !text && draftTabs.length) {
@@ -725,7 +726,9 @@ export function DmpkComposer({ reworkNotice, unresolvedNotes, editProposal, onHa
                     : "继续描述报价要求…"}
           />
         </div>
-        <button className="sendIconButton" type="button" onClick={onSend} disabled={disabled} aria-label="发送"><Send size={18} /></button>
+        <button className={draftTabs.length ? "sendIconButton submitFields" : "sendIconButton"} type="button" onClick={onSend} disabled={disabled} aria-label={draftTabs.length ? `提交 ${draftTabs.length} 项暂存参数` : "发送"}>
+          {draftTabs.length ? `提交 ${draftTabs.length} 项` : <Send size={18} />}
+        </button>
       </WorkbenchComposer>
     </footer>
   );
@@ -813,6 +816,7 @@ export function DmpkParameterTaskCard({ activeGroup, fields, allFields, draftTab
       mode={mode}
       eyebrow="补充报价"
       collectTitle="补齐缺失参数"
+      commitLabel="提交"
       open={open}
       onOpenChange={onOpenChange}
       onSelect={(field, value) => onSelect(field as DmpkField, value)}
@@ -845,12 +849,9 @@ function DmpkHandoffCard({ onHandoff, viewerName, unresolvedNotes = [], defaultN
   const ready = Boolean(to.trim()) && (!unresolvedNotes.length || Boolean(note.trim()));
   return (
     <section className="warningDecision dmpkHandoffCard">
-      <header className="warningDecisionHeader">
-        <div>
-          <span>交接</span>
-          <strong>报价单已生成，交给下一个人审核</strong>
-          <p>交接后这件事会出现在对方的站内信里，随行带上本次的报价产物。</p>
-        </div>
+      <header>
+        <strong>交接审核</strong>
+        <span>报价文件将随站内信交给审核人</span>
       </header>
 
       {/* 未落到参数上的那几条，在**送审这一刻**问一次。
@@ -876,8 +877,8 @@ function DmpkHandoffCard({ onHandoff, viewerName, unresolvedNotes = [], defaultN
         </div>
       ) : null}
       <div className="dmpkHandoffFields">
-        <label htmlFor="dmpk-handoff-to">
-          <span>交给</span>
+        <div>
+          <label htmlFor="dmpk-handoff-to">审核人</label>
           {/* 从裸 input 换成选人控件:自由文本打错了没有任何反馈——
               你把活交给了一个不存在的人,而系统看起来一切正常。 */}
           <PersonPicker
@@ -886,9 +887,9 @@ function DmpkHandoffCard({ onHandoff, viewerName, unresolvedNotes = [], defaultN
             value={to}
             onChange={setTo}
             excludeName={viewerName}
-            placeholder="选择接手的同事"
+            placeholder="选择审核人"
           />
-        </label>
+        </div>
         <label>
           <span>说明{unresolvedNotes.length ? <em className="dmpkHandoffRequired">必填</em> : null}</span>
           <input
@@ -900,7 +901,7 @@ function DmpkHandoffCard({ onHandoff, viewerName, unresolvedNotes = [], defaultN
         </label>
       </div>
       <div className="warningActions">
-        <button className="primaryButton compact" type="button" disabled={!ready} onClick={() => { if (ready) { onHandoff(to.trim(), note.trim()); setTo(""); setNote(""); } }}>交接</button>
+        <button className="primaryButton compact" type="button" disabled={!ready} onClick={() => { if (ready) { onHandoff(to.trim(), note.trim()); setTo(""); setNote(""); } }}>提交审核</button>
       </div>
     </section>
   );
@@ -914,11 +915,50 @@ function DmpkHandoffCard({ onHandoff, viewerName, unresolvedNotes = [], defaultN
  */
 function DmpkFinalConfirmCard({ onPreview, onGenerate, onOpenInspector, recognizedCount = 0, hasQuote = false }: { onPreview: () => void; onGenerate: () => void; onOpenInspector: (panelId: DmpkInspectorPanelId) => void; recognizedCount?: number; /** 出过版了：这一下是重出，标题和按钮都得说「重新」 */ hasQuote?: boolean }) {
   const verb = hasQuote ? "重新生成" : "生成";
-  return <section className="warningDecision"><header className="warningDecisionHeader"><div><span>报价前确认</span><strong>{hasQuote ? "参数已更新，重新生成报价单" : "参数已齐全，可以生成正式报价单"}</strong><p>{hasQuote ? "已出的那版报价单按的是旧参数。" : ""}请先预览完整参数和计价规则，也可以<PanelLink panelId="evidence" onOpen={onOpenInspector}>查看报价明细</PanelLink>。{recognizedCount ? <>其中 <b>{recognizedCount} 项来自文件识别</b>，尚未逐项确认，生成即视为确认。</> : null}确认后将{verb} Word 报价单与 Excel 报价明细。</p></div><small>{hasQuote ? "待重出" : "待确认"}</small></header><div className="warningActions"><button className="previewIconOnlyButton" type="button" onClick={onPreview} aria-label="预览全部参数"><Eye size={16} /></button><button className="primaryButton compact" type="button" onClick={onGenerate}>{recognizedCount ? `确认并${verb}报价单` : `${verb}报价单`}</button></div></section>;
+  return (
+    <section className="warningDecision quoteReady">
+      <header>
+        <strong>{hasQuote ? "参数已更新，原报价单待重出" : "报价前确认"}</strong>
+        <span>Word 报价单与 Excel 明细 · USD</span>
+      </header>
+      {recognizedCount ? <p>仍有 {recognizedCount} 项文件识别结果未经确认。生成报价单将一并确认这些参数。</p> : null}
+      <div className="warningActions">
+        <button className="secondaryButton compact" type="button" onClick={onPreview} aria-label="预览全部参数">
+          <Eye size={15} aria-hidden="true" />预览参数
+        </button>
+        <PanelLink panelId="evidence" onOpen={onOpenInspector}>查看费用明细</PanelLink>
+        <button className="primaryButton compact" type="button" onClick={onGenerate}>
+          {recognizedCount ? `确认并${verb}报价单` : `${verb}报价单`}
+        </button>
+      </div>
+    </section>
+  );
 }
 
 function DmpkArtifactCards({ onPreview, onOpenInspector }: { onPreview: (kind: "word" | "excel") => void; onOpenInspector: (panelId: DmpkInspectorPanelId) => void }) {
-  return <section className="artifactCards" data-minimap="artifact" data-minimap-label="报价单产物"><div className="agentReply artifactReply"><span className="replyLogoMark"><img src="/logo/bioaz-logo.svg" alt="" /></span><p>报价单已生成。你可以<PanelLink panelId="artifacts" onOpen={onOpenInspector}>查看产物列表</PanelLink>，或直接预览下方文件。</p></div>{(["word", "excel"] as const).map((kind) => <article className="artifactCard" key={kind}><span className="artifactFileIcon">{kind === "word" ? <FileText size={24} /> : <FileSpreadsheet size={24} />}</span><div><strong>{kind === "word" ? "中文 Word 报价单" : "Excel 报价明细"}</strong><p>{kind === "word" ? "DMPK 正式报价单，包含服务范围、美元收费明细、系数和交付说明。" : "报价明细表，包含实际量、计费量、价格来源、系数及金额校验。"}</p><span>{kind === "word" ? "Document · DOCX · USD" : "Spreadsheet · XLSX · 规则 2.0"}</span></div><button className="artifactActionButton" type="button" onClick={() => onPreview(kind)} aria-label="预览"><Eye size={16} /><span>预览</span></button></article>)}</section>;
+  return (
+    <section className="artifactCards quoteFiles" data-minimap="artifact" data-minimap-label="报价单产物">
+      <header>
+        <strong>报价文件</strong>
+        <PanelLink panelId="artifacts" onOpen={onOpenInspector}>查看产物列表</PanelLink>
+      </header>
+      {(["word", "excel"] as const).map((kind) => {
+        const title = kind === "word" ? "Word 报价单" : "Excel 报价明细";
+        return (
+          <article key={kind}>
+            {kind === "word" ? <FileText size={19} aria-hidden="true" /> : <FileSpreadsheet size={19} aria-hidden="true" />}
+            <div>
+              <strong>{title}</strong>
+              <p>{kind === "word" ? "服务范围、费用与交付说明" : "计费量、价格来源与金额校验"}</p>
+            </div>
+            <button className="artifactActionButton" type="button" onClick={() => onPreview(kind)} aria-label={`预览${title}`}>
+              <Eye size={15} aria-hidden="true" />预览
+            </button>
+          </article>
+        );
+      })}
+    </section>
+  );
 }
 
 export function DmpkParameterPanel({ fields, activeGroup, openGroups, completedCount, totalRequired, stage, onToggle, onEdit }: { fields: DmpkField[]; activeGroup: DmpkGroupId; openGroups: Record<DmpkGroupId, boolean>; completedCount: number; totalRequired: number; stage: DmpkStage; onToggle: (id: DmpkGroupId) => void; onEdit: (id: string) => void }) {

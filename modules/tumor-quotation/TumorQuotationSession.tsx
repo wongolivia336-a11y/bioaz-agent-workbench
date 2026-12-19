@@ -433,6 +433,7 @@ export default function TumorQuotationSession({
           disabled={stage === "thinking" || stage === "generating" || (stage === "collecting" && composerPending.length > 0 && !composerText.trim()) || (!draftTabs.length && !composerText.trim())}
         />
         <WorkbenchPanelBody
+          onDismiss={() => setPanelOpen(false)}
           panels={railPanels}
           visibleIds={visiblePanelIds}
           onVisibleIdsChange={setVisiblePanelIds}

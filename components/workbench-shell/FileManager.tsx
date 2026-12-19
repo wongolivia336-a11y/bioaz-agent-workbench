@@ -1,5 +1,6 @@
 "use client";
 
+import { isComposingKey } from "../../lib/keyboard";
 import {
   ArrowUpDown,
   Briefcase,
@@ -381,7 +382,7 @@ export function FileManager({
                 autoFocus
                 value={projectDraft}
                 onChange={(event) => setProjectDraft(event.target.value)}
-                onKeyDown={(event) => { if (event.key === "Enter") commitProject(); if (event.key === "Escape") cancelProjectCreate(); }}
+                onKeyDown={(event) => { if (!isComposingKey(event.nativeEvent) && event.key === "Enter") commitProject(); if (event.key === "Escape") cancelProjectCreate(); }}
                 placeholder={projectDraftType === "client" ? "空间名称，按 Enter 创建" : "资料空间名称，按 Enter 创建"}
                 aria-label="名称"
               />
@@ -433,7 +434,9 @@ export function FileManager({
 
             这里原本还有一条项目卡片带（点进某个项目），已删——顶栏那个筛选器
             干的是同一件事。"哪个项目有多少份"改由表格的「所属」列回答。 */}
-        <KnowledgeAsk projects={projects} files={rootFiles} onOpenFile={setPreviewFile} dock="floating" />
+        <div className="knowledgeAskDock">
+          <KnowledgeAsk projects={projects} files={rootFiles} onOpenFile={setPreviewFile} dock="floating" />
+        </div>
 
         {previewFile ? <FilePreview file={previewFile} onClose={() => setPreviewFile(null)} /> : null}
         {detailFile ? <FileDetails file={detailFile} onClose={() => setDetailFile(null)} /> : null}
@@ -610,7 +613,9 @@ export function FileManager({
           的胶囊——同一件事两套控件两套词，用户还得分别学一遍。 */}
       {/* 资料空间才给「存到产物」：项目里的产物由任务生成，问答存进去会
           混淆"这份东西是怎么来的"。 */}
-      <KnowledgeAsk projects={projects} files={activeFiles} onOpenFile={setPreviewFile} dock="floating" defaultScope={project} onSaveAnswer={isLibrarySpace ? saveAnswer : undefined} />
+      <div className="knowledgeAskDock">
+        <KnowledgeAsk projects={projects} files={activeFiles} onOpenFile={setPreviewFile} dock="floating" defaultScope={project} onSaveAnswer={isLibrarySpace ? saveAnswer : undefined} />
+      </div>
       {previewFile ? <FilePreview file={previewFile} onClose={() => setPreviewFile(null)} /> : null}
       {detailFile ? <FileDetails file={detailFile} onClose={() => setDetailFile(null)} /> : null}
     </section>
