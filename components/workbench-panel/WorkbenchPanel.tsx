@@ -3,6 +3,7 @@
 import { Check, CircleAlert, Columns2, Maximize2, Minimize2, PanelRightClose, PanelRightOpen, Plus, X } from "lucide-react";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { ResolvedInspectorPanel } from "../workbench-inspector/WorkbenchInspector";
+import { useModalDismiss } from "../ui/useModalDismiss";
 import { useDismissableLayer } from "../workbench-shell/useDismissableLayer";
 
 /* 默认宽度不写在这里——各模块的 `--panel-width` 不一样（DMPK 320、QA 与肿瘤
@@ -44,6 +45,8 @@ function widthForColumns(n: number) {
 }
 
 type PanelState = {
+  onDismiss: () => void;
+  fallback?: { title: string; body: React.ReactNode };
   panels: ResolvedInspectorPanel[];
   /** 当前显示的 tab 顺序按 panels 的注册顺序，不按勾选顺序，避免 tab 位置跳动 */
   visibleIds: string[];
@@ -104,9 +107,6 @@ function PanelResizer({ panelRef }: { panelRef: React.RefObject<HTMLElement> }) 
   const workspace = () => panelRef.current?.parentElement ?? null;
   const measure = () => panelRef.current?.getBoundingClientRect().width ?? PANEL_WIDTH_MIN;
 
-  // 报给读屏的初始值只能量出来，各模块的默认宽度不同
-  useEffect(() => { setWidth(measure()); }, []); // eslint-disable-line react-hooks/exhaustive-deps
-
   const clamp = (next: number) => {
     const room = workspace()?.getBoundingClientRect().width ?? Number.POSITIVE_INFINITY;
     const ceiling = Math.max(PANEL_WIDTH_MIN, Math.min(PANEL_WIDTH_MAX, room - CONVERSATION_MIN_WIDTH));
@@ -118,6 +118,21 @@ function PanelResizer({ panelRef }: { panelRef: React.RefObject<HTMLElement> }) 
     workspace()?.style.setProperty("--panel-width", `${settled}px`);
     return settled;
   };
+
+  // 大屏拖宽后切回窄窗，也要给左侧保留一列可用宽度。
+  useEffect(() => {
+    const container = workspace();
+    if (!container) return;
+    const observer = new ResizeObserver(() => {
+      const customWidth = parseFloat(container.style.getPropertyValue("--panel-width"));
+      if (customWidth && container.clientWidth >= PANEL_WIDTH_MIN + CONVERSATION_MIN_WIDTH && customWidth > clamp(customWidth)) {
+        apply(customWidth);
+      }
+      setWidth(measure());
+    });
+    observer.observe(container);
+    return () => observer.disconnect();
+  }, [panelRef]);
 
   const reset = () => {
     workspace()?.style.removeProperty("--panel-width");
@@ -175,11 +190,25 @@ function PanelResizer({ panelRef }: { panelRef: React.RefObject<HTMLElement> }) 
  * 面板本体，占满白卡右侧一整列（含顶栏那一行），左侧一条顶天立地的分界线。
  * tab 栏是它自己的头部，所以分界线两侧一眼能分出「对话」与「面板」。
  */
-export function WorkbenchPanelBody({ panels, visibleIds, onVisibleIdsChange, activePanelId, onPanelChange, hintIds = [], open = true, focus = false, onFocusChange, columnIds, onColumnIdsChange }: PanelState & { open?: boolean }) {
+export function WorkbenchPanelBody({ onDismiss, fallback, panels, visibleIds, onVisibleIdsChange, activePanelId, onPanelChange, hintIds = [], open = true, focus = false, onFocusChange, columnIds, onColumnIdsChange }: PanelState & { open?: boolean }) {
   const columns = Boolean(onColumnIdsChange);
   const [menuOpen, setMenuOpen] = useState(false);
-  const menuRef = useDismissableLayer<HTMLDivElement>(menuOpen, () => setMenuOpen(false));
-  const panelRef = useRef<HTMLElement>(null);
+  const [compact, setCompact] = useState(false);
+  useEffect(() => {
+    const media = window.matchMedia("(max-width: 799px)");
+    const update = () => setCompact(media.matches);
+    update();
+    media.addEventListener("change", update);
+    return () => media.removeEventListener("change", update);
+  }, []);
+  const floating = compact && open;
+  useEffect(() => { if (!open) setMenuOpen(false); }, [open]);
+  const dismiss = () => {
+    setMenuOpen(false);
+    onDismiss();
+  };
+  const { ref: panelRef, onKeyDown } = useModalDismiss<HTMLElement>(dismiss, floating);
+  const menuRef = useDismissableLayer<HTMLDivElement>(menuOpen && open, () => setMenuOpen(false));
 
   const visiblePanels = panels.filter((panel) => visibleIds.includes(panel.id));
 
@@ -238,6 +267,25 @@ export function WorkbenchPanelBody({ panels, visibleIds, onVisibleIdsChange, act
   const leadingPanels = requestedColumns.slice(0, Math.max(0, capacity - 1));
   const trailingPanels = visiblePanels.filter((panel) => !leadingPanels.includes(panel));
   const trailingActive = trailingPanels.find((panel) => panel.id === activePanelId) ?? trailingPanels[0];
+  const tabStrip = useRef<HTMLDivElement>(null);
+
+  // 从加号菜单切换到溢出的标签时，只移动标签条，保持对话滚动位置。
+  useLayoutEffect(() => {
+    const strip = tabStrip.current;
+    if (!open || !strip || !trailingActive) return;
+    const reveal = () => {
+      const tab = strip.querySelector('[aria-selected="true"]')?.parentElement;
+      if (!tab || strip.scrollWidth <= strip.clientWidth) return;
+      const bounds = strip.getBoundingClientRect();
+      const item = tab.getBoundingClientRect();
+      if (item.left < bounds.left) strip.scrollLeft += item.left - bounds.left;
+      else if (item.right > bounds.right) strip.scrollLeft += item.right - bounds.right;
+    };
+    reveal();
+    const watcher = new ResizeObserver(reveal);
+    watcher.observe(strip);
+    return () => watcher.disconnect();
+  }, [open, trailingActive?.id, trailingPanels.length]);
   /* 只在**用户刚要求的并列没排下**时才说话。
      以前是「可见面板数 > 列数」就一直挂着——可标签比列多本来就是常态，
      那条提示于是长期占着批注列顶上那块地方，像在报错。 */
@@ -429,8 +477,15 @@ export function WorkbenchPanelBody({ panels, visibleIds, onVisibleIdsChange, act
   };
 
   return (
+    <>
+    {floating ? <div aria-hidden="true" className="workbenchPanelBackdrop" onClick={dismiss} /> : null}
     <aside
       ref={panelRef}
+      aria-label="工作面板"
+      role={floating ? "dialog" : undefined}
+      aria-modal={floating || undefined}
+      tabIndex={floating ? -1 : undefined}
+      onKeyDown={floating ? onKeyDown : undefined}
       className={`workbenchPanel ${open ? "isOpen" : ""} ${focus ? "isFocus" : ""} ${leadingPanels.length || dragEffect === "split" ? "isColumns" : ""} ${dragEffect === "merge" ? "isDropToTabs" : ""}`}
       /* 拖出新列时先把网格多算一列，让占位块真的占住地方——
          人看到的是「松手之后就长这样」，而不是一片提示色。 */
@@ -520,7 +575,8 @@ export function WorkbenchPanelBody({ panels, visibleIds, onVisibleIdsChange, act
       ) : null}
 
       <div className="workbenchPanelTabs">
-        <div className="workbenchPanelTabScroll" role="tablist" aria-label="工作面板">
+        {!trailingActive && fallback ? <strong>{fallback.title}</strong> : null}
+        <div ref={tabStrip} className="workbenchPanelTabScroll" role="tablist" aria-label="工作面板">
           {trailingPanels.map((panel) => {
             const Icon = panel.icon;
             const selected = panel.id === trailingActive?.id;
@@ -618,6 +674,12 @@ export function WorkbenchPanelBody({ panels, visibleIds, onVisibleIdsChange, act
             </div>
           ) : null}
         </div>
+        {floating ? (
+          <button type="button" className="workbenchPanelDismiss" data-initial-focus onClick={dismiss}
+            title="收起工作面板" aria-label="收起工作面板">
+            <PanelRightClose size={16} />
+          </button>
+        ) : null}
         {/* 「加内容」与「改视图」是两组语义，中间一条淡竖线隔开。
             按钮常驻占位——当前 tab 不支持全屏时只置灰，不移除，
             否则加号会跟着 tab 切换左右横跳。 */}
@@ -652,7 +714,7 @@ export function WorkbenchPanelBody({ panels, visibleIds, onVisibleIdsChange, act
             {focus ? "全屏下最多并列三个。" : "把面板往左拖宽，或收起左侧任务栏。"}
           </p>
         ) : null}
-        {trailingActive ? <PanelContent panel={trailingActive} /> : null}
+        {trailingActive ? <PanelContent panel={trailingActive} /> : fallback?.body}
       </div>
 
       {/* 跟着指针走的那一片。fixed 定位、不吃指针事件——
@@ -677,6 +739,7 @@ export function WorkbenchPanelBody({ panels, visibleIds, onVisibleIdsChange, act
         </span>
       ) : null}
     </aside>
+    </>
   );
 }
 

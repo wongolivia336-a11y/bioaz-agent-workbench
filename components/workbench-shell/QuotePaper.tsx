@@ -42,19 +42,38 @@ const noBubble = () => null;
 export function QuoteSheetPaper({ rowClass = noClass, bubble = noBubble, data = defaultQuotePaper }: PaperProps) {
   const { meta, items, params, subtotals } = data;
   const categories = categoriesOf(items);
+  const showAmounts = items.some((item) => "amount" in item);
   return (
-    <article className="quoteSheet">
-      <header><strong>{meta.title}</strong><small>内部计算表 · {meta.currency}</small></header>
+    <article className={showAmounts ? "quoteSheet isCalculated" : "quoteSheet"}>
+      <header><strong>{meta.title}</strong><small>内部计算表 · {meta.currency}</small>
+        {showAmounts ? <b>合计 {meta.currency} {money(meta.discountedPrice)}</b> : null}
+      </header>
       <div className="quoteSheetGrid">
         <section className="quoteSheetItems">
           <table>
-            <thead><tr><th>Category</th><th>Item</th><th>Unit Price</th></tr></thead>
+            <thead>
+              <tr>
+                <th>类别</th>
+                <th>计费项目</th>
+                <th className="quoteNum">单价</th>
+                {showAmounts ? <th className="quoteNum">金额</th> : null}
+              </tr>
+            </thead>
             <tbody>
               {categories.map((category) => items.filter((item) => item.category === category).map((item, index) => (
                 <tr key={item.id} data-anchor={item.id} className={rowClass(item.id)}>
                   <td className="quoteCategoryCell">{index === 0 ? category : ""}</td>
-                  <td><strong>{item.item}</strong><small>{item.description}</small>{bubble(item.id)}</td>
-                  <td className="quoteNum">{item.unitPrice === undefined ? "—" : money(item.unitPrice)}{item.note ? <small className="quoteNumNote">{item.note}</small> : null}</td>
+                  <td>
+                    <strong>{item.item}</strong>
+                    <small>{item.description}</small>
+                    {showAmounts && item.note ? <small className="sheetSource">{item.note}</small> : null}
+                    {bubble(item.id)}
+                  </td>
+                  <td className="quoteNum">
+                    {item.unitPrice === undefined ? "—" : money(item.unitPrice)}
+                    {!showAmounts && item.note ? <small className="quoteNumNote">{item.note}</small> : null}
+                  </td>
+                  {showAmounts ? <td className="quoteNum sheetAmount">{item.amount === undefined ? "—" : money(item.amount)}</td> : null}
                 </tr>
               )))}
             </tbody>
@@ -64,7 +83,7 @@ export function QuoteSheetPaper({ rowClass = noClass, bubble = noBubble, data = 
         {/* 原表第 22 行那句「Yellow-highlighted fields are editable」说的就是这一批——
             它们是人可以改的,也就是最该被核的。 */}
         <section className="quoteSheetParams">
-          <h4>可编辑参数</h4>
+          <h4>本单参数</h4>
           <table>
             <tbody>
               {params.map((param) => (

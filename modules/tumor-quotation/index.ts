@@ -21,7 +21,7 @@ export const tumorQuotationModule: AgentModuleDefinition = {
     keywords: /肿瘤.*报价|模型.*报价|药效.*报价|cdx|pdx|荷瘤/i,
     clarification: "这是一项肿瘤药效评价报价工作吗？",
   }],
-  quickStarts: [{ id: "tumor-quotation", label: "肿瘤报价", prompt: "我要发起一份肿瘤项目报价", icon: ReceiptText }],
+  quickStarts: [{ id: "tumor-quotation", label: "肿瘤报价", caption: "按研究方案核算费用", prompt: "我要发起一份肿瘤项目报价", icon: ReceiptText }],
   stages: [
     { id: "identify", label: "识别业务线" },
     { id: "collect", label: "参数收集" },

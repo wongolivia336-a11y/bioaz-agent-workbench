@@ -1,5 +1,6 @@
 "use client";
 
+import { isComposingKey } from "../../lib/keyboard";
 import { ArrowRight, BookOpen, Check, FileSpreadsheet, FileText, Highlighter, MessageSquare, Trash2 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Dialog, EmptyState } from "../ui";
@@ -411,7 +412,7 @@ export function QuoteReviewCanvas({ ticket, notes, onNotesChange, reviewer, revi
                   placeholder="添加批注…"
                   onChange={(event) => setDraft({ ...draft, note: { ...draft.note, text: event.target.value } })}
                   onKeyDown={(event) => {
-                    if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); commit(); }
+                    if (!isComposingKey(event.nativeEvent) && event.key === "Enter" && !event.shiftKey) { event.preventDefault(); commit(); }
                     if (event.key === "Escape") { event.stopPropagation(); setDraft(null); }
                   }}
                 />

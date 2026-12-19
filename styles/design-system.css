@@ -82,7 +82,11 @@
 /* 按下去要有反应：底色变一下不够，还要缩一点。
    0.97 很轻，轻到没人会专门注意；但少了它，按钮摸起来像贴纸——
    点了之后要等界面回应才知道系统收到没有，中间那一段是空的。 */
-.bioazUiButton:active:not(:disabled),
+.bioazUiButton--primary:active:not(:disabled) {
+  background: var(--bioaz-action-primary-hover);
+  transform: scale(0.97);
+}
+.bioazUiButton:not(.bioazUiButton--primary):active:not(:disabled),
 .bioazUiIconButton:active:not(:disabled) {
   background: var(--bioaz-surface-active);
   transform: scale(0.97);
@@ -166,8 +170,8 @@
 
 .bioazUiActionCard:hover:not(:disabled) {
   border-color: var(--bioaz-agent-accent-border);
-  box-shadow: var(--bioaz-shadow-action-glow);
-  transform: translateY(-1px);
+  box-shadow: var(--bioaz-shadow-subtle);
+  transform: none;
 }
 
 .bioazUiActionCard:focus-visible {
@@ -183,24 +187,6 @@
 .bioazUiActionCard:disabled {
   background: var(--bioaz-surface-hover);
   color: var(--bioaz-text-disabled);
-}
-
-.taskExampleGrid .bioazUiActionCard {
-  border-radius: var(--bioaz-radius-container);
-}
-
-.taskExampleGrid .bioazUiActionCard:hover:not(:disabled) {
-  border-color: var(--bioaz-agent-accent-border);
-  box-shadow: var(--bioaz-shadow-action-glow);
-  transform: translateY(-1px);
-}
-
-.taskExampleGrid .bioazUiActionCard:focus-visible {
-  border-color: var(--bioaz-agent-accent-border);
-  box-shadow:
-    0 0 0 3px var(--bioaz-agent-focus-ring),
-    var(--bioaz-shadow-action-glow);
-  transform: none;
 }
 
 .bioazDesignSystemPage {
@@ -253,8 +239,7 @@ body:has(.bioazDesignSystemPage) {
   align-items: center;
 }
 
-.bioazDsSummary { flex-wrap: wrap; gap: var(--bioaz-space-2); margin-top: var(--bioaz-space-5); }
-.bioazDsSummary span,
+.bioazDsSummary { flex-wrap: wrap; gap: var(--bioaz-space-4); color: var(--bioaz-text-tertiary); font-size: var(--bioaz-type-label-size); }
 .bioazExampleBlock > header span,
 .bioazComponentDocs article > header em {
   border: 1px solid var(--bioaz-border);
@@ -284,7 +269,7 @@ body:has(.bioazDesignSystemPage) {
   scroll-margin-top: 124px;
 }
 
-.bioazDsSectionHeading { justify-content: space-between; gap: var(--bioaz-space-4); margin-bottom: var(--bioaz-space-6); }
+.bioazDsSectionHeading { justify-content: space-between; gap: var(--bioaz-space-4); }
 .bioazDsSectionHeading > div { display: grid; gap: var(--bioaz-space-1); }
 .bioazDsSectionHeading h2 { margin: 0; }
 .bioazDsSectionHeading > code { color: var(--bioaz-text-tertiary); font-size: var(--bioaz-type-label-size); }
@@ -424,6 +409,51 @@ body:has(.bioazDesignSystemPage) {
   padding: var(--bioaz-space-12) 0 var(--bioaz-space-16);
 }
 
+.bioazColorGuide {
+  display: grid;
+  gap: var(--bioaz-space-6);
+  padding: var(--bioaz-space-6);
+  border: 1px solid var(--bioaz-border);
+  border-radius: var(--bioaz-radius-container);
+  background: var(--bioaz-surface);
+  font-size: var(--bioaz-type-small-size);
+}
+.bioazPalette {
+  display: grid;
+  grid-template-columns: 116px repeat(6, minmax(0, 1fr));
+  align-items: start;
+  gap: var(--bioaz-space-3);
+}
+.bioazPalette > div {
+  display: grid;
+  gap: var(--bioaz-space-1);
+}
+.bioazPalette i {
+  display: block;
+  height: 52px;
+  margin-bottom: var(--bioaz-space-1);
+  border-radius: var(--bioaz-radius-tool);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--bioaz-text-primary) 7%, transparent);
+}
+.bioazPalette code {
+  color: var(--bioaz-text-tertiary);
+  font-size: var(--bioaz-type-label-size);
+}
+.bioazPaletteStates {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--bioaz-space-3);
+  padding-top: var(--bioaz-space-5);
+  border-top: 1px solid var(--bioaz-border-subtle);
+}
+.bioazPaletteStates strong { flex-basis: 116px; }
+@media (max-width: 800px) {
+  .bioazPalette { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .bioazPalette strong { grid-column: 1 / -1; }
+  .bioazPaletteStates strong { flex-basis: 100%; }
+}
+
 .bioazDesignSystemIntro {
   display: grid;
   max-width: 720px;
@@ -431,6 +461,7 @@ body:has(.bioazDesignSystemPage) {
 }
 
 .bioazDesignSystemIntro h1,
+.bioazDesignSystemIntro p,
 .bioazDesignSystemSection h2,
 .bioazDesignSystemSection p {
   margin: 0;
@@ -542,6 +573,7 @@ body:has(.bioazDesignSystemPage) {
    StatusChip — 语气到视觉的唯一映射，替代此前 43 处硬编码色值
    =================================================================== */
 .bioazUiStatusChip {
+  width: fit-content;
   display: inline-flex;
   align-items: center;
   gap: 5px;
@@ -800,7 +832,7 @@ body:has(.bioazDesignSystemPage) {
   background: var(--bioaz-surface-hover);
 }
 .bioazUiDialog .kbAssignOptions button.active {
-  border-color: rgba(92, 96, 184, 0.32);
+  border-color: rgba(var(--bioaz-brand-rgb), 0.32);
   background: var(--bioaz-agent-accent-soft);
 }
 .bioazUiDialog .kbAssignOptions button > span:nth-child(2) {
@@ -898,7 +930,7 @@ body:has(.bioazDesignSystemPage) {
   margin-top: 6px;
 }
 .bioazUiDrawer .kbScopeOption.active {
-  border-color: rgba(92, 96, 184, 0.32);
+  border-color: rgba(var(--bioaz-brand-rgb), 0.32);
   background: var(--bioaz-agent-accent-soft);
   color: var(--bioaz-text-primary);
 }
@@ -960,7 +992,7 @@ body:has(.bioazDesignSystemPage) {
   bottom: -1px;
   left: var(--bioaz-navtab-pad-x);
   height: 2px;
-  border-radius: 2px 2px 0 0;
+  border-radius: var(--bioaz-radius-tool) var(--bioaz-radius-tool) 0 0;
   background: var(--bioaz-agent-accent);
   content: "";
 }
@@ -1001,7 +1033,7 @@ body:has(.bioazDesignSystemPage) {
   align-items: center;
   gap: 5px;
   border: 0;
-  border-radius: 6px;
+  border-radius: var(--bioaz-radius-tool);
   background: transparent;
   color: var(--bioaz-text-secondary);
   cursor: pointer;
@@ -1121,7 +1153,7 @@ body:has(.bioazDesignSystemPage) {
 /* hover 只变边框与底色——不上浮、不加阴影 */
 .projectFolderStrip > button:hover,
 .kbFolderStrip > button:hover {
-  border-color: rgba(92, 96, 184, 0.28);
+  border-color: rgba(var(--bioaz-brand-rgb), 0.28);
   background: var(--bioaz-surface-hover);
   box-shadow: none;
   transform: none;

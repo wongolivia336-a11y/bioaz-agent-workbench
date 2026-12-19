@@ -1,5 +1,6 @@
 "use client";
 
+import { isComposingKey } from "../../lib/keyboard";
 import { ArrowUp, ChevronDown, ChevronUp } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
@@ -169,7 +170,7 @@ export function FloatingChatDock({ messages, text, onTextChange, onSend, disable
           placeholder={placeholder}
           onChange={(event) => onTextChange(event.target.value)}
           onKeyDown={(event) => {
-            if (event.key !== "Enter" || event.shiftKey) return;
+            if (isComposingKey(event.nativeEvent) || event.key !== "Enter" || event.shiftKey) return;
             event.preventDefault();
             submit();
           }}

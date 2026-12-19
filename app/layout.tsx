@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import "../styles/tokens.css";
 import "./globals.css";
+import "./agent-execution.css";
+import "./workspace-library.css";
+import "./operational-workflows.css";
 import "./iteration.css";
 import "./review.css";
 import "./quotation-management.css";

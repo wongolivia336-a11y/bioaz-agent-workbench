@@ -1,7 +1,7 @@
 "use client";
 
 import { ArrowLeft, ChevronRight, ChevronUp, Info, Lock, LogOut, Settings, Settings2 } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { NavTabs, SegmentedControl } from "../../components/ui";
 import BusinessPicker from "./components/BusinessPicker";
 import DmpkRuleAssistant from "./components/DmpkRuleAssistant";
@@ -55,7 +55,10 @@ export function QuotationManagement({
   const [scenarioFilter, setScenarioFilter] = useState<ScenarioFilter>("all");
   const [dialog, setDialog] = useState<ManagementDialogType>(null);
   const [adminMenuOpen, setAdminMenuOpen] = useState(false);
-  const [ruleDraft, setRuleDraft] = useState<string | null>(initialDraft ?? null);
+  // 此处只保留当前页面的输入草稿，按检测类型分开，不写入发布版本。
+  const [drafts, setDrafts] = useState<Partial<Record<DetectionScenario, string>>>({ pk: initialDraft ?? "" });
+  const editor = useRef<HTMLTextAreaElement>(null);
+  const pageTitle = useRef<HTMLHeadingElement>(null);
 
   const allowsAll = listTabs.includes(tab);
   /* 画布类 tab 一次只能看一类，落到具体那一类上，不留「全部」这个假状态 */
@@ -64,6 +67,8 @@ export function QuotationManagement({
   }, [allowsAll, scenarioFilter]);
 
   const activeScenario: DetectionScenario = scenarioFilter === "all" ? "pk" : scenarioFilter;
+  const ruleDraft = drafts[activeScenario] ?? "";
+  const setRuleDraft = (value: string) => setDrafts((previous) => ({ ...previous, [activeScenario]: value }));
   const currentTab = tabs.find((item) => item.id === tab);
   const scenarioFilterItems: Array<{ id: ScenarioFilter; label: string }> = [
     ...(allowsAll ? [{ id: "all" as ScenarioFilter, label: "全部" }] : []),
@@ -119,7 +124,7 @@ export function QuotationManagement({
             <header className="quotationPageHeader">
               <div>
                 <span>DMPK QUOTATION</span>
-                <h1>{currentTab?.label}</h1>
+                <h1 ref={pageTitle} tabIndex={-1}>{currentTab?.label}</h1>
                 <p>{tab === "prices" ? `当前发布版本 v1.0.13 · ${tabDescriptions.prices}` : tabDescriptions[tab]}</p>
               </div>
               {readOnly ? null : tab === "prices" ? (
@@ -165,7 +170,7 @@ export function QuotationManagement({
             {tab === "prices" ? (
               <PriceConfig filter={scenarioFilter} readOnly={readOnly} />
             ) : tab === "rules" ? (
-              <RuleConfig scenario={activeScenario} draftRequest={ruleDraft} />
+              <RuleConfig key={activeScenario} scenario={activeScenario} prompt={ruleDraft} onPromptChange={setRuleDraft} editorRef={editor} />
             ) : tab === "parameters" ? (
               <FieldConfig filter={scenarioFilter} onAdd={() => setDialog("new-parameter")} />
             ) : (
@@ -175,12 +180,27 @@ export function QuotationManagement({
         )}
       </section>
 
-      {business === "dmpk" ? (
+      {business === "dmpk" && !readOnly ? (
         <DmpkRuleAssistant
           scenario={activeScenario}
           activeTab={tab}
-          onTabChange={setTab}
-          onRuleDraft={(draft) => { setRuleDraft(draft); setTab("rules"); }}
+          ruleDraft={ruleDraft}
+          onTabChange={(next) => {
+            setTab(next);
+            requestAnimationFrame(() => pageTitle.current?.focus());
+          }}
+          onRuleDraft={(request) => {
+            if (ruleDraft.trim() !== request) {
+              setRuleDraft(ruleDraft.trim() ? ruleDraft.trimEnd() + "\n" + request : request);
+            }
+            setTab("rules");
+            requestAnimationFrame(() => {
+              const field = editor.current;
+              if (!field) return;
+              field.focus();
+              field.setSelectionRange(field.value.length, field.value.length);
+            });
+          }}
         />
       ) : null}
       {dialog ? <ManagementDialog dialog={dialog} onClose={() => setDialog(null)} /> : null}

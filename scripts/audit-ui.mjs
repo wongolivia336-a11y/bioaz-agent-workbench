@@ -49,8 +49,19 @@ const allCode = code.map((c) => c.text).join("\n");
    这也正是本项目每个"改了不生效"的 CSS bug 的根因。 */
 const layout = fs.readFileSync(path.join(ROOT, "app/layout.tsx"), "utf8");
 const loadedRefs = [...layout.matchAll(/import\s+["']([^"']+\.css)["']/g)].map((m) => m[1]);
+/* 旧基线按拆分前的 globals.css 合并计数。另列物理文件之间的重复，方便排查覆盖。 */
+const GLOBAL_CASCADE_PARTS = new Set([
+  "./globals.css",
+  "./agent-execution.css",
+  "./workspace-library.css",
+  "./operational-workflows.css",
+]);
 const loaded = loadedRefs
-  .map((r) => ({ ref: r, abs: path.resolve(ROOT, "app", r) }))
+  .map((r) => ({
+    ref: r,
+    logicalRef: GLOBAL_CASCADE_PARTS.has(r) ? "./globals.css bundle" : r,
+    abs: path.resolve(ROOT, "app", r),
+  }))
   .filter((f) => fs.existsSync(f.abs));
 
 const stripComments = (css) => css.replace(/\/\*[\s\S]*?\*\//g, "");
@@ -59,7 +70,7 @@ const isKeyframeStop = (sel) => /^(from|to|\d+(\.\d+)?%)$/.test(sel);
 
 // ── 1. 重复选择器 ────────────────────────────────────────────────────────
 const occurrences = new Map();
-for (const { ref, abs } of loaded) {
+for (const { ref, logicalRef, abs } of loaded) {
   const lines = stripComments(fs.readFileSync(abs, "utf8")).split("\n");
   let depth = 0;
   lines.forEach((line, i) => {
@@ -71,7 +82,7 @@ for (const { ref, abs } of loaded) {
         for (const sel of head.split(",").map((s) => s.trim()).filter(Boolean)) {
           if (isKeyframeStop(sel)) continue;
           if (!occurrences.has(sel)) occurrences.set(sel, []);
-          occurrences.get(sel).push(`${ref}:${i + 1}`);
+          occurrences.get(sel).push({ location: `${ref}:${i + 1}`, source: logicalRef });
         }
       }
     }
@@ -79,7 +90,8 @@ for (const { ref, abs } of loaded) {
   });
 }
 const dupes = [...occurrences].filter(([, v]) => v.length > 1);
-const crossFile = dupes.filter(([, v]) => new Set(v.map((x) => x.split(":")[0])).size > 1);
+const acrossFiles = dupes.filter(([, v]) => new Set(v.map((x) => x.location.split(":")[0])).size > 1);
+const crossFile = dupes.filter(([, v]) => new Set(v.map((x) => x.source)).size > 1);
 
 // ── 2. 死类名 ────────────────────────────────────────────────────────────
 /* 子串命中,不解析 className。宁可漏报不可误杀:
@@ -154,7 +166,7 @@ const scales = [
     name: "圆角取值",
     have: distinct(/border-radius:\s*([^;}]+)[;}]/g).size,
     legal: 4,
-    note: "令牌 tool 8 / control 12 / container 16 / full",
+    note: "令牌 tool 6 / control 8 / container 12 / full",
   },
   {
     key: "fontSizeValues",
@@ -225,7 +237,8 @@ console.log("=".repeat(64));
 console.log(`全局加载的样式表        ${String(now.stylesheets).padStart(6)}${delta("stylesheets")}`);
 console.log(`选择器(去重)            ${String(now.selectors).padStart(6)}${delta("selectors")}`);
 console.log(`  其中被定义多次        ${String(now.duplicateSelectors).padStart(6)}${delta("duplicateSelectors")}`);
-console.log(`  其中跨文件重复        ${String(now.crossFileDuplicates).padStart(6)}${delta("crossFileDuplicates")}   ← 谁生效取决于 layout.tsx 的 import 顺序`);
+console.log(`  跨样式组重复          ${String(now.crossFileDuplicates).padStart(6)}${delta("crossFileDuplicates")}   ← 谁生效取决于 layout.tsx 的 import 顺序`);
+console.log(`  跨实际文件重复        ${String(acrossFiles.length).padStart(6)}  含 globals.css 拆分后的独立样式`);
 console.log(`疑似死类名              ${String(now.suspectDeadClasses).padStart(6)}${delta("suspectDeadClasses")}   ← 删前必须逐个确认没有动态拼接`);
 console.log("-".repeat(64));
 for (const d of drift) {
@@ -244,8 +257,8 @@ console.log("=".repeat(64));
 
 if (FULL) {
   console.log("\n跨文件重复 TOP 15（同一个选择器写在多个文件里）");
-  crossFile.sort((a, b) => b[1].length - a[1].length).slice(0, 15)
-    .forEach(([sel, v]) => console.log(`  ${String(v.length).padStart(2)}x  ${sel}\n        ${v.join("  ")}`));
+  acrossFiles.sort((a, b) => b[1].length - a[1].length).slice(0, 15)
+    .forEach(([sel, v]) => console.log(`  ${String(v.length).padStart(2)}x  ${sel}\n        ${v.map((x) => x.location).join("  ")}`));
   console.log("\n疑似死类名，按文件");
   deadByFile.slice(0, 10).forEach((f) => console.log(`  ${f.file.padEnd(32)} ${f.dead}/${f.of}   ${f.sample.join(", ")}`));
   console.log("\n手写弹窗的位置（应迁到 <Dialog>，除非它的 header/footer 结构确实不同）");

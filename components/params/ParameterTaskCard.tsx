@@ -33,6 +33,7 @@ export function ParameterTaskCard({
   eyebrow = "参数补全",
   collectTitle = "请补全报价参数",
   modalTitle = "报价参数",
+  commitLabel = "发送",
 }: {
   groups: ParamGroup[];
   /** 卡里要列出来的（还缺的那些）。空数组时卡片收起。 */
@@ -61,6 +62,7 @@ export function ParameterTaskCard({
   eyebrow?: string;
   collectTitle?: string;
   modalTitle?: string;
+  commitLabel?: string;
 }) {
   const [fullscreen, setFullscreen] = useState(false);
   const [selfOpen, setSelfOpen] = useState(false);
@@ -175,12 +177,12 @@ export function ParameterTaskCard({
           <div>
             <span>{eyebrow}</span>
             <strong>{mode === "edit" ? `修改${fields[0]?.label ?? "参数"}` : collectTitle}</strong>
-            {mode === "edit" ? <p>选择新值后发送，即可更新右侧参数。</p> : null}
+            {mode === "edit" ? <p>选择新值并{commitLabel}后更新右侧参数。</p> : null}
           </div>
           {/* 计数和入口平排一行，图标在右端。上下堆两行会在卡片右上角叠出
               一块比标题还高的方块，把标题压偏。 */}
           <div className="parameterCardHeadActions">
-            <small>{remaining ? `还需填写 ${remaining} 项` : "可继续调整，或直接发送"}</small>
+            <small>{remaining ? `还需填写 ${remaining} 项` : `可继续调整或${commitLabel}`}</small>
             {/* 全屏只在展开之后才给。折叠态放一颗「一屏看全」，是让人从
                 一个什么都没看见的状态直接跳到最重的那一级——中间那级
                 （就地填当前这一组）反而被跳过了，而它才是常用的。 */}
@@ -207,7 +209,7 @@ export function ParameterTaskCard({
                 : <p className="emptyPageNote">{pageGroup?.title}参数已齐全，可切换下一页继续补全。</p>}
             </div>
             <div className="parameterPager">
-              <p className="responsibilityNote">{remaining ? `还需填写 ${remaining} 项` : "可继续调整，或直接发送"}</p>
+              <p className="responsibilityNote">所选参数先暂存，{commitLabel}后生效。</p>
               {mode === "collect" && safePage > 0 ? <div><button type="button" onClick={() => setPage((current) => Math.max(0, current - 1))}>上一页</button></div> : null}
             </div>
           </>
@@ -250,7 +252,7 @@ function ParameterFullscreenModal({ groups, allFields, draftTabs, values, render
         })}
       </div>
       <footer className="dmpkParamModalFoot">
-        <p>{remaining ? `还需填写 ${remaining} 项` : "参数已齐全，关闭后发送即可"}</p>
+        <p>{remaining ? `还需填写 ${remaining} 项` : "参数已齐全，可关闭窗口并提交所选项"}</p>
         <button className="primaryButton compact" type="button" onClick={onClose}>完成</button>
       </footer>
       <ScrollTopButton targetRef={scrollRef} />

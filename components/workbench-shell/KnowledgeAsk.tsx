@@ -1,6 +1,7 @@
 "use client";
 
-import { ArrowLeft, ArrowUp, BookmarkPlus, Check, ChevronDown, FileText, History, Maximize2, Quote, Sparkles } from "lucide-react";
+import { isComposingKey } from "../../lib/keyboard";
+import { ArrowLeft, ArrowUp, BookmarkPlus, Check, ChevronDown, FileText, History, Maximize2, MessageSquareText, Quote } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import type { KnowledgeFile } from "../../lib/workbench/shellTypes";
@@ -159,7 +160,7 @@ export function KnowledgeAsk({ projects, files, onOpenFile, dock = "inline", def
       <input
         value={text}
         onChange={(event) => setText(event.target.value)}
-        onKeyDown={(event) => { if (event.key === "Enter") submit(); }}
+        onKeyDown={(event) => { if (!isComposingKey(event.nativeEvent) && event.key === "Enter") submit(); }}
         placeholder="问一个问题，比如「血浆样本保存条件是什么」"
         aria-label="向文件助手提问"
       />
@@ -207,7 +208,7 @@ export function KnowledgeAsk({ projects, files, onOpenFile, dock = "inline", def
         type="button"
         onClick={() => setOpen(true)}
       >
-        <Sparkles size={15} />
+        <MessageSquareText size={15} />
         <span>问问文件助手</span>
         <em>{scope}</em>
       </button>
@@ -231,7 +232,7 @@ export function KnowledgeAsk({ projects, files, onOpenFile, dock = "inline", def
         <div className="knowledgeAskSuggestions">
           {askSuggestions.map((suggestion) => (
             <button type="button" key={suggestion} onClick={() => ask(suggestion)}>
-              <Sparkles size={13} />
+              <MessageSquareText size={13} />
               <span>{suggestion}</span>
             </button>
           ))}
@@ -286,7 +287,7 @@ export function KnowledgeAsk({ projects, files, onOpenFile, dock = "inline", def
                 >
                   <ArrowLeft size={16} />
                 </button>
-                <span className="knowledgeAskWindowTitle"><Sparkles size={15} />文件助手</span>
+                <span className="knowledgeAskWindowTitle"><MessageSquareText size={15} />文件助手</span>
                 <span className="knowledgeAskWindowNote">临时会话，不会存进左侧任务</span>
               </header>
 

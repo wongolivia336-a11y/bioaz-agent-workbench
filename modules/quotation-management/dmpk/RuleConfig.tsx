@@ -1,7 +1,8 @@
 "use client";
 
+import { isComposingKey } from "../../../lib/keyboard";
 import { Bot, Check, GitBranch, Plus, Sparkles, X } from "lucide-react";
-import { useState } from "react";
+import { type RefObject, useEffect, useState } from "react";
 import type { DetectionScenario } from "./catalog";
 
 interface WorkflowNode {
@@ -75,22 +76,33 @@ const workflowMap: Record<DetectionScenario, WorkflowNode[]> = {
 };
 
 const nodeTypeLabels: Record<WorkflowNode["type"], { bg: string; color: string; border: string }> = {
-  start: { bg: "#f0f4ff", color: "#4a5af5", border: "#c7cfff" },
-  condition: { bg: "#fff8f0", color: "#e67e22", border: "#ffe4cc" },
-  formula: { bg: "#f0fff4", color: "#27ae60", border: "#c8f0d8" },
-  fee_item: { bg: "#f5f0ff", color: "#7e57c2", border: "#ddd4f5" },
-  summary: { bg: "#fff0f5", color: "#e91e63", border: "#f5c8d8" },
+  start: { bg: "var(--bioaz-surface-subtle)", color: "var(--bioaz-text-secondary)", border: "var(--bioaz-border)" },
+  condition: { bg: "var(--bioaz-brand-soft)", color: "var(--bioaz-brand-primary)", border: "var(--bioaz-brand-border)" },
+  formula: { bg: "var(--bioaz-surface-hover)", color: "var(--bioaz-text-primary)", border: "var(--bioaz-border)" },
+  fee_item: { bg: "var(--bioaz-surface-subtle)", color: "var(--bioaz-text-secondary)", border: "var(--bioaz-border)" },
+  summary: { bg: "var(--bioaz-brand-soft)", color: "var(--bioaz-brand-primary)", border: "var(--bioaz-brand-border)" },
 };
 
-export default function RuleConfig({ scenario, draftRequest }: { scenario: DetectionScenario; draftRequest?: string | null }) {
-  const incomingDraft = draftRequest || (typeof window !== "undefined" ? new URLSearchParams(window.location.search).get("draft") : null);
-  const [prompt, setPrompt] = useState(() => incomingDraft || "");
+export default function RuleConfig({ scenario, prompt, onPromptChange, editorRef }: {
+  scenario: DetectionScenario;
+  prompt: string;
+  onPromptChange: (value: string) => void;
+  editorRef: RefObject<HTMLTextAreaElement>;
+}) {
   const [generated, setGenerated] = useState(false);
   const [showTrial, setShowTrial] = useState(false);
   const [activeNode, setActiveNode] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
   const [published, setPublished] = useState(false);
   const nodes = workflowMap[scenario] ?? pkWorkflowNodes;
+
+  // 助手补充请求和手动编辑都会让上次预览失效。
+  useEffect(() => {
+    setGenerated(false);
+    setShowTrial(false);
+    setSaved(false);
+    setPublished(false);
+  }, [prompt]);
 
   const markChanged = () => { setShowTrial(false); setSaved(false); setPublished(false); };
 
@@ -130,8 +142,9 @@ export default function RuleConfig({ scenario, draftRequest }: { scenario: Detec
         </header>
         <section className="quotationRulePrompt">
           <textarea
+            ref={editorRef}
             value={prompt}
-            onChange={(event) => { setPrompt(event.target.value); setGenerated(false); setShowTrial(false); setSaved(false); setPublished(false); }}
+            onChange={(event) => onPromptChange(event.target.value)}
             aria-label="描述特殊报价规则"
             placeholder="例如：SD 大鼠超过 30 只时，动物使用费按 85 折计算"
           />
@@ -216,7 +229,7 @@ function EditableRuleToken({ initialValue, onChange }: { initialValue: string; o
   const [value, setValue] = useState(initialValue);
   const [editing, setEditing] = useState(false);
   return editing ? (
-    <input className="quotationRuleTokenInput" autoFocus value={value} onChange={(event) => { setValue(event.target.value); onChange(); }} onBlur={() => setEditing(false)} onKeyDown={(event) => { if (event.key === "Enter") setEditing(false); }} aria-label={`修改${initialValue}`} />
+    <input className="quotationRuleTokenInput" autoFocus value={value} onChange={(event) => { setValue(event.target.value); onChange(); }} onBlur={() => setEditing(false)} onKeyDown={(event) => { if (!isComposingKey(event.nativeEvent) && event.key === "Enter") setEditing(false); }} aria-label={`修改${initialValue}`} />
   ) : (
     <button type="button" title="点击修改" aria-label={`修改${value}`} onClick={() => setEditing(true)}>{value}<span className="quotationRuleTokenEdit">⌄</span></button>
   );

@@ -1,5 +1,6 @@
 "use client";
 
+import { isComposingKey } from "../../lib/keyboard";
 import { ArrowUpRight, BadgeDollarSign, Check, ChevronRight, ChevronUp, Eye, FileText, Folder, FolderOpen, Inbox, Library, LogOut, MoreHorizontal, Orbit, PanelRight, Pin, PinOff, Plus, Search, Settings, Trash2, Users, X } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { type InboxAccount } from "../../lib/workbench/mockInbox";
@@ -363,7 +364,7 @@ function ContainerCreateRow({ type, value, onChange, onCommit, onCancel }: { typ
         autoFocus
         value={value}
         onChange={(event) => onChange(event.target.value)}
-        onKeyDown={(event) => { if (event.key === "Enter") onCommit(); if (event.key === "Escape") onCancel(); }}
+        onKeyDown={(event) => { if (!isComposingKey(event.nativeEvent) && event.key === "Enter") onCommit(); if (event.key === "Escape") onCancel(); }}
         placeholder={type === "client" ? "空间名称" : "资料空间名称"}
         aria-label={type === "client" ? "空间名称" : "资料空间名称"}
       />
@@ -388,7 +389,7 @@ function SidebarLibrarySpace({ title, active, onOpen, onRename, onDelete }: { ti
     return (
       <div className="projectCreateRow sidebarInlineEditor">
         <Library size={14} />
-        <input autoFocus value={draft} onChange={(event) => setDraft(event.target.value)} onBlur={commit} onKeyDown={(event) => { if (event.key === "Enter") commit(); if (event.key === "Escape") { setDraft(title); setEditing(false); } }} aria-label="资料空间名称" />
+        <input autoFocus value={draft} onChange={(event) => setDraft(event.target.value)} onBlur={commit} onKeyDown={(event) => { if (!isComposingKey(event.nativeEvent) && event.key === "Enter") commit(); if (event.key === "Escape") { setDraft(title); setEditing(false); } }} aria-label="资料空间名称" />
       </div>
     );
   }
@@ -439,7 +440,7 @@ function SidebarProject({ title, highlighted = false, active = false, open, onTo
         {editing ? (
           <div className="projectCreateRow sidebarInlineEditor">
             <Folder size={14} />
-            <input autoFocus value={draft} onChange={(event) => setDraft(event.target.value)} onBlur={commit} onKeyDown={(event) => { if (event.key === "Enter") commit(); if (event.key === "Escape") { setDraft(title); setEditing(false); } }} aria-label="空间名称" />
+            <input autoFocus value={draft} onChange={(event) => setDraft(event.target.value)} onBlur={commit} onKeyDown={(event) => { if (!isComposingKey(event.nativeEvent) && event.key === "Enter") commit(); if (event.key === "Escape") { setDraft(title); setEditing(false); } }} aria-label="空间名称" />
           </div>
         ) : (
           <>
@@ -515,7 +516,7 @@ function SidebarTask({ item, active = false, pinned = false, unread = false, att
       {editing ? (
         <div className="projectCreateRow sidebarInlineEditor">
           <FileText size={14} />
-          <input autoFocus value={draft} onChange={(event) => setDraft(event.target.value)} onBlur={commit} onKeyDown={(event) => { if (event.key === "Enter") commit(); if (event.key === "Escape") { setDraft(item.title); setEditing(false); } }} aria-label="任务名称" />
+          <input autoFocus value={draft} onChange={(event) => setDraft(event.target.value)} onBlur={commit} onKeyDown={(event) => { if (!isComposingKey(event.nativeEvent) && event.key === "Enter") commit(); if (event.key === "Escape") { setDraft(item.title); setEditing(false); } }} aria-label="任务名称" />
         </div>
       ) : (
         <>

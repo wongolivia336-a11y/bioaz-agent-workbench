@@ -1,12 +1,13 @@
 "use client";
 
-import { ArrowLeft, Bot, ChevronRight, Folder, Network, Search, Sparkles, Zap } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, Bot, ChevronRight, Folder, Network, Play, Search, Zap } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { aggregateSkills, digitalScenarios, digitalTeamData, mcpData, type DigitalCoworker, type DigitalSkill, type DigitalSubAgent } from "../../lib/workbench/digitalTeamData";
 import type { WorkbenchProject, WorkbenchTask } from "../../modules/types";
 import { McpTab } from "./McpTab";
 import { SkillsTab } from "./SkillsTab";
+import { RoleMotif } from "../hero/RoleMotif";
 import { EmptyState, NavTabs } from "../ui";
 
 type Props = {
@@ -97,7 +98,7 @@ export function DigitalTeamPage({ projects, tasks, onStartModule, onOpenLibrary 
             <button type="button" onClick={() => { setView("gallery"); setUseOpen(false); setSelectedNodeId(null); }} aria-label="返回数字团队">
               <ArrowLeft size={16} />
             </button>
-            <span><Bot size={24} /></span>
+            <span><RoleMotif kind={selected.moduleId ?? selected.id} /></span>
             <div>
               <small>{selected.domain}</small>
               <h1>{selected.displayName}</h1>
@@ -105,7 +106,7 @@ export function DigitalTeamPage({ projects, tasks, onStartModule, onOpenLibrary 
             </div>
             <section className="digitalUseBox">
               <button className="digitalUsePrimary" type="button" onClick={() => setUseOpen((value) => !value)}>
-                <Sparkles size={16} />使用这个同事
+                <Play size={15} />使用这个同事
               </button>
               {useOpen ? (
                 <div className="digitalUseMenu">
@@ -214,7 +215,7 @@ export function DigitalTeamPage({ projects, tasks, onStartModule, onOpenLibrary 
                       if (!coworker) return null;
                       return (
                         <button type="button" key={id} onClick={() => openCoworker(id)}>
-                          <span><Bot size={14} /></span>{coworker.displayName}
+                          {coworker.displayName}<ArrowUpRight size={13} aria-hidden="true" />
                         </button>
                       );
                     })}
@@ -248,7 +249,7 @@ export function DigitalTeamPage({ projects, tasks, onStartModule, onOpenLibrary 
                 onClick={() => openCoworker(coworker.id)}
               >
                 <header>
-                  <span><Bot size={16} /></span>
+                  <span><RoleMotif kind={coworker.moduleId ?? coworker.id} /></span>
                   <em>{coworker.status === "active" ? "已启用" : "规划中"}</em>
                 </header>
                 <strong>{coworker.displayName}</strong>
@@ -284,7 +285,7 @@ function CanvasNode({
   active: boolean;
   onClick: () => void;
 }) {
-  const Icon = variant === "skill" ? Sparkles : variant === "subagent" ? Network : Bot;
+  const Icon = variant === "skill" ? Zap : variant === "subagent" ? Network : Bot;
   const tag = variant === "skill" ? "Skill" : variant === "subagent" ? "SubAgent" : "Coworker";
   return (
     <button className={`digitalCanvasNode ${variant} ${className} ${active ? "active" : ""}`} type="button" onClick={onClick}>

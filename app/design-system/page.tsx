@@ -2,12 +2,13 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
+import { StatusChip } from "../../components/ui/StatusChip";
 import { DesignSystemExamples } from "./DesignSystemExamples";
 
 type Token = { name: string; value: string; group: string };
 
 const groupOf = (name: string) => {
-  if (name.includes("color") || /(brand|action|agent|text|canvas|surface|border|success|warning|danger|info|status)/.test(name)) return "Color";
+  if (name.includes("color") || /(brand|action|agent|text|canvas|surface|border|success|warning|danger|info|status|diff)/.test(name)) return "Color";
   if (name.includes("radius")) return "Radius";
   if (name.includes("space")) return "Spacing";
   if (name.includes("type") || name.includes("font")) return "Typography";
@@ -39,6 +40,48 @@ const components = [
   { name: "SquadStatusCard", status: "candidate", props: "steps, elapsed, running", use: "多成员并行处理时的进度感知（专家小队审核）", avoid: "不要与同一份步骤数据的过程卡同时展开" },
 ];
 
+const palette = [
+  {
+    label: "界面与文字",
+    stops: [["surface", "内容"], ["canvas", "画布"], ["border", "边界"], ["text-tertiary", "辅助说明"], ["text-secondary", "正文"], ["text-primary", "标题"]],
+  },
+  {
+    label: "选择与操作",
+    stops: [["brand-soft", "浅底"], ["surface-selected", "选中"], ["brand-border", "描边"], ["brand-primary", "主操作"], ["brand-primary-hover", "悬停"], ["brand-ink", "图形轮廓"]],
+  },
+] as const;
+
+function ColorGuide({ tokens }: { tokens: Token[] }) {
+  const values = new Map(tokens.map(({ name, value }) => [name, value]));
+  return (
+    <section className="bioazColorGuide" aria-label="工作台用色">
+      {palette.map(({ label, stops }) => (
+        <div className="bioazPalette" key={label}>
+          <strong>{label}</strong>
+          {stops.map(([key, usage]) => {
+            const name = `--bioaz-${key}`;
+            return (
+              <div key={name} title={name}>
+                <i style={{ background: `var(${name})` }} />
+                <span>{usage}</span>
+                <code>{values.get(name)?.toUpperCase()}</code>
+              </div>
+            );
+          })}
+        </div>
+      ))}
+      <div className="bioazPaletteStates">
+        <strong>任务状态</strong>
+        <StatusChip tone="neutral" dot>未开始</StatusChip>
+        <StatusChip tone="running" dot>处理中</StatusChip>
+        <StatusChip tone="warning" dot>待确认</StatusChip>
+        <StatusChip tone="success" dot>已发布</StatusChip>
+        <StatusChip tone="danger" dot>校验失败</StatusChip>
+      </div>
+    </section>
+  );
+}
+
 export default function DesignSystemPage() {
   const tokens = readTokens();
   const groups = ["Color", "Typography", "Spacing", "Radius", "Elevation", "Motion", "Other"];
@@ -51,12 +94,13 @@ export default function DesignSystemPage() {
       </header>
       <main className="bioazDesignSystemMain">
         <section className="bioazDesignSystemIntro">
-          <span className="bioazDsEyebrow">Developer & Agent Reference</span>
-          <h1>BioAZ Interface Foundations</h1>
-          <p>真实组件、设计 Token 与使用边界的可执行目录。Token 自动读取自 styles/tokens.css；设计判断与禁用场景由人工维护。</p>
+          <span className="bioazDsEyebrow">Interface Foundations</span>
+          <h1>BioAZ 工作台设计系统</h1>
+          <p>让中性色承载高密度信息，用蓝色指向当前选择与下一步操作。任务状态同时提供颜色和文字。</p>
           <div className="bioazDsSummary"><span>{tokens.length} Tokens</span><span>{components.filter((item) => item.status === "stable").length} Stable</span><span>{components.filter((item) => item.status === "candidate").length} Candidate</span></div>
         </section>
 
+        <ColorGuide tokens={tokens} />
         <nav className="bioazDsIndex" aria-label="设计系统目录">
           <a href="#tokens">Foundations</a><a href="#components">Components</a><a href="#rules">Rules</a>
         </nav>
@@ -66,7 +110,7 @@ export default function DesignSystemPage() {
           {groups.map((group) => {
             const items = tokens.filter((token) => token.group === group);
             if (!items.length) return null;
-            return <div className="bioazTokenGroup" key={group}><h3>{group}</h3><div className="bioazTokenList">{items.map((token) => <div className={`bioazTokenRow ${group === "Color" ? "hasSwatch" : ""}`} key={token.name}>{group === "Color" ? <i style={{ background: `var(${token.name})` }} /> : null}<code>{token.name}</code><span>{token.value}</span></div>)}</div></div>;
+            return <div className="bioazTokenGroup" key={group}><h3>{group}</h3><div className="bioazTokenList">{items.map((token) => <div className={`bioazTokenRow ${group === "Color" ? "hasSwatch" : ""}`} key={token.name}>{group === "Color" ? <i style={{ background: token.name.endsWith("-rgb") ? `rgb(var(${token.name}))` : `var(${token.name})` }} /> : null}<code>{token.name}</code><span>{token.value}</span></div>)}</div></div>;
           })}
         </section>
 

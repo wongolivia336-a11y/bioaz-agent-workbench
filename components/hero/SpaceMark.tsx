@@ -5,7 +5,7 @@
  * 是这个空间，所以换成空间的意象：一个文件夹，周围环绕三个节点——文件、任务、专家，
  * 各用一根虚线连回文件夹。
  *
- * 线稿，1.25px，只有一处品牌紫（文件夹的标签页和一个节点）：跟这套界面的
+ * 线稿，1.25px，只有一处品牌蓝（专家节点）：跟这套界面的
  * 「素、细线、强调色只用在一处」一致。不做动画——它是一张说明图，不是 loading。
  */
 export function SpaceMark() {
@@ -36,7 +36,7 @@ export function SpaceMark() {
           <circle cx="112" cy="24" r="10" />
           <path d="M107 24.5 l3.5 3.5 l6 -7" />
         </g>
-        {/* 专家：带一个点的圆——品牌紫 */}
+        {/* 专家：带一个点的圆——品牌蓝 */}
         <g className="spaceMarkNode isAccent" strokeWidth="1.25" strokeLinecap="round">
           <circle cx="118" cy="78" r="9" />
           <circle cx="118" cy="75.5" r="2.6" />

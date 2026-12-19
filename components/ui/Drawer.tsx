@@ -1,7 +1,8 @@
 "use client";
 
 import { X } from "lucide-react";
-import { useEffect, type ReactNode } from "react";
+import type { ReactNode } from "react";
+import { useEscapeLayer } from "./useModalDismiss";
 import { cn } from "../../lib/cn";
 
 /**
@@ -23,13 +24,7 @@ export function Drawer({
   className?: string;
   children: ReactNode;
 }) {
-  useEffect(() => {
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") onClose();
-    };
-    document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
-  }, [onClose]);
+  useEscapeLayer(true, onClose);
 
   return (
     <aside className={cn("bioazUiDrawer", className)} aria-label={title}>

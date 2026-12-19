@@ -18,8 +18,7 @@ import { useEffect, useRef, type RefObject } from "react";
  * 东西抽走。所以只有**本来就贴在底部**的时候才跟——判据是离底不到一屏的
  * 四分之一（BOTTOM_SLACK）。往上翻过就停，翻回底部就自动恢复。
  *
- * `.dmpkChatScroller` 的 padding-bottom 是 320px（globals.css），
- * 滚到 scrollHeight 之后最后一条仍然在浮起来的 composer 上方，不会被压住。
+ * 输入区独占一行。输入区展开时滚动视口变矮，贴底状态也需要更新。
  */
 const BOTTOM_SLACK = 120;
 
@@ -39,17 +38,24 @@ export function useStickToBottom(ref: RefObject<HTMLElement>, deps: unknown[]) {
        它撑开高度的时候 React 早就提交完了、rAF 也早就跑过了。
        实测差 233px——刚好是几条回复的图标位。而内容自己长高不会触发
        scroll 事件，所以只能盯着尺寸。
-       ResizeObserver 看的是内容那一层：滚动容器自己的盒子不变，变的是里面。 */
+    */
     const observer = new ResizeObserver(() => {
       if (stuck.current) node.scrollTop = node.scrollHeight;
     });
-    /* 盯每一个直接子元素，不是只盯第一个：这一层可能是
-       `<PriorSessionHistory/><DmpkConversation/>` 两块，
-       而长高的多半是后一块。观察容器自身没用——滚动容器的盒子不随内容变。 */
+    // 会话的不同阶段会替换消息容器。跟踪视口和当前所有直接子元素。
+    observer.observe(node);
     for (const child of Array.from(node.children)) observer.observe(child);
+    const children = new MutationObserver((records) => {
+      for (const { removedNodes, addedNodes } of records) {
+        removedNodes.forEach((child) => { if (child instanceof Element) observer.unobserve(child); });
+        addedNodes.forEach((child) => { if (child instanceof Element) observer.observe(child); });
+      }
+    });
+    children.observe(node, { childList: true });
 
     return () => {
       node.removeEventListener("scroll", onScroll);
+      children.disconnect();
       observer.disconnect();
     };
   }, [ref]);

@@ -1,75 +1,342 @@
-/* ===================================================================
-   会话列宽对齐
-
-   对话流和输入框此前是两个独立的宽度来源：实测 DMPK 会话里
-   .dmpkConversation 是 900px、.dmpkComposerWrap 是 760px，同一个中轴、
-   两边各差 70px。消息卡比输入框宽出一截，扫下来会觉得"卡片左右不一样宽"。
-
-   review.css:1592 其实已经写过 min(900px, 100%)，但没赢——这一屏
-   iteration → review 两层都在改同一批类，来源散了。这里收成一个变量，
-   对话流和输入框都引它，之后要改宽度只改这一处。
-
-   加载顺序在 review.css 之后、responsive.css 之前。
-   =================================================================== */
-
-.dmpkShell {
+/* 对话、输入区与侧面板共用工作区网格。最后一行由内容决定高度。 */
+.dmpkShell:is(.dmpk-quotationModuleShell, .tumor-reportModuleShell) {
   --bioaz-session-column: 900px;
-  /* 输入框是 absolute 定位、靠右侧让出面板宽度，max-width 里那一项减的就是它 */
-  --bioaz-session-gutter: 400px;
+  --bioaz-chat-width: min(var(--bioaz-session-column), 100%);
+  --session-start: var(--bioaz-minimap-lane, 52px);
+  --session-end: var(--bioaz-space-6);
 }
 
-/* 对话流。它自己也有一套 max-width（窄屏下会被夹到 820），
-   和输入框那套断点不一样，所以两者在不同宽度下会朝不同方向漂——
-   1440 上输入框窄 140px，1280 上反而宽 54px。两个上限都收到同一个变量。 */
+.dmpkShell:is(.dmpk-quotationModuleShell, .tumor-reportModuleShell)
+  > :is(.dmpkWorkspace, .legacyTumorWorkspace):not(.isPanelFocus, .isReworkCanvas) {
+  grid-template-rows: 58px minmax(0, 1fr) auto;
+}
+.dmpkShell.dmpk-quotationModuleShell > .dmpkWorkspace > .dmpkChatScroller,
+.dmpkShell.tumor-reportModuleShell > .legacyTumorWorkspace > .chatScroller {
+  grid-row: 2;
+  grid-column: 1;
+  min-width: 0;
+  min-height: 0;
+  padding: var(--bioaz-space-6) var(--session-end) var(--bioaz-space-4) var(--session-start);
+  scroll-padding-block: var(--bioaz-space-4);
+  overflow-anchor: none;
+}
 .dmpkShell.dmpk-quotationModuleShell .dmpkWorkspace .dmpkConversation,
-.dmpkShell.tumor-reportModuleShell .legacyTumorWorkspace .conversation {
+.dmpkShell.tumor-reportModuleShell .legacyTumorWorkspace .chatScroller > :is(.legacyTumorOpening, .legacyInitialRequest, .conversation) {
   width: min(var(--bioaz-session-column), 100%);
-  max-width: min(var(--bioaz-session-column), 100%);
+  max-width: 100%;
   margin-inline: auto;
-}
-
-/* 输入框。760 那个数原本卡在 max-width 上而不是 width 上——
-   只改 width 是没用的，会被 max-width 夹回去。两个一起给。
-   减 gutter 那一项保留：窗口变窄时它负责让输入框不越过右侧面板。 */
-.dmpkShell .dmpkWorkspace > .dmpkComposerWrap,
-.dmpkShell .legacyTumorWorkspace > .legacyComposerStack {
-  width: min(var(--bioaz-session-column), 100%);
-  max-width: min(var(--bioaz-session-column), 100% - var(--bioaz-session-gutter));
-}
-
-/* review.css:6388 那条把上限钉在 760，它带 :has(.workbenchPanel.isOpen)，
-   :has 按参数里最高的算特异度，整条是 (0,5,0)。这里在同一个元素上多挂一个
-   .dmpkShell 凑到 (0,6,0) 才压得住。
-   保留它扣面板宽度那一项——那是防止窄屏时 composer 压到面板底下的，
-   注释里写了原因，不能一起丢掉。 */
-:is(.dmpk-quotationModuleShell, .tumor-reportModuleShell).dmpkShell
-  > :is(.dmpkWorkspace, .workspace, .legacyTumorWorkspace):has(.workbenchPanel.isOpen)
-  > :is(.dmpkComposerWrap, .legacyComposerStack) {
-  max-width: min(var(--bioaz-session-column), calc(100% - var(--panel-width, 400px)));
-}
-
-/* 车道那 52px 让错了位（09-22 心蕊截图：输入框比消息卡左偏一截、右缘又短一截）。
-   对话流在 scroller 的内容盒里，那个盒子左边已经被 minimap 车道缩掉 52px；
-   composer 是绝对定位，包含块是整个工作区，review.css:7122 用 padding-left 52 让位。
-   列宽是 100% 的年代这样对——外框满宽、padding 把里面挤窄一条车道就齐了；
-   现在列宽是定值 900，padding 只把里面的卡片挤到 848，外框的中轴还是按整个
-   工作区算的，于是 composer 比对话流左偏 26px、窄 52px。
-   改成 left 让位、padding 归零：外框跟对话流共用同一个盒子，卡片跟着满宽 900。
-   上限也要扣掉车道，否则窄屏下 100% 那一项会把右缘顶进面板。 */
-.dmpkShell.dmpk-quotationModuleShell > .dmpkWorkspace > .dmpkComposerWrap {
-  left: var(--bioaz-minimap-lane, 52px);
   padding-inline: 0;
-  max-width: min(var(--bioaz-session-column), calc(100% - var(--bioaz-session-gutter) - var(--bioaz-minimap-lane, 52px)));
 }
 
-.dmpkShell.dmpk-quotationModuleShell > .dmpkWorkspace:has(.workbenchPanel.isOpen) > .dmpkComposerWrap {
-  left: var(--bioaz-minimap-lane, 52px);
-  max-width: min(var(--bioaz-session-column), calc(100% - var(--panel-width, 400px) - var(--bioaz-minimap-lane, 52px)));
+.dmpkShell.dmpk-quotationModuleShell > .dmpkWorkspace > .dmpkComposerWrap,
+.dmpkShell.tumor-reportModuleShell > .legacyTumorWorkspace > .legacyComposerStack {
+  grid-row: 3;
+  grid-column: 1;
+  position: relative;
+  inset: auto;
+  grid-template-columns: minmax(0, var(--bioaz-session-column));
+  justify-content: center;
+  margin: 0;
+  padding: var(--bioaz-space-2) var(--session-end) var(--bioaz-space-4) var(--session-start);
+  width: 100%;
+  max-width: none;
+  min-width: 0;
+  min-height: 0;
+  background: var(--bioaz-surface);
+  gap: var(--bioaz-space-2);
 }
 
-/* 肿瘤报告的对话流走的是 --bioaz-chat-width（920），比它自己的 composer 宽 20px。
-   收到同一个列宽上，三个会话的对话流才是一个数。 */
-.dmpkShell.tumor-reportModuleShell,
-.dmpkShell.dmpk-quotationModuleShell {
-  --bioaz-chat-width: min(900px, 100%);
+@media (max-width: 900px) {
+  .dmpkShell:is(.dmpk-quotationModuleShell, .tumor-reportModuleShell) {
+    --session-start: var(--bioaz-space-4);
+    --session-end: var(--bioaz-space-4);
+  }
 }
+
+/* 报告入口与会话使用同一条左侧基线。 */
+.reportPhase {
+  margin-right: var(--bioaz-space-2);
+  margin-left: auto;
+  white-space: nowrap;
+  font-size: var(--bioaz-type-small-size);
+  color: var(--bioaz-text-secondary);
+}
+.legacyTumorOpening strong { font-size: var(--bioaz-type-body-size); font-weight: 600; }
+.legacyTumorWorkspace .legacyTumorOpening p { margin: 4px 0 0; color: var(--bioaz-text-secondary); font-size: var(--bioaz-type-body-size); }
+.reportDropHint {
+  position: absolute;
+  z-index: 42;
+  inset: 68px 12px 12px;
+  display: grid;
+  place-items: center;
+  color: var(--bioaz-text-selected);
+  background: color-mix(in srgb, var(--bioaz-brand-soft) 94%, transparent);
+  border: 1px dashed var(--bioaz-brand-primary);
+  border-radius: var(--bioaz-radius-control);
+  pointer-events: none;
+}
+.reportMaterials {
+  width: min(720px,100%);
+  margin: clamp(28px, 7vh, 80px) auto var(--bioaz-space-6);
+  color: var(--bioaz-text-primary);
+  font-size: var(--bioaz-type-body-size);
+}
+.reportMaterials > header, .reportFileHead, .reportFileItem, .reportFileFooter {
+  display: flex;
+  align-items: center;
+  gap: var(--bioaz-space-3);
+}
+.reportMaterials > header, .reportFileFooter { justify-content: space-between; }
+.reportMaterials h2 { margin: 0; font-size: var(--bioaz-type-title-size, 18px); font-weight: 600; }
+.reportMaterials button:not(.bioazUiButton), .legacyComposerStack button.reportOpenPanel {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  border: 0;
+  border-radius: var(--bioaz-radius-tool);
+  padding: 0 var(--bioaz-space-2);
+  background: transparent;
+  height: 30px;
+  font-size: var(--bioaz-type-small-size);
+  color: var(--bioaz-text-selected);
+  cursor: pointer;
+}
+.reportMaterials button:not(.bioazUiButton):hover, .legacyComposerStack button.reportOpenPanel:hover { background: var(--bioaz-surface-hover); }
+.reportFileList {
+  margin-block: var(--bioaz-space-4);
+  border-block: 1px solid var(--bioaz-border-strong);
+}
+.reportFileGroup { padding: var(--bioaz-space-4) 0; }
+.reportFileGroup + .reportFileGroup { border-top: 1px solid var(--bioaz-border); }
+.reportFileHead > svg { color: var(--bioaz-text-secondary); }
+.reportFileHead strong { font-weight: 600; white-space: nowrap; }
+.reportFileHead span, .reportMaterials small, .reportFileFooter > span { font-size: var(--bioaz-type-small-size); color: var(--bioaz-text-tertiary); }
+.reportMaterials .reportFileHead button { margin-left: auto; border: 1px solid var(--bioaz-border); min-width: 74px; color: var(--bioaz-text-secondary); }
+.reportFileItem { margin: 8px 0 0 29px; padding: 4px 0 4px 12px; border-radius: var(--bioaz-radius-tool); background: var(--bioaz-surface-subtle); font-size: var(--bioaz-type-small-size); }
+.reportFileItem > svg { flex: none; color: var(--bioaz-status-success); }
+.reportFileItem span { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.reportFileItem small { white-space: nowrap; }
+.reportMaterials > small { display: block; margin-top: var(--bioaz-space-4); line-height: 1.6; }
+.reportMaterials > p[role=alert] { margin: 10px 0 0; font-size: var(--bioaz-type-small-size); color: var(--bioaz-status-warning); }
+.reportMaterials button.validationStartButton { min-width: 104px; }
+.legacyComposerStack .composer.workbenchComposer {
+  grid-template-columns: minmax(0,1fr) auto;
+  gap: 8px;
+  padding: 10px;
+  border-radius: var(--bioaz-radius-control);
+}
+.legacyComposerStack .composer.workbenchComposer:has(.attachIconButton) { grid-template-columns: 34px minmax(0,1fr) auto; }
+.legacyComposerStack .composer.workbenchComposer :is(.sendIconButton,.attachIconButton) { width: 34px; height: 34px; }
+.legacyComposerStack .composer.workbenchComposer > input { min-width: 0; width: 100%; font-size: var(--bioaz-type-body-size); }
+.legacyComposerStack .composer.workbenchComposer .sendIconButton:disabled { background: var(--bioaz-surface-active); color: var(--bioaz-text-tertiary); }
+
+/* 报价核对与交接 */
+.dmpkComposerWrap .workbenchComposer.dmpkComposer:has(.submitFields) {
+  grid-template-columns: 34px minmax(0, 1fr) auto;
+}
+.dmpkComposerWrap .workbenchComposer .sendIconButton.submitFields {
+  width: auto;
+  min-width: 84px;
+  height: 34px;
+  border-radius: var(--bioaz-radius-tool);
+  padding-inline: var(--bioaz-space-3);
+  white-space: nowrap;
+  font-size: var(--bioaz-type-small-size);
+  font-weight: 600;
+}
+.dmpkComposerWrap .warningDecision:is(.quoteReady,.dmpkHandoffCard),
+.legacyComposerStack .warningDecision.reportLaunch {
+  display: grid;
+  grid-template-rows: auto;
+  gap: var(--bioaz-space-3);
+  padding: var(--bioaz-space-4);
+  border-radius: var(--bioaz-radius-control);
+  box-shadow: none;
+  overflow: visible;
+}
+.dmpkWorkspace :is(.quoteReady,.dmpkHandoffCard,.quoteFiles) > header {
+  display: flex;
+  align-items: baseline;
+  gap: var(--bioaz-space-3);
+  flex-wrap: wrap;
+  font-size: var(--bioaz-type-body-size);
+}
+.dmpkWorkspace :is(.quoteReady,.dmpkHandoffCard) > header span, .quoteFiles article p {
+  color: var(--bioaz-text-secondary);
+  margin: 0;
+  font-size: var(--bioaz-type-small-size);
+}
+.dmpkWorkspace .quoteReady > p { margin: 0; color: var(--bioaz-status-warning); font-size: var(--bioaz-type-small-size); }
+.dmpkComposerWrap .warningDecision:is(.quoteReady,.dmpkHandoffCard) .warningActions,
+.legacyComposerStack .reportLaunch .warningActions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  margin: 0;
+  gap: var(--bioaz-space-3);
+  padding: 0;
+}
+.dmpkComposerWrap :is(.quoteReady,.dmpkHandoffCard) .warningActions .primaryButton,
+.reportLaunch .warningActions .primaryButton,
+.quoteFiles > header > :last-child { margin-left: auto; }
+.dmpkConversation .artifactCards.quoteFiles {
+  display: grid;
+  gap: 0;
+  border-block: 1px solid var(--bioaz-border);
+  margin: 0;
+}
+.quoteFiles > header { padding-block: var(--bioaz-space-3); }
+.quoteFiles article {
+  display: flex;
+  align-items: center;
+  gap: var(--bioaz-space-3);
+  border-top: 1px solid var(--bioaz-border);
+  padding: 10px 0;
+  font-size: var(--bioaz-type-body-size);
+}
+.quoteFiles article > svg { color: var(--bioaz-text-secondary); }
+.quoteFiles .artifactActionButton { margin-left: auto; }
+.dmpkWorkspace .quoteReady .warningActions > :not(.primaryButton) { font-size: var(--bioaz-type-small-size); }
+
+/* 窄面板保留标签文字和未读提示。并列与关闭按钮共用一列。 */
+.dmpkShell:is(.dmpk-quotationModuleShell, .tumor-reportModuleShell) .workbenchPanelTabScroll {
+  container-type: inline-size;
+  height: 100%;
+}
+@container (max-width: 350px) {
+  .dmpkShell .workbenchPanelTabScroll .workbenchPanelTab > button[role="tab"] {
+    padding-inline: 3px;
+    font-size: 12px;
+    gap: 3px;
+  }
+  .dmpkShell .workbenchPanelTabScroll .workbenchPanelTab > button[role="tab"] > svg { display: none; }
+  .dmpkShell .workbenchPanelTabScroll .workbenchPanelTab { padding: 6px 18px 0 0; }
+  .dmpkShell .workbenchPanelTab :is(.workbenchPanelTabSplit,.workbenchPanelTabClose) {
+    position: absolute;
+    right: 0;
+    margin: 0;
+  }
+  .dmpkShell .workbenchPanelTab .workbenchPanelTabSplit { top: 12px; }
+  .dmpkShell .workbenchPanelTab:has(.workbenchPanelTabSplit) .workbenchPanelTabClose { bottom: 8px; }
+}
+
+/* 固定标题和操作，长列表单独滚动。 */
+.legacyComposerStack .warningDecision.gateDecision {
+  border-radius: var(--bioaz-radius-control);
+  transition: none;
+  overflow: hidden;
+}
+.legacyComposerStack .warningDecision.gateDecision.isExpanded {
+  grid-template-rows: auto minmax(0,1fr) auto auto;
+  max-height: min(510px, 56dvh);
+  gap: var(--bioaz-space-2);
+  padding: var(--bioaz-space-3) var(--bioaz-space-4);
+}
+.legacyComposerStack .warningDecision.gateDecision.isCollapsed {
+  max-height: 56px;
+  grid-template-rows: 36px;
+  padding: 9px var(--bioaz-space-4);
+  gap: 0;
+}
+.legacyComposerStack .gateDecision .warningDecisionHeader.decisionExpandHeader {
+  gap: 10px;
+  padding: 0;
+  min-height: 36px;
+}
+.legacyComposerStack .gateDecision.isExpanded .warningDecisionList {
+  display: grid;
+  grid-template-rows: none;
+  grid-auto-rows: max-content;
+  align-content: start;
+  min-height: 0;
+  gap: 0;
+  overflow: auto;
+  scrollbar-gutter: stable;
+  overflow-anchor: none;
+  overscroll-behavior: contain;
+  border-bottom: 1px solid var(--bioaz-border);
+  padding: 0;
+}
+.legacyComposerStack .gateDecision .warningDecisionList .decisionRow {
+  border: 0;
+  border-top: 1px solid var(--bioaz-border);
+  border-radius: 0;
+  box-shadow: none;
+  background: var(--bioaz-surface);
+  grid-template-columns: 24px minmax(0, 1fr) auto;
+  min-height: 0;
+  gap: var(--bioaz-space-3);
+  padding: 9px 2px;
+  transform: none;
+  transition: none;
+}
+.legacyComposerStack .gateDecision .decisionRow .decisionIndex {
+  background: var(--bioaz-surface-subtle);
+  color: var(--bioaz-text-secondary);
+  width: 24px;
+  height: 24px;
+}
+.legacyComposerStack .gateDecision .decisionRow .decisionCopy {
+  gap: 2px;
+  overflow-wrap: anywhere;
+}
+.legacyComposerStack .gateDecision .decisionRow .decisionPrimary {
+  background: var(--bioaz-surface);
+  border: 1px solid var(--bioaz-border);
+  color: var(--bioaz-text-selected);
+  padding: 0 10px;
+}
+.legacyComposerStack .gateDecision .decisionRow .decisionPrimary:hover {
+  border-color: var(--bioaz-brand-border);
+  background: var(--bioaz-surface-hover);
+  color: var(--bioaz-text-selected);
+}
+.legacyComposerStack .reportLaunch .responsibilityNote { margin: 0; line-height: 1.5; }
+.legacyComposerStack .reportLaunch strong { font-size: var(--bioaz-type-body-size); }
+.tumor-reportModuleShell .artifactStack .artifactActions .reportManifest,
+.reportDeliverables .reportManifest {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 0 8px;
+  border: 1px solid var(--bioaz-border);
+  border-radius: var(--bioaz-radius-tool);
+  color: var(--bioaz-text-secondary);
+  background: var(--bioaz-surface);
+  font-size: var(--bioaz-type-small-size);
+  cursor: pointer;
+  width: auto;
+  height: 32px;
+  white-space: nowrap;
+}
+.tumor-reportModuleShell button.reportManifest:hover { background: var(--bioaz-surface-hover); }
+.reportDeliverables { padding: 0 var(--bioaz-space-1); }
+.reportDeliverables header { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.reportDeliverables p, .reportDeliverable span span, .reportDeliverable small {
+  color: var(--bioaz-text-secondary);
+  font-size: var(--bioaz-type-small-size);
+  line-height: 1.5;
+}
+.reportDeliverable {
+  display: grid;
+  width: 100%;
+  grid-template-columns: 20px minmax(0,1fr) 16px;
+  align-items: center;
+  gap: 10px;
+  padding: var(--bioaz-space-3) 4px;
+  border: none;
+  border-top: 1px solid var(--bioaz-border);
+  background: var(--bioaz-surface);
+  color: var(--bioaz-text-primary);
+  text-align: left;
+  font-size: var(--bioaz-type-body-size);
+  cursor: pointer;
+}
+.reportDeliverable:hover { background: var(--bioaz-surface-hover); }
+.reportDeliverable > svg { color: var(--bioaz-text-secondary); }
+.reportDeliverable > span { display: grid; gap: 3px; overflow-wrap: anywhere; }
+.reportDeliverable small { color: var(--bioaz-text-tertiary); font-variant-numeric: tabular-nums; }

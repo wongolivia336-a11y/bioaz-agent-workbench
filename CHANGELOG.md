@@ -1,5 +1,47 @@
 # Changelog
 
+## 2026-12-19 — Quotation and report task walkthrough
+
+- Separated staged values from submitted DMPK inputs. Showed the source group, quantity, USD unit price and line amount in the inspector. Passed the existing pricing engine result to the Excel preview.
+- Moved task forms into a separate grid row, corrected narrow panel tabs and kept the reviewer picker above the handoff form. Keyboard activation opens the picker before a name can be selected.
+- Added a local report materials list with replace, append, remove and retry actions. Kept the validation button separate from the optional message field. Deduplication uses the file name and byte size.
+- Kept review actions visible while evidence scrolls. Replaced inert download and overflow actions with previews and a local TXT manifest. Accepting suggestions leaves human sign-off pending.
+- These are UI changes to a local prototype with example data. Pricing, eligibility and approval rules remain unchanged.
+
+## 2026-12-19 — V2 interaction fixes
+
+- Protected IME input, kept multiline drafts visible and restored keyboard focus after space selection and modal dismissal.
+- Kept the session and inspector side by side down to 800px. Added a close control and keyboard dismissal to smaller drawers.
+- Fixed attachment feedback and destination confirmation in the quotation assistant. Preserved typed rule text when switching tabs or scenarios during the same visit.
+- Added an entry point for missing report files and separated pending QA tasks from sample results. Replaced blank thumbnail placeholders with pending counts and surfaced invalid page references.
+
+## 2026-12-19 — V2 color and surface refinement
+
+- Unified the sidebar, workspace, and standalone quotation preview around a neutral shell and cobalt action color. Corrected the logo variants and matched button outlines to their fills.
+- Shared illustrated task identifiers between task entry and the team directory. Added display captions without modifying the prompts or module routing.
+- Aligned numeric prices, reduced the area of repeated state colors, and reserved room for the file and pricing assistants. The DMPK message column and composer now share an inset beside the inspector.
+- Added a live color guide, corrected RGB and change-state swatches, and added an independent theme check with `npm run audit:theme`.
+
+## 2026-12-19 — BioAZ V2 Visual Foundation
+
+- Unified brand, agent, selection, focus, and primary action color around a
+  restrained BioAZ blue with muted semantic status colors.
+- Removed decorative grid backgrounds, edge sweeps, and diffuse brand glow
+  from key workbench entry and file-assistance surfaces.
+- Reduced the radius scale to 6px tools, 8px controls, 12px containers, and
+  full circles, then migrated CSS declarations to those tokens.
+- Replaced repeated neutral color literals with semantic surface, border, and
+  brand tokens.
+- Split the 8,200-line global stylesheet into ordered workbench, agent,
+  knowledge, and operational workflow files. The initial split preserved the cascade before the visual changes.
+- Updated shared quotation, knowledge-base, file-QA, DMPK, and QA review styles
+  while preserving existing workflow steps and business logic.
+- Aligned the standalone quotation-rules prototype with the same restrained
+  BioAZ tokens and formatted its stylesheet for continued maintenance.
+- Updated the design source of truth to match the executable token system.
+- Rebased the UI audit baseline on the measured source revision because the
+  checked-in baseline predated the current stylesheet and token counts.
+
 ## 2026-08-13 — QA Review: Detachable Review Canvas
 
 - Made the document the fourth QA panel tab and detached it into the center

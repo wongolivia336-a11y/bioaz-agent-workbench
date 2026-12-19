@@ -16,8 +16,8 @@
 
 /* 面板那一列原来是 auto，于是它按内容宽度撑到 696px，把原件挤成 200px，
    顶栏又横跨两列，两边直接叠在一起。给它跟 DMPK 会话同一套：定宽一列，
-   其余内容全部锁在第一列。1023 以下面板是浮层，不参与布局，这里不管。 */
-@media (min-width: 1024px) {
+   其余内容全部锁在第一列。800 以下面板是浮层，不参与布局，这里不管。 */
+@media (min-width: 800px) {
   .qaReviewWorkspace:has(.workbenchPanel.isOpen) {
     grid-template-columns: minmax(0, 1fr) var(--panel-width, 400px);
   }
@@ -134,8 +134,35 @@
   min-width: 0;
   min-height: 0;
   grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-rows: auto auto minmax(0, 1fr);
+  container: document / inline-size;
+  padding-bottom: 74px;
+  background: var(--bioaz-canvas);
 }
+.qaReviewWorkspace > .floatingChatDock { bottom: 14px; }
+.qaViewerBar, .qaDocumentStatus { background: var(--bioaz-surface); }
+.qaViewerBar > .inlineSelect { flex: none; }
+.qaViewerBar .inlineSelectCaret { opacity: 1; }
+.qaViewerTitle > span { overflow: hidden; text-overflow: ellipsis; }
+.qaViewerTitle > svg { flex: none; }
+
+.qaDocumentStatus {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--bioaz-space-1) var(--bioaz-space-3);
+  padding: var(--bioaz-space-2) var(--bioaz-space-4);
+  border-bottom: 1px solid var(--bioaz-border);
+  color: var(--bioaz-text-tertiary);
+  font-size: var(--bioaz-type-label-size);
+}
+.qaCitationWarning, .qaDocumentStatus strong {
+  color: var(--bioaz-status-warning);
+  font-size: var(--bioaz-type-label-size);
+  font-weight: 500;
+}
+.qaViewerZoom button:disabled { color: var(--bioaz-text-disabled); cursor: not-allowed; }
 
 .qaViewerBar {
   display: flex;
@@ -223,38 +250,37 @@
   padding: 14px 10px;
 }
 
+.qaThumbRail > span {
+  font-size: var(--bioaz-type-label-size);
+  color: var(--bioaz-text-tertiary);
+  text-align: center;
+  white-space: nowrap;
+}
 .qaThumb {
-  display: grid;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
   flex: none;
-  gap: 4px;
+  padding: 0 var(--bioaz-space-2);
+  height: 34px;
   border: 0;
+  border-radius: var(--bioaz-radius-tool);
   background: transparent;
-  padding: 0;
+  font-size: var(--bioaz-type-small-size);
+  font-variant-numeric: tabular-nums;
+  color: var(--bioaz-text-secondary);
   cursor: pointer;
 }
-
-.qaThumb > span {
-  display: block;
-  height: 76px;
-  border: 1px solid var(--bioaz-border);
-  border-radius: 4px;
-  background: var(--bioaz-surface);
-}
-
 .qaThumb small {
+  display: grid;
+  place-items: center;
+  width: 16px;
   color: var(--bioaz-text-tertiary);
-  font-size: 11px;
-  text-align: center;
+  font-size: var(--bioaz-type-label-size);
 }
-
-.qaThumb:hover > span { border-color: var(--bioaz-border-strong); }
-
-.qaThumb.isActive > span {
-  border-color: var(--bioaz-agent-accent);
-  box-shadow: 0 0 0 2px var(--bioaz-agent-focus-ring);
-}
-
-.qaThumb.isActive small { color: var(--bioaz-text-primary); font-weight: 600; }
+.qaThumb:hover { background: var(--bioaz-surface-hover); }
+.qaThumb.isActive { background: var(--bioaz-surface-selected); font-weight: 600; }
+.qaThumb.isActive, .qaThumb.isActive small { color: var(--bioaz-text-selected); }
 
 /* min-width: 0 是必须的：网格项的最小宽度默认是 min-content，而页面那张纸
    是定宽的（跟着缩放走），没有这一行它会把整列撑宽、顶到面板底下去，
@@ -267,16 +293,14 @@
      左半边推出可滚动区域，那部分永远够不着。 */
   justify-content: safe center;
   overflow: auto;
-  /* 底部这一截是给常驻药丸的落脚点。药丸不像 DMPK 那样只在全屏时出现，
-     所以两种状态下都得留，否则滚到底时最后一行永远压在药丸底下。 */
-  padding: 24px 24px 104px;
+  padding: var(--bioaz-space-6);
 }
 
 .qaPage {
   align-self: flex-start;
   flex: none;
   border: 1px solid var(--bioaz-border);
-  border-radius: 2px;
+  border-radius: var(--bioaz-radius-tool);
   background: var(--bioaz-surface);
   padding: 40px 44px 28px;
   box-shadow: var(--bioaz-shadow-subtle);
@@ -332,15 +356,6 @@
   color: var(--bioaz-text-primary);
   font-size: 13px;
   text-align: center;
-}
-
-.qaPageMarker {
-  margin: 28px 0 0;
-  border-left: 2px solid var(--bioaz-agent-accent);
-  background: var(--bioaz-agent-accent-soft);
-  padding: 8px 12px;
-  color: var(--bioaz-agent-accent);
-  font-size: var(--bioaz-type-label-size);
 }
 
 .qaPageFooter {
@@ -413,7 +428,7 @@
   box-shadow: 0 0 0 3px var(--bioaz-agent-focus-ring);
 }
 
-.qaFinding.state-accepted { background: var(--bioaz-status-success-soft); border-color: #b9e7d4; }
+.qaFinding.state-accepted { background: var(--bioaz-status-success-soft); border-color: var(--bioaz-success-border); }
 .qaFinding.state-dismissed { opacity: 0.6; }
 
 .qaFindingBody {
@@ -434,7 +449,7 @@
 }
 
 .qaFindingTag {
-  border-radius: 4px;
+  border-radius: var(--bioaz-radius-tool);
   padding: 2px 7px;
   font-size: 11px;
   font-style: normal;
@@ -521,7 +536,7 @@
   place-items: center;
   border-radius: var(--bioaz-radius-full);
   background: var(--bioaz-surface-subtle);
-  color: #8a6b24;
+  color: var(--bioaz-warning);
   font-size: 11px;
   font-style: normal;
   font-weight: 700;
@@ -539,7 +554,7 @@
 
 .qaDiffReason b {
   margin-right: 6px;
-  border-radius: 4px;
+  border-radius: var(--bioaz-radius-tool);
   background: var(--bioaz-agent-accent-soft);
   padding: 1px 6px;
   color: var(--bioaz-agent-accent);
@@ -620,7 +635,7 @@
 }
 
 .qaNote.source-ai { border-color: var(--bioaz-agent-accent-border); background: var(--bioaz-agent-accent-soft); }
-.qaNote.source-human { border-color: #cfe6da; background: var(--bioaz-status-success-soft); }
+.qaNote.source-human { border-color: var(--bioaz-success-border); background: var(--bioaz-status-success-soft); }
 
 .qaNoteAvatar {
   display: grid;
@@ -641,7 +656,7 @@
 }
 
 .qaNote header em {
-  border-radius: 4px;
+  border-radius: var(--bioaz-radius-tool);
   background: rgba(17, 19, 24, 0.06);
   padding: 1px 6px;
   font-size: 10px;
@@ -677,7 +692,7 @@
 }
 
 .qaNoteComposerLabel em {
-  border-radius: 4px;
+  border-radius: var(--bioaz-radius-tool);
   background: var(--bioaz-status-success-soft);
   padding: 1px 6px;
   color: var(--bioaz-status-success);
@@ -705,11 +720,24 @@
   box-shadow: 0 0 0 3px var(--bioaz-agent-focus-ring);
 }
 
-@media (max-width: 900px) {
+@container document (max-width: 700px) {
+  .qaViewerBar { gap: var(--bioaz-space-2); padding-inline: var(--bioaz-space-3); }
+  .qaViewerBar .qaViewerZoom > button:disabled { display: none; }
+  .qaPageScroll { padding: var(--bioaz-space-3); }
+  .qaThumbRail { padding-inline: var(--bioaz-space-1); }
+  .qaViewerStage { grid-template-columns: 66px minmax(0, 1fr); }
+}
+@container document (max-width: 612px) {
   .qaViewerStage { grid-template-columns: minmax(0, 1fr); }
   .qaThumbRail { display: none; }
-  /* 窄屏下缩略图轨没了，药丸还在，底部那一截照留 */
-  .qaPageScroll { padding: 14px 14px 96px; }
+  .qaViewerBar { gap: var(--bioaz-space-1); }
+}
+@container document (max-width: 555px) {
+  .qaViewerBar { flex-wrap: wrap; }
+  .qaViewerTitle { min-width: 96px; flex: 1; }
+  .qaViewerZoom { margin-left: auto; }
+}
+@media (max-width: 900px) {
   .qaTopbarTools { flex-wrap: wrap; }
 }
 
@@ -873,6 +901,13 @@
 .qaReviewWorkspace > .workbenchPanel.isOpen .workbenchPanelTabs {
   box-sizing: border-box;
   height: 58px;
+}
+
+/* 标题栏同时容纳文档、意见和备注。空间不足时优先保留文字和关闭按钮。 */
+.qaReviewWorkspace .workbenchPanelTabScroll { container-type: inline-size; }
+@container (max-width: 318px) {
+  .qaReviewWorkspace .workbenchPanelTab > button[role="tab"] { padding-inline: 4px; }
+  .qaReviewWorkspace .workbenchPanelTab > button[role="tab"] > svg { display: none; }
 }
 
 .qaReviewWorkspace .workbenchPanelTab.isActive::after { bottom: -1px; }
@@ -1141,13 +1176,13 @@
 .qaCompareLegend > span::before {
   width: 8px;
   height: 8px;
-  border-radius: 2px;
+  border-radius: var(--bioaz-radius-tool);
   content: "";
 }
 
-.qaCompareLegend > .legend-changed::before { background: #f59e0b; }
-.qaCompareLegend > .legend-added::before { background: #3b82f6; }
-.qaCompareLegend > .legend-removed::before { background: #ef4444; }
+.qaCompareLegend > .legend-changed::before { background: var(--bioaz-diff-changed); }
+.qaCompareLegend > .legend-added::before { background: var(--bioaz-diff-added); }
+.qaCompareLegend > .legend-removed::before { background: var(--bioaz-diff-removed); }
 
 .qaCompareSync {
   display: inline-flex;
@@ -1279,7 +1314,7 @@
 /* ---- ① 纸面上的批注标记 ---- */
 .qaDocMark {
   border: 0;
-  border-radius: 3px;
+  border-radius: var(--bioaz-radius-tool);
   background: transparent;
   padding: 1px 3px;
   margin: 0 -3px;
@@ -1299,12 +1334,12 @@
   vertical-align: 1px;
 }
 
-/* AI 提的：琥珀。跟"机器初筛"的分量相称，不抢人工那条 */
-.qaDocMark.source-ai { background: color-mix(in srgb, #f59e0b 22%, transparent); }
-.qaDocMark.source-ai > em { background: #f59e0b; color: var(--bioaz-text-inverse); }
-.qaDocMark.source-ai:hover { background: color-mix(in srgb, #f59e0b 34%, transparent); }
+/* AI 来源用中性底色，作者身份也会由标签文字说明。 */
+.qaDocMark.source-ai { background: var(--bioaz-status-neutral-soft); }
+.qaDocMark.source-ai > em { background: var(--bioaz-status-neutral); color: var(--bioaz-text-inverse); }
+.qaDocMark.source-ai:hover { background: var(--bioaz-surface-active); }
 
-/* 人工提的：品牌紫。人落的笔要比机器的重 */
+/* 人工来源使用品牌蓝，作者身份仍以标签文字说明。 */
 .qaDocMark.source-human { background: var(--bioaz-agent-accent-soft); }
 .qaDocMark.source-human > em { background: var(--bioaz-agent-accent); color: var(--bioaz-text-inverse); }
 .qaDocMark.source-human:hover { background: color-mix(in srgb, var(--bioaz-agent-accent) 24%, transparent); }
@@ -1350,12 +1385,12 @@
 
 /* 列表里也带一道来源色，跟纸面上那处对得上 */
 .qaFinding.source-human { border-left: 2px solid var(--bioaz-agent-accent); }
-.qaFinding.source-ai { border-left: 2px solid color-mix(in srgb, #f59e0b 70%, transparent); }
+.qaFinding.source-ai { border-left: 2px solid var(--bioaz-border-strong); }
 
 /* 处置完的条目：划掉正文、整条褪下去，跟纸面同一套语言 */
 .qaFinding:is(.state-accepted, .state-dismissed) { opacity: 0.62; }
 .qaFinding:is(.state-accepted, .state-dismissed) .qaFindingBody p { text-decoration: line-through; }
-.qaFinding.state-accepted { border-left-color: var(--bioaz-success, #10b981); }
+.qaFinding.state-accepted { border-left-color: var(--bioaz-success); }
 
 /* 变了的字段就地标在纸上。两栏是同一份版式的两个版本，所以同一字段
    左右天然同高——不需要额外对齐，扫一眼就知道这一处对应的是哪一处。
@@ -1369,11 +1404,11 @@
   transition: background var(--bioaz-motion-fast, var(--bioaz-motion-standard)) var(--bioaz-ease-standard, ease);
 }
 
-/* ② 增删改沿用旧系统的配色：修改=橙、新增=蓝、删除=红且划掉。
-      删除那条必须划掉——只靠底色，红和橙在小面积上分不开。 */
-.qaCompareField.kind-changed { background: color-mix(in srgb, #f59e0b 16%, transparent); }
-.qaCompareField.kind-added.side-current { background: color-mix(in srgb, #3b82f6 16%, transparent); }
-.qaCompareField.kind-removed.side-base { background: color-mix(in srgb, #ef4444 14%, transparent); }
+/* 修改、新增和删除使用不同的低饱和语义色。删除也保留删除线，
+   让差异含义不依赖颜色单独传达。 */
+.qaCompareField.kind-changed { background: var(--bioaz-diff-changed-soft); }
+.qaCompareField.kind-added.side-current { background: var(--bioaz-diff-added-soft); }
+.qaCompareField.kind-removed.side-base { background: var(--bioaz-diff-removed-soft); }
 .qaCompareField.kind-removed.side-base dd { text-decoration: line-through; }
 
 /* 一边有、另一边没有的那种：空的那边给一条虚线，说明"这里本来没有内容"，

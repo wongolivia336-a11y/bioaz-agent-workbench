@@ -1389,6 +1389,7 @@ export default function DmpkQuotationSession({ projectName, taskTitle, initialRe
              （09-22 心蕊）。发出去之后 sendDraft 会把还缺的接着问，不用在这儿拦。 */
           disabled={stage === "thinking" || stage === "generating" || (!draftTabs.length && !composerText.trim() && !attachments.some((item) => item.kind === "file"))} />
         <WorkbenchPanelBody
+          onDismiss={() => setPanelOpen(false)}
           panels={railPanels}
           visibleIds={visiblePanelIds}
           onVisibleIdsChange={setVisiblePanelIds}

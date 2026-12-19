@@ -1,6 +1,6 @@
 "use client";
 
-import { Check } from "lucide-react";
+import { RoleMotif } from "../hero/RoleMotif";
 import { useState } from "react";
 import type { CoworkerDefinition } from "../../modules/types";
 import { Dialog } from "../ui";
@@ -17,7 +17,7 @@ export function SpaceCoworkerDialog({ title, options, value, onSave, onClose }: 
   return (
     <Dialog
       title="设置空间专家"
-      description={`「${title}」里可以用哪些数字同事。空间首页只列这些。`}
+      description={`为「${title}」选择专家。`}
       size="compact"
       onClose={onClose}
       footer={
@@ -29,20 +29,21 @@ export function SpaceCoworkerDialog({ title, options, value, onSave, onClose }: 
     >
       <ul className="spaceCoworkerList">
         {options.map((coworker) => {
-          const Icon = coworker.icon;
           const checked = selected.includes(coworker.id);
           return (
             <li key={coworker.id}>
               <label>
-                <input type="checkbox" checked={checked} onChange={() => toggle(coworker.id)} />
-                <span className="spaceCoworkerIcon"><Icon size={14} /></span>
+                <span className="spaceCoworkerIcon"><RoleMotif kind={coworker.id.replace(/-coworker$/, "")} /></span>
                 <span className="spaceCoworkerCopy"><strong>{coworker.name}</strong><small>{coworker.description}</small></span>
-                {checked ? <Check size={14} aria-hidden="true" /> : null}
+                <input type="checkbox" checked={checked} onChange={() => toggle(coworker.id)} />
               </label>
             </li>
           );
         })}
       </ul>
+      <p className={`spaceCoworkerFeedback ${selected.length ? "" : "isEmpty"}`} role="status">
+        {selected.length ? `已选择 ${selected.length} / ${options.length} 位专家` : "请至少保留一位专家后再保存。"}
+      </p>
     </Dialog>
   );
 }

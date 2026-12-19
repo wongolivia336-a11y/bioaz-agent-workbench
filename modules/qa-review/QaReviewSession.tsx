@@ -1,5 +1,6 @@
 "use client";
 
+import { isComposingKey } from "../../lib/keyboard";
 import { Check, ChevronLeft, ChevronRight, Columns2, Download, FileText, Highlighter, Maximize2, Minimize2, Send, Undo2, X, ZoomIn, ZoomOut } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { FloatingChatDock } from "../../components/workbench-panel/FloatingChatDock";
@@ -95,6 +96,8 @@ export default function QaReviewSession({ projectName, taskTitle, initialRequest
   const [poppedPanelId, setPoppedPanelId] = useState<QaPoppedPanelId | null>(null);
   const [versionId, setVersionId] = useState(qaVersions[0].id);
   const [page, setPage] = useState(1);
+  const [unavailablePage, setUnavailablePage] = useState<number | null>(null);
+  const pageScroll = useRef<HTMLDivElement>(null);
   const [zoom, setZoom] = useState(100);
   const [findingStates, setFindingStates] = useState<Record<string, QaFindingState>>({});
   const [activeFindingId, setActiveFindingId] = useState<string | null>(null);
@@ -193,7 +196,7 @@ export default function QaReviewSession({ projectName, taskTitle, initialRequest
   useEffect(() => {
     if (!annotateMode) return;
     const onKey = (event: KeyboardEvent) => {
-      if (event.key !== "Escape") return;
+      if (event.key !== "Escape" || event.defaultPrevented || isComposingKey(event)) return;
       /* 决策弹窗开着的时候它是最上面那层，Esc 归它——这里让开。 */
       if (decision) return;
       if (annotation) { setAnnotation(null); window.getSelection()?.removeAllRanges(); return; }
@@ -245,10 +248,29 @@ export default function QaReviewSession({ projectName, taskTitle, initialRequest
     ]);
   };
 
-  const focusFinding = (finding: QaFinding) => {
-    setActiveFindingId(finding.id);
-    setPage(Math.min(finding.docPage, qaDocument.pageCount));
+  // 引用页和纸面标注可能不一致。保留异常页码，避免误指到最后一页。
+  const showPage = (number: number, findingId?: string) => {
+    setActiveFindingId(findingId ?? null);
+    if (number < 1 || number > qaDocument.pageCount) {
+      setUnavailablePage(number);
+      return;
+    }
+    setUnavailablePage(null);
+    setPage(number);
   };
+  const focusFinding = (finding: QaFinding) => {
+    setPoppedPanelId("document");
+    showPage(finding.docPage, finding.id);
+  };
+  const activeFinding = allFindings.find((finding) => finding.id === activeFindingId);
+  const pageFindings = allFindings.filter((finding) => finding.docPage === page);
+  useEffect(() => {
+    const scroller = pageScroll.current;
+    if (!scroller || unavailablePage || compareWith) return;
+    const match = scroller.querySelector<HTMLElement>(".qaDocMark.isActive");
+    if (match) match.scrollIntoView({ block: "center", inline: "nearest" });
+    else scroller.scrollTop = 0;
+  }, [page, activeFindingId, unavailablePage, compareWith, poppedPanelId]);
 
   /* 划词就是批注的入口。不另做一个「进入批注模式」的开关——
      选中文字这个动作本身已经表达了"我要说这一处"，再要求先切模式
@@ -351,7 +373,7 @@ export default function QaReviewSession({ projectName, taskTitle, initialRequest
     onFindingState: (findingId, state) => setFindingStates((current) => ({ ...current, [findingId]: state })),
     onFocusFinding: focusFinding,
     onFocusDiff: (row) => {
-      setPage(Math.min(row.page, qaDocument.pageCount));
+      showPage(row.page);
       setPoppedPanelId("document");
       setPanelOpen(true);
       setActivePanelId("ai-diff");
@@ -450,12 +472,22 @@ export default function QaReviewSession({ projectName, taskTitle, initialRequest
     isDefault: false,
     primary: false,
     expandable: true,
-    content: <QaDocumentCompact page={page} versionId={versionId} onPageChange={setPage} />,
+    content: <QaDocumentCompact page={page} versionId={versionId} onPageChange={showPage} />,
   };
   /* 「变更」只在真的开着比对时才注册。没有比对却留一个 tab，点进去只能
      解释"这里现在没东西"——空态解释永远不如不出现。 */
   const panels = [documentPanel, ...reviewPanels.filter((panel) => panel.id !== "ai-diff" || compareWith !== null)];
-  const dockPanels = panels.filter((panel) => panel.id !== poppedPanelId);
+  // 任务尚未提供原件时，示例文档、版本和意见不能作为本次结果展示。
+  const reviewReady = Boolean(hasReviewContext) && !mailReviewRunning;
+  const dockPanels = panels.filter((panel) => panel.id !== poppedPanelId).map((panel) => {
+    if (reviewReady) return panel;
+    return {
+      ...panel,
+      expandable: false,
+      state: mailReviewRunning ? "loading" as const : "empty" as const,
+      emptyMessage: panel.id === "document" ? "添加文件后，可在这里查看原件。" : "请先在对话中添加并发送文件。完成审核后，意见会显示在这里。",
+    };
+  });
   const dockVisibleIds = visiblePanelIds.filter((id) => id !== poppedPanelId);
   const poppedPanel = panels.find((panel) => panel.id === poppedPanelId);
 
@@ -501,24 +533,28 @@ export default function QaReviewSession({ projectName, taskTitle, initialRequest
           {/* 一个状态只能有一个说法。原来这里并排挂两颗——一颗是版本里存的
               「待审批」，一颗是本次落定的「已通过」，同屏说着互相矛盾的两句话。
               落了结论就以结论为准，它取代版本状态，不跟它并列。 */}
-          {outcome ? (
+          {!hasReviewContext ? (
+            <StatusChip tone="neutral" dot>待添加文件</StatusChip>
+          ) : mailReviewRunning ? (
+            <StatusChip tone="running" dot>审核中</StatusChip>
+          ) : outcome ? (
             <StatusChip tone={outcome === "rejected" ? "danger" : "success"} dot>
               {outcome === "submitted" ? "已提交审批" : outcome === "approved" ? "已通过" : "已驳回"}
             </StatusChip>
           ) : (
             <StatusChip tone={versionTone[version.status]} dot>{versionStatusLabel[version.status]}</StatusChip>
           )}
-          {role === "owner" && !outcome ? <StatusChip tone="running">终审确认</StatusChip> : null}
+          {reviewReady && role === "owner" && !outcome ? <StatusChip tone="running">终审确认</StatusChip> : null}
           <PanelToggle open={panelOpen} onToggle={() => setPanelOpen((value) => !value)} />
         </div>
       </header>
 
       {poppedPanelId === "document" ? <div className={`qaViewer qaDetachedCanvas ${compareWith ? "isComparing" : ""}`}>
         <header className="qaViewerBar">
-          <span className="qaViewerTitle"><FileText size={14} />{qaDocument.title}</span>
+          <span className="qaViewerTitle" title={qaDocument.title}><FileText size={14} /><span>{qaDocument.title}</span></span>
 
           {/* 「我在看哪一版」跟页码、缩放同一排——它们回答的是同一个问题。 */}
-          <InlineSelect label="选择版本" trigger={<span>{version.label}</span>}>
+          <InlineSelect label="选择版本" trigger={<span title={version.label}>{version.label.split(" ").pop()}</span>}>
             {(close) => qaVersions.map((item) => (
               <button
                 className={`toolMenuItem qaVersionOption ${item.id === versionId ? "active" : ""}`}
@@ -564,11 +600,11 @@ export default function QaReviewSession({ projectName, taskTitle, initialRequest
           )}
 
           <span className="qaViewerPager">
-            <button type="button" aria-label="上一页" disabled={page === 1} onClick={() => setPage((value) => Math.max(1, value - 1))}><ChevronLeft size={14} /></button>
+            <button type="button" aria-label="上一页" disabled={page === 1} onClick={() => showPage(page - 1)}><ChevronLeft size={14} /></button>
             <b>{String(page).padStart(3, "0")}</b>
             <i>/</i>
             <span>{qaDocument.pageCount}</span>
-            <button type="button" aria-label="下一页" disabled={page === qaDocument.pageCount} onClick={() => setPage((value) => Math.min(qaDocument.pageCount, value + 1))}><ChevronRight size={14} /></button>
+            <button type="button" aria-label="下一页" disabled={page === qaDocument.pageCount} onClick={() => showPage(page + 1)}><ChevronRight size={14} /></button>
           </span>
           {/* 批注模式开关。收起时只是一颗圈住的加号，开着时长出「正在注释」
               四个字——模式类控件必须一眼看出自己开着，光靠图标变色不够。 */}
@@ -596,7 +632,7 @@ export default function QaReviewSession({ projectName, taskTitle, initialRequest
             <button type="button" aria-label="缩小" onClick={() => setZoom((value) => Math.max(60, value - 10))}><ZoomOut size={14} /></button>
             <b>{zoom}%</b>
             <button type="button" aria-label="放大" onClick={() => setZoom((value) => Math.min(160, value + 10))}><ZoomIn size={14} /></button>
-            <button type="button" aria-label="下载"><Download size={14} /></button>
+            <button type="button" disabled aria-label="下载原件" title="演示文档没有可下载的原件"><Download size={14} /></button>
             <button
               type="button"
               className="qaReturnCanvasButton"
@@ -609,24 +645,39 @@ export default function QaReviewSession({ projectName, taskTitle, initialRequest
           </span>
         </header>
 
+        <div className="qaDocumentStatus" role="status">
+          <span>演示文档 · 使用内置样例，未解析上传文件</span>
+          {unavailablePage ? (
+            <strong>无法定位第 {unavailablePage} 页，当前文档共 {qaDocument.pageCount} 页</strong>
+          ) : (
+            <span>{formatPageRef(page, activeFinding?.innerPage)}{activeFinding?.anchorField ? " · " + activeFinding.anchorField : ""}</span>
+          )}
+        </div>
         <div className="qaViewerStage">
-          <div className="qaThumbRail" role="tablist" aria-label="页面缩略图">
-            {Array.from({ length: qaDocument.pageCount }, (_, index) => index + 1).map((number) => (
-              <button
-                className={`qaThumb ${page === number ? "isActive" : ""}`}
-                type="button"
-                role="tab"
-                aria-selected={page === number}
-                key={number}
-                onClick={() => setPage(number)}
-              >
-                <span aria-hidden="true" />
-                <small>{number}</small>
-              </button>
-            ))}
-          </div>
+          <nav className="qaThumbRail" aria-label="文档页与待处理意见">
+            <span>页 / 待核</span>
+            {Array.from({ length: qaDocument.pageCount }, (_, index) => index + 1).map((number) => {
+              const items = allFindings.filter((item) => item.docPage === number);
+              const pending = items.filter((item) => (findingStates[item.id] ?? "open") === "open").length;
+              const label = "文档第 " + number + " 页，" + (items.length ? pending + " 条待处理，共 " + items.length + " 条意见" : "无意见");
+              return (
+                <button
+                  className={page === number ? "qaThumb isActive" : "qaThumb"}
+                  type="button"
+                  aria-current={page === number ? "page" : undefined}
+                  aria-label={label}
+                  title={label}
+                  key={number}
+                  onClick={() => showPage(number)}
+                >
+                  <span>{String(number).padStart(2, "0")}</span>
+                  <small>{pending || (items.length ? <Check size={12} /> : "—")}</small>
+                </button>
+              );
+            })}
+          </nav>
 
-          <div className={`qaPageScroll ${annotateMode ? "isAnnotating" : ""}`} onMouseUp={captureSelection}>
+          <div ref={pageScroll} className={`qaPageScroll ${annotateMode ? "isAnnotating" : ""}`} onMouseUp={captureSelection}>
             {/* 原型不渲染真 PDF，只按版式给出一张可信的占位页，
                 这样批注定位到第几页仍然说得通。 */}
             {annotation ? (
@@ -670,15 +721,10 @@ export default function QaReviewSession({ projectName, taskTitle, initialRequest
               <QaPageSheet
                 versionId={versionId}
                 width={(zoom / 100) * 560}
-                findings={allFindings}
+                findings={pageFindings}
                 findingStates={findingStates}
                 activeFindingId={activeFindingId}
                 onFocusFinding={(finding) => { focusFinding(finding); setActivePanelId("ai-review"); setPanelOpen(true); }}
-                marker={activeFindingId ? (
-                  <p className="qaPageMarker">
-                    已定位到第 {page} 页 · {allFindings.find((finding) => finding.id === activeFindingId)?.text.slice(0, 24)}…
-                  </p>
-                ) : null}
               />
             )}
           </div>
@@ -702,7 +748,7 @@ export default function QaReviewSession({ projectName, taskTitle, initialRequest
                 : <UserBubble key={message.id} text={message.text} attachments={message.attachments} />)}
           </div></div>
           <footer className="qaChatComposerStack">
-            {hasReviewContext && !outcome ? (
+            {reviewReady && !outcome ? (
               <section className="warningDecision qaApprovalCard">
                 <header className="warningDecisionHeader"><div><span>审批决策</span><strong>{role === "author" ? "处置完成后提交审批" : role === "approver" ? "确认本版审核结论" : "确认归档结论"}</strong><p>
                   {openFindings ? (
@@ -731,7 +777,7 @@ export default function QaReviewSession({ projectName, taskTitle, initialRequest
             <CoworkerSelector coworkers={businessCoworkers} activeCoworkerId={activeCoworkerId} locked={outcome === null} onChange={onCoworkerChange} />
             <WorkbenchComposer className="dmpkComposer qaChatComposer" attachments={chatAttachments} onAttachmentsChange={setChatAttachments} project={projectName} activeCoworkerId={activeCoworkerId} globalDrop>
               <div className="composerInputStack">
-                <input value={chatText} placeholder="问 QA 审核同事，例如：第 8 页那条时间逻辑怎么判的" onChange={(event) => setChatText(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter") { event.preventDefault(); sendChat(); } }} />
+                <input value={chatText} aria-label="给 QA 审核同事发消息" placeholder={hasReviewContext ? "询问 QA 审核同事，例如这条意见的依据是什么？" : "添加文件，说明需要重点核对的内容…"} onChange={(event) => setChatText(event.target.value)} onKeyDown={(event) => { if (!isComposingKey(event.nativeEvent) && event.key === "Enter") { event.preventDefault(); sendChat(); } }} />
               </div>
               <button className="sendIconButton" type="button" aria-label="发送" disabled={!chatText.trim() && !chatAttachments.length} onClick={sendChat}><Send size={18} /></button>
             </WorkbenchComposer>
@@ -740,13 +786,14 @@ export default function QaReviewSession({ projectName, taskTitle, initialRequest
       )}
 
       <WorkbenchPanelBody
+        onDismiss={() => setPanelOpen(false)}
         panels={dockPanels}
         visibleIds={dockVisibleIds}
         onVisibleIdsChange={(ids) => setVisiblePanelIds(poppedPanelId ? [...ids, poppedPanelId] : ids)}
         activePanelId={activePanelId}
         open={panelOpen}
         focus={false}
-        onFocusChange={() => popPanel(activePanelId)}
+        onFocusChange={reviewReady ? () => popPanel(activePanelId) : undefined}
         onPanelChange={setActivePanelId}
       />
 
@@ -758,7 +805,7 @@ export default function QaReviewSession({ projectName, taskTitle, initialRequest
         onTextChange={setChatText}
         onSend={sendChat}
         autoFocus={false}
-        placeholder="问 QA 审核同事，例如：第 8 页那条时间逻辑怎么判的"
+        placeholder="询问 QA 审核同事，例如这条意见的依据是什么？"
       /> : null}
 
       {decision ? (
@@ -844,7 +891,6 @@ function QaPageSheet({
   width,
   highlight,
   side,
-  marker,
   findings,
   findingStates,
   activeFindingId,
@@ -854,7 +900,6 @@ function QaPageSheet({
   width?: number;
   highlight?: Map<string, string>;
   side?: "base" | "current";
-  marker?: React.ReactNode;
   /* 传了问题就在纸面上标出来。比对两栏不传——那边要看的是版本之间的差异，
      再叠一层批注高亮会变成两套颜色在同一张纸上打架。 */
   findings?: QaFinding[];
@@ -906,7 +951,6 @@ function QaPageSheet({
           );
         })}
       </dl>
-      {marker}
       <footer className="qaPageFooter">
         {qaDocument.issuer}
         <span className={highlight?.get("页码标记") ? "qaCompareField kind-changed" : undefined}>
@@ -964,7 +1008,7 @@ function AnnotationCard({
           onChange={(event) => onDraftChange(event.target.value)}
           onKeyDown={(event) => {
             // Enter 直接提交，Shift+Enter 换行——跟 composer 一个手感
-            if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); onSubmit(); }
+            if (!isComposingKey(event.nativeEvent) && event.key === "Enter" && !event.shiftKey) { event.preventDefault(); onSubmit(); }
             if (event.key === "Escape") onCancel();
           }}
         />

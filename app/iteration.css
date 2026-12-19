@@ -45,7 +45,7 @@ textarea {
 }
 
 .newChatMenu button svg {
-  color: #667085;
+  color: var(--bioaz-text-secondary);
 }
 
 .dmpkShell.sidebarCollapsed .newChatWrap {
@@ -70,134 +70,13 @@ textarea {
 .dmpkShell.sidebarCollapsed .newChat span {
   display: block;
   margin: 0;
-  color: #101828;
+  color: var(--bioaz-text-primary);
   font-size: 24px;
   font-weight: 500;
   line-height: 1;
   transform: translateY(-1px);
 }
 
-.newTaskHome {
-  position: relative;
-  display: grid;
-  width: 100%;
-  height: 100%;
-  min-height: 0;
-  grid-template-rows: minmax(0, 1fr) auto;
-  overflow: hidden;
-  background: #fbfcfd;
-  padding: 28px clamp(24px, 6vw, 80px);
-}
-
-.newTaskIntro {
-  display: grid;
-  min-height: 0;
-  align-content: center;
-  justify-items: center;
-  padding: 24px 0 44px;
-}
-
-.newTaskMark {
-  display: grid;
-  width: 58px;
-  height: 48px;
-  place-items: center;
-}
-
-.newTaskMark img {
-  width: 48px;
-  height: 40px;
-  object-fit: contain;
-}
-
-.newTaskIntro h1 {
-  margin: 18px 0 28px;
-  color: #101828;
-  font-size: 30px;
-  font-weight: 650;
-  line-height: 1.2;
-}
-
-.taskExampleGrid {
-  display: grid;
-  width: min(820px, 100%);
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 12px;
-}
-
-.taskExampleGrid button {
-  display: grid;
-  min-width: 0;
-  min-height: 112px;
-  align-content: space-between;
-  gap: 20px;
-  border: 1px solid #e1e5eb;
-  border-radius: var(--bioaz-radius-control);
-  background: var(--bioaz-surface);
-  padding: 16px;
-  color: #344054;
-  text-align: left;
-  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.03);
-}
-
-.taskExampleGrid button:hover,
-.taskExampleGrid button:focus-visible {
-  border-color: rgba(43, 38, 226, 0.32);
-  background: var(--bioaz-surface);
-  outline: 0;
-  box-shadow: 0 10px 28px rgba(43, 38, 226, 0.08);
-  transform: translateY(-1px);
-}
-
-.taskExampleGrid button:disabled {
-  background: #f8f9fb;
-  box-shadow: none;
-  cursor: default;
-  transform: none;
-}
-
-.taskExampleIcon {
-  display: grid;
-  width: 30px;
-  height: 30px;
-  place-items: center;
-  border-radius: var(--bioaz-radius-tool);
-  background: rgba(43, 38, 226, 0.07);
-  color: #2b26e2;
-}
-
-.taskExampleGrid button:disabled .taskExampleIcon {
-  background: #eef0f4;
-  color: #98a2b3;
-}
-
-.taskExampleCopy {
-  display: grid;
-  min-width: 0;
-  gap: 3px;
-}
-
-.taskExampleGrid strong {
-  overflow-wrap: anywhere;
-  font-size: 14px;
-  font-weight: 650;
-  line-height: 1.35;
-}
-
-.taskExampleGrid small {
-  color: #98a2b3;
-  font-size: 11px;
-  font-weight: 500;
-}
-
-.newTaskComposerDock {
-  position: relative;
-  z-index: 20;
-  display: grid;
-  width: min(820px, 100%);
-  gap: 8px;
-  margin: 0 auto;
-}
 
 .newTaskWelcomePrompt {
   display: grid;
@@ -205,7 +84,7 @@ textarea {
   align-items: center;
   gap: 8px;
   padding: 0 4px;
-  color: #667085;
+  color: var(--bioaz-text-secondary);
   font-size: 12.5px;
   line-height: 1.45;
 }
@@ -237,11 +116,11 @@ textarea {
 
 .helperUserMessage > span {
   max-width: 72%;
-  border: 1px solid #e1e5eb;
-  border-radius: 14px 14px 4px 14px;
+  border: 1px solid var(--bioaz-border);
+  border-radius: var(--bioaz-radius-container) var(--bioaz-radius-container) var(--bioaz-radius-tool) var(--bioaz-radius-container);
   background: #f3f5f8;
   padding: 10px 13px;
-  color: #344054;
+  color: var(--bioaz-text-secondary);
   font-size: 14px;
   line-height: 1.55;
 }
@@ -266,14 +145,14 @@ textarea {
 }
 
 .helperAgentMessage strong {
-  color: #101828;
+  color: var(--bioaz-text-primary);
   font-size: 13px;
 }
 
 .helperAgentMessage p {
   max-width: 620px;
   margin: 0;
-  color: #344054;
+  color: var(--bioaz-text-secondary);
   font-size: 14px;
   line-height: 1.65;
 }
@@ -282,10 +161,10 @@ textarea {
   justify-self: end;
   max-width: 78%;
   margin: 0;
-  border-radius: 10px 10px 3px 10px;
-  background: #eef1f5;
+  border-radius: var(--bioaz-radius-control) var(--bioaz-radius-control) var(--bioaz-radius-tool) var(--bioaz-radius-control);
+  background: var(--bioaz-surface-active);
   padding: 7px 10px;
-  color: #344054;
+  color: var(--bioaz-text-secondary);
   font-size: 12.5px;
   line-height: 1.45;
 }
@@ -305,11 +184,11 @@ textarea {
   grid-template-columns: 20px minmax(0, 1fr) 18px;
   align-items: center;
   gap: 7px;
-  border: 1px solid #e1e5eb;
+  border: 1px solid var(--bioaz-border);
   border-radius: var(--bioaz-radius-tool);
   background: var(--bioaz-surface);
   padding: 0 13px;
-  color: #475467;
+  color: var(--bioaz-text-secondary);
   text-align: left;
 }
 
@@ -331,7 +210,7 @@ textarea {
   gap: 6px;
   min-height: 20px;
   padding: 0 4px;
-  color: #b54708;
+  color: var(--bioaz-warning);
   font-size: 12px;
 }
 
@@ -340,8 +219,8 @@ textarea {
 }
 
 .projectSelector.hasError > button {
-  border-color: rgba(181, 71, 8, .42);
-  box-shadow: 0 0 0 3px rgba(181, 71, 8, .06);
+  border-color: rgba(var(--bioaz-warning-rgb), .42);
+  box-shadow: 0 0 0 3px rgba(var(--bioaz-warning-rgb), .06);
 }
 
 .projectSelectorMenu {
@@ -352,7 +231,7 @@ textarea {
   z-index: 120;
   display: grid;
   gap: 2px;
-  border: 1px solid #e1e5eb;
+  border: 1px solid var(--bioaz-border);
   border-radius: var(--bioaz-radius-control);
   background: var(--bioaz-surface);
   box-shadow: 0 16px 38px rgba(16, 24, 40, 0.12);
@@ -369,15 +248,15 @@ textarea {
   border-radius: var(--bioaz-radius-tool);
   background: transparent;
   padding: 0 9px;
-  color: #344054;
+  color: var(--bioaz-text-secondary);
   text-align: left;
   font-size: 13px;
 }
 
 .projectSelectorMenu button:hover,
 .projectSelectorMenu button.active {
-  background: #f2f4f7;
-  color: #101828;
+  background: var(--bioaz-surface-active);
+  color: var(--bioaz-text-primary);
 }
 
 .projectSelectorMenu button span {
@@ -413,12 +292,12 @@ textarea {
   border: 0;
   outline: 0;
   background: transparent;
-  color: #101828;
+  color: var(--bioaz-text-primary);
   line-height: 1.5;
 }
 
 .newTaskComposer textarea::placeholder {
-  color: #98a2b3;
+  color: var(--bioaz-text-disabled);
 }
 
 .newTaskComposer > button {
@@ -427,8 +306,8 @@ textarea {
   height: 40px;
   place-items: center;
   border: 0;
-  border-radius: 50%;
-  background: #17181c;
+  border-radius: var(--bioaz-radius-full);
+  background: var(--bioaz-text-primary);
   color: var(--bioaz-text-inverse);
 }
 
@@ -452,101 +331,10 @@ textarea {
 }
 
 .knowledgeBaseView > header,
-.knowledgeToolbar,
-.projectFolderStrip,
 .fileListHeading,
 .knowledgeTable {
   width: min(1240px, 100%);
   margin-inline: auto;
-}
-
-
-
-
-
-
-
-
-
-.knowledgeToolbar {
-  justify-content: flex-start;
-  margin-bottom: 18px;
-}
-
-.knowledgeToolbar .knowledgeSearch {
-  margin-right: auto;
-}
-
-.projectFolderStrip {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 14px;
-  margin-bottom: 28px;
-}
-
-.projectFolderStrip button {
-  display: grid;
-  min-width: 0;
-  min-height: 112px;
-  grid-template-columns: 42px minmax(0, 1fr) 20px;
-  align-items: center;
-  gap: 14px;
-  border: 1px solid var(--line);
-  border-radius: var(--bioaz-radius-container);
-  background: var(--bioaz-surface);
-  padding: 18px 20px;
-  color: #475467;
-  text-align: left;
-  transition: transform var(--bioaz-motion-standard) ease, border-color var(--bioaz-motion-standard) ease, background-color var(--bioaz-motion-standard) ease, box-shadow var(--bioaz-motion-standard) ease;
-}
-
-.projectFolderStrip button:hover,
-.projectFolderStrip button:focus-visible {
-  border-color: rgba(41, 67, 255, 0.3);
-  background: rgba(41, 67, 255, 0.025);
-  box-shadow: 0 14px 34px rgba(17, 19, 24, 0.08), 0 0 0 4px rgba(41, 67, 255, 0.055), 0 0 26px rgba(41, 67, 255, 0.09);
-  transform: translateY(-2px);
-  outline: none;
-}
-
-.projectFolderStrip button > svg:first-child {
-  width: 32px;
-  height: 32px;
-  color: #52627a;
-  transition: color var(--bioaz-motion-standard) ease, transform var(--bioaz-motion-standard) ease;
-}
-
-.projectFolderStrip button:hover > svg:first-child,
-.projectFolderStrip button:focus-visible > svg:first-child {
-  color: var(--brand);
-  transform: scale(1.04);
-}
-
-.projectFolderStrip button > svg:last-child {
-  justify-self: end;
-  color: #98a2b3;
-}
-
-.projectFolderStrip span,
-.projectFolderStrip strong,
-.projectFolderStrip small {
-  display: block;
-  min-width: 0;
-}
-
-.projectFolderStrip strong {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  color: #1d2939;
-  font-size: 15px;
-  font-weight: 650;
-}
-
-.projectFolderStrip small {
-  margin-top: 3px;
-  color: #98a2b3;
-  font-size: 11px;
 }
 
 .fileListHeading {
@@ -554,7 +342,7 @@ textarea {
   align-items: center;
   justify-content: space-between;
   margin-bottom: 8px;
-  color: #344054;
+  color: var(--bioaz-text-secondary);
   font-size: 13px;
 }
 
@@ -565,7 +353,7 @@ textarea {
 }
 
 .fileListHeading > span {
-  color: #98a2b3;
+  color: var(--bioaz-text-disabled);
   font-size: 11px;
 }
 
@@ -573,13 +361,13 @@ textarea {
   border: 0;
   background: transparent;
   padding: 0;
-  color: #667085;
+  color: var(--bioaz-text-secondary);
   font: inherit;
   font-weight: 600;
 }
 
 .folderBackButton:hover {
-  color: #101828;
+  color: var(--bioaz-text-primary);
 }
 
 .rowActionMenu label {
@@ -589,14 +377,14 @@ textarea {
   gap: 8px;
   border-radius: var(--bioaz-radius-tool);
   padding: 0 9px;
-  color: #344054;
+  color: var(--bioaz-text-secondary);
   font-size: 13px;
   cursor: pointer;
 }
 
 .rowActionMenu label:hover {
-  background: #f2f4f7;
-  color: #101828;
+  background: var(--bioaz-surface-active);
+  color: var(--bioaz-text-primary);
 }
 
 @media (max-width: 900px) {
@@ -604,8 +392,7 @@ textarea {
     padding-inline: 26px;
   }
 
-  .taskExampleGrid,
-  .projectFolderStrip {
+  .taskExampleGrid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
@@ -625,8 +412,7 @@ textarea {
     font-size: 24px;
   }
 
-  .taskExampleGrid,
-  .projectFolderStrip {
+  .taskExampleGrid {
     grid-template-columns: 1fr;
     gap: 8px;
   }
@@ -697,7 +483,7 @@ textarea {
   grid-template-rows: auto minmax(0, 1fr);
   overflow: hidden;
   border: 1px solid var(--line);
-  border-radius: 18px;
+  border-radius: var(--bioaz-radius-container);
   background: rgba(255, 255, 255, 0.96);
   box-shadow: 0 18px 50px rgba(17, 19, 24, 0.1);
   opacity: 0;
@@ -773,7 +559,7 @@ textarea {
 .workbenchPanelSelectorTrigger:focus-visible,
 .workbenchInspectorControls button:focus-visible,
 .workbenchPanelSelectorMenu button:focus-visible {
-  outline: 2px solid rgba(41, 0, 255, 0.22);
+  outline: 2px solid rgba(var(--bioaz-brand-rgb), 0.22);
   outline-offset: 2px;
 }
 
@@ -1010,27 +796,6 @@ textarea {
 }
 
 /* Integrated module pass: one inspector, shared composer, and contextual file assistant. */
-.taskExampleGrid {
-  width: min(860px, 100%);
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-}
-
-.taskExampleGrid button:disabled {
-  cursor: default;
-  opacity: 0.62;
-}
-
-.taskExampleGrid button:disabled:hover {
-  border-color: #e1e5eb;
-  background: var(--bioaz-surface);
-}
-
-.taskExampleGrid button small {
-  color: var(--muted);
-  font-size: 11px;
-  font-weight: 600;
-}
-
 .contextDivider {
   display: grid;
   grid-template-columns: minmax(24px, 1fr) auto minmax(24px, 1fr);
@@ -1095,8 +860,8 @@ textarea {
 }
 
 .workbenchComposer:focus-within {
-  border-color: rgba(41, 67, 255, 0.28);
-  box-shadow: 0 16px 42px rgba(17, 19, 24, 0.09), 0 0 0 3px rgba(41, 67, 255, 0.06);
+  border-color: rgba(var(--bioaz-brand-rgb), 0.28);
+  box-shadow: 0 16px 42px rgba(17, 19, 24, 0.09), 0 0 0 3px rgba(var(--bioaz-brand-rgb), 0.06);
 }
 
 .workbenchComposer .sendIconButton,
@@ -1164,19 +929,9 @@ textarea {
 
 .priorSessionHistory { display: grid; gap: 18px; margin-bottom: 18px; }
 .priorSessionSegment { display: grid; gap: 16px; }
-.priorSessionBlock { display: grid; gap: 12px; border: 1px solid var(--line); border-radius: var(--bioaz-radius-container); background: var(--surface); padding: 14px 16px; }
-.priorSessionBlock > header { display: flex; min-height: 0; align-items: flex-start; justify-content: space-between; gap: 16px; border: 0; padding: 0; }
-.priorSessionBlock > header div { display: grid; gap: 2px; }
-.priorSessionBlock > header strong { font-size: 13px; }
-.priorSessionBlock > header span,
-.priorSessionBlock > header small { color: var(--muted); font-size: 11px; }
 .priorSessionEntries { display: grid; gap: 7px; }
 .priorSessionEntries p { max-width: 78%; margin: 0; color: var(--body); padding: 2px 0; font-size: 13px; line-height: 1.55; }
 .priorSessionEntries p.user { justify-self: end; border-radius: var(--bioaz-radius-control); background: var(--surface-strong); color: var(--ink); padding: 8px 10px; }
-.priorSessionBlock dl { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; }
-.priorSessionBlock dl div { display: inline-flex; gap: 5px; border: 1px solid var(--line); border-radius: var(--bioaz-radius-tool); background: var(--bioaz-surface); padding: 5px 7px; font-size: 10px; }
-.priorSessionBlock dt { color: var(--muted); }
-.priorSessionBlock dd { margin: 0; color: var(--ink-soft); font-weight: 600; }
 .inspectorParameterField > span:first-child { font-size: 12px; }
 button.inspectorParameterField:hover { background: var(--surface); }
 .inspectorParameterField strong { overflow: hidden; color: var(--ink); font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
@@ -1237,7 +992,7 @@ button.inspectorParameterField:hover { background: var(--surface); }
   gap: 5px;
   margin-right: 10px;
   padding: 0 9px;
-  border: 1px solid rgba(41, 0, 255, 0.14);
+  border: 1px solid rgba(var(--bioaz-brand-rgb), 0.14);
   border-radius: var(--bioaz-radius-tool);
   background: var(--bioaz-surface);
   color: var(--ink);
@@ -1248,13 +1003,13 @@ button.inspectorParameterField:hover { background: var(--surface); }
 
 .parameterConversationEdit:hover,
 .parameterConversationEdit[aria-pressed="true"] {
-  border-color: rgba(41, 0, 255, 0.28);
-  background: rgba(41, 0, 255, 0.1);
+  border-color: rgba(var(--bioaz-brand-rgb), 0.28);
+  background: rgba(var(--bioaz-brand-rgb), 0.1);
   color: var(--brand);
 }
 
 .persistentParameterCard.isConversationEditing {
-  border-color: rgba(41, 0, 255, 0.32);
+  border-color: rgba(var(--bioaz-brand-rgb), 0.32);
   border-style: dashed;
   box-shadow: none;
 }
@@ -1379,7 +1134,7 @@ button.inspectorParameterField:hover { background: var(--surface); }
   max-width: min(620px, 84%);
   margin: 0;
   border: 1px solid #dce2ea;
-  border-radius: 13px 13px 3px 13px;
+  border-radius: var(--bioaz-radius-container) var(--bioaz-radius-container) var(--bioaz-radius-tool) var(--bioaz-radius-container);
   background: #f7f9fc;
   color: var(--ink);
   padding: 11px 14px;
@@ -1438,31 +1193,8 @@ button.inspectorParameterField:hover { background: var(--surface); }
   backdrop-filter: none;
 }
 
-.legacyComposerStack .filePrep {
-  gap: 5px;
-  margin: 0 6px -1px;
-}
-
-.legacyComposerStack .requirementChip {
-  min-height: 24px;
-  gap: 0;
-  border-color: #e4e7ec;
-  border-radius: var(--bioaz-radius-tool);
-  background: var(--bioaz-canvas);
-  padding: 3px 8px;
-  color: #667085;
-  font-size: 11px;
-  font-weight: 600;
-}
-
-.legacyComposerStack .requirementChip.ok {
-  border-color: rgba(43, 38, 226, 0.16);
-  background: rgba(43, 38, 226, 0.05);
-  color: #2b26e2;
-}
-
 .legacyComposerStack .composer.workbenchComposer {
-  border-radius: 22px;
+  border-radius: var(--bioaz-radius-container);
   padding: 12px;
 }
 
@@ -1509,7 +1241,7 @@ button.inspectorParameterField:hover { background: var(--surface); }
 .tumorActionCard > footer > button:not(.primaryButton) { border: 1px solid var(--line); border-radius: var(--bioaz-radius-tool); background: var(--bioaz-surface); color: var(--body); padding: 0 12px; font-size: 12px; }
 .tumorMaterialChecks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .tumorMaterialChecks span { display: flex; min-width: 0; align-items: center; gap: 7px; border: 1px solid var(--line); border-radius: var(--bioaz-radius-tool); color: var(--body); padding: 9px 10px; font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.tumorMaterialChecks span.done { background: #f3faf6; color: #287a4f; }
+.tumorMaterialChecks span.done { background: var(--bioaz-success-soft); color: var(--bioaz-success); }
 
 .tumorActivity {
   display: grid;
@@ -1550,14 +1282,14 @@ button.inspectorParameterField:hover { background: var(--surface); }
 .tumorReviewRow small,
 .tumorRiskRow small { color: var(--muted); font-size: 11px; line-height: 1.4; }
 .tumorMaterialRow > span { color: var(--muted); font-size: 10px; }
-.tumorMaterialRow > span.ready { color: #2f8f5b; }
+.tumorMaterialRow > span.ready { color: var(--bioaz-success); }
 .tumorInspectorNote { border-left: 2px solid #cfd5dd; color: var(--body); padding: 4px 10px; font-size: 11px; line-height: 1.5; }
 .tumorRiskRow { grid-template-columns: 38px minmax(0,1fr); }
-.tumorRiskRow > span { color: #9b6b16; font-size: 11px; font-weight: 700; }
+.tumorRiskRow > span { color: var(--bioaz-warning); font-size: 11px; font-weight: 700; }
 .tumorRiskRow em { grid-column: 2; color: var(--body); font-size: 10px; font-style: normal; }
 .tumorReviewRow { grid-template-columns: 22px minmax(0,1fr) auto; }
 .tumorReviewRow > span { display: grid; width: 20px; height: 20px; place-items: center; border: 1px solid var(--line); border-radius: 50%; color: var(--muted); }
-.tumorReviewRow > span.confirmed { border-color: #b7dec8; background: #edf8f1; color: #2f8f5b; }
+.tumorReviewRow > span.confirmed { border-color: var(--bioaz-success-soft); background: var(--bioaz-success-soft); color: var(--bioaz-success); }
 .tumorReviewRow em { color: var(--muted); font-size: 10px; font-style: normal; }
 .tumorArtifactRow { width: 100%; grid-template-columns: 22px minmax(0,1fr) 18px; text-align: left; }
 
@@ -1581,7 +1313,7 @@ button.inspectorParameterField:hover { background: var(--surface); }
 .libraryAssistant .assistantSuggestions button { min-height: 128px; align-content: center; justify-items: center; gap: 16px; text-align: center; transition: border-color var(--bioaz-motion-standard) ease, box-shadow var(--bioaz-motion-standard) ease, transform var(--bioaz-motion-standard) ease; }
 .libraryAssistant .assistantSuggestions button span { line-height: 1.45; }
 .libraryAssistant .assistantSuggestions button svg { width: 24px; height: 24px; color: var(--brand); }
-.libraryAssistant .assistantSuggestions button:hover { border-color: rgba(41,67,255,0.28); transform: translateY(-2px); box-shadow: 0 12px 30px rgba(17,19,24,0.08), 0 0 0 4px rgba(41,67,255,0.06), 0 0 24px rgba(41,67,255,0.09); }
+.libraryAssistant .assistantSuggestions button:hover { border-color: var(--bioaz-brand-border); background: var(--bioaz-brand-soft); box-shadow: none; }
 .assistantReferences { display: grid; gap: 8px; }
 .assistantReferences button { display: grid; grid-template-columns: 22px minmax(0,1fr); align-items: center; gap: 10px; border: 1px solid var(--line); border-radius: var(--bioaz-radius-tool); background: var(--bioaz-surface); padding: 11px 12px; text-align: left; }
 .assistantReferences button span { display: grid; gap: 2px; }
@@ -1744,9 +1476,9 @@ button.inspectorParameterField:hover { background: var(--surface); }
 
 .libraryAssistant .workspaceAssistantLauncher:hover,
 .libraryAssistant .workspaceAssistantLauncher:focus-visible {
-  border-color: rgba(41, 67, 255, 0.32);
+  border-color: rgba(var(--bioaz-brand-rgb), 0.32);
   transform: translateY(-1px);
-  box-shadow: 0 16px 42px rgba(17, 19, 24, 0.12), 0 0 0 4px rgba(41, 67, 255, 0.09), 0 0 26px rgba(41, 67, 255, 0.1);
+  box-shadow: 0 16px 42px rgba(17, 19, 24, 0.12), 0 0 0 4px rgba(var(--bioaz-brand-rgb), 0.09), 0 0 26px rgba(var(--bioaz-brand-rgb), 0.1);
 }
 
 .libraryAssistant .libraryAssistantWorkspace {
@@ -1755,8 +1487,8 @@ button.inspectorParameterField:hover { background: var(--surface); }
 }
 
 .libraryAssistant .libraryAssistantWorkspace .workspaceAssistantComposer:focus-within {
-  border-color: rgba(41, 67, 255, 0.34);
-  box-shadow: 0 16px 45px rgba(17, 19, 24, 0.08), 0 0 0 4px rgba(41, 67, 255, 0.06);
+  border-color: rgba(var(--bioaz-brand-rgb), 0.34);
+  box-shadow: 0 16px 45px rgba(17, 19, 24, 0.08), 0 0 0 4px rgba(var(--bioaz-brand-rgb), 0.06);
 }
 
 .fileSourceFilters {
@@ -1772,7 +1504,7 @@ button.inspectorParameterField:hover { background: var(--surface); }
 .fileSourceFilters button {
   min-height: 30px;
   border: 0;
-  border-radius: 6px;
+  border-radius: var(--bioaz-radius-tool);
   background: transparent;
   padding: 0 10px;
   color: var(--body);
@@ -1781,48 +1513,7 @@ button.inspectorParameterField:hover { background: var(--surface); }
 }
 
 .fileSourceFilters button:hover { background: var(--soft); }
-.fileSourceFilters button.active { background: rgba(41, 67, 255, 0.08); color: #2943ff; }
-
-.workspaceAssistantHoverMenu {
-  position: absolute;
-  bottom: 68px;
-  left: 50%;
-  display: grid;
-  width: min(420px, calc(100vw - 48px));
-  gap: 3px;
-  visibility: hidden;
-  border: 1px solid var(--line);
-  border-radius: var(--bioaz-radius-control);
-  background: rgba(255, 255, 255, 0.98);
-  box-shadow: 0 18px 48px rgba(17, 19, 24, 0.12);
-  padding: 8px;
-  opacity: 0;
-  pointer-events: none;
-  transform: translate(-50%, 8px);
-  transition: opacity var(--bioaz-motion-standard) ease, transform var(--bioaz-motion-standard) ease, visibility var(--bioaz-motion-standard) ease;
-}
-
-.workspaceAssistantHoverMenu > span {
-  padding: 5px 9px 4px;
-  color: var(--muted);
-  font-size: 11px;
-}
-
-.workspaceAssistantHoverMenu button {
-  display: flex;
-  min-height: 38px;
-  align-items: center;
-  gap: 9px;
-  border: 0;
-  border-radius: var(--bioaz-radius-tool);
-  background: transparent;
-  padding: 0 9px;
-  color: var(--ink);
-  font: inherit;
-  text-align: left;
-}
-
-.workspaceAssistantHoverMenu button:hover { background: rgba(41, 67, 255, 0.06); }
+.fileSourceFilters button.active { background: var(--bioaz-brand-soft); color: var(--bioaz-brand-primary); }
 
 .libraryAssistant:not(.isOpen):hover .workspaceAssistantHoverMenu,
 .libraryAssistant:not(.isOpen):focus-within .workspaceAssistantHoverMenu {
@@ -1943,11 +1634,11 @@ button.inspectorParameterField:hover { background: var(--surface); }
   min-height: 20px;
   display: inline-flex;
   align-items: center;
-  border: 1px solid rgba(139, 111, 56, 0.18);
-  border-radius: 6px;
+  border: 1px solid rgba(var(--bioaz-warning-rgb), 0.18);
+  border-radius: var(--bioaz-radius-tool);
   padding: 0 6px;
-  background: rgba(139, 111, 56, 0.06);
-  color: #80652f;
+  background: rgba(var(--bioaz-warning-rgb), 0.06);
+  color: var(--bioaz-warning);
   font-size: 10px;
   font-weight: 650;
 }
@@ -2151,7 +1842,6 @@ button.inspectorParameterField:hover { background: var(--surface); }
   font-weight: 600;
 }
 
-
 /* 圆角走令牌，不写 7px。7px 也是当场拍的——它会成为第 57 种圆角，
    而 tool 档(8px)本来就是给这种小控件用的。 */
 :is(.parameterTaskCard, .dmpkParamModalBody) .paramRepeatRemove {
@@ -2195,7 +1885,6 @@ button.inspectorParameterField:hover { background: var(--surface); }
   background: var(--bioaz-agent-accent-soft);
   color: var(--bioaz-agent-accent);
 }
-
 
 /* ===== 参数卡的三级：折叠 → 展开 → 全屏 =====
    每一级都得自己按一下。原来点卡片直接开全屏，把中间那一级跳过了，
@@ -2257,8 +1946,6 @@ button.inspectorParameterField:hover { background: var(--surface); }
 .dmpkComposerWrap.needsAttention .dmpkComposer {
 }
 
-
-
 .roleSelectorMenu {
   width: 356px;
   border-radius: var(--bioaz-radius-container);
@@ -2316,8 +2003,8 @@ button.inspectorParameterField:hover { background: var(--surface); }
   flex: 1 1 auto;
 }
 
-/* New task home: Diffuse Bio-Intelligence responsive shell. */
-html, body { min-height: 100dvh; overflow: hidden; background: #f8fafc; }
+/* Workbench shell and task entry transitions. */
+html, body { min-height: 100dvh; overflow: hidden; background: var(--bioaz-surface-subtle); }
 body > main.dmpkShell { border: 0; border-radius: 0; outline: 0; box-shadow: none; }
 body > main.dmpkShell::before,
 body > main.dmpkShell::after { content: none; }
@@ -2325,14 +2012,14 @@ body > main.dmpkShell::after { content: none; }
 .dmpkShell.workbenchShell {
   width: 100%; min-height: 100dvh; height: 100dvh;
   grid-template-columns: clamp(248px, 15vw, 280px) minmax(0, 1fr);
-  overflow: hidden; border: 0; border-radius: 0; outline: 0; background: #f8fafc; box-shadow: none;
+  overflow: hidden; border: 0; border-radius: 0; outline: 0; background: var(--bioaz-surface-subtle); box-shadow: none;
 }
 .dmpkShell.workbenchShell.sidebarCollapsed { grid-template-columns: 72px minmax(0, 1fr); }
-.dmpkShell.workbenchShell .sidebar { width: 100%; height: 100dvh; min-width: 0; padding: 16px 12px 12px; border-color: #e8ecf2; background: var(--bioaz-surface); }
-.dmpkShell.workbenchShell .brand { flex: 0 0 auto; min-height: 36px; margin-bottom: 16px; }
-.dmpkShell.workbenchShell .projectTree { scrollbar-width: thin; scrollbar-color: #cbd5e1 transparent; }
+.dmpkShell.workbenchShell .sidebar { width: 100%; height: 100dvh; min-width: 0; padding: 16px 12px 12px; border-color: var(--bioaz-border); background: var(--bioaz-canvas); }
+.dmpkShell.workbenchShell .brand { flex: 0 0 auto; min-height: 32px; margin-bottom: 16px; }
+.dmpkShell.workbenchShell .projectTree { scrollbar-width: thin; scrollbar-color: var(--bioaz-border-strong) transparent; }
 .dmpkShell.workbenchShell .projectTree::-webkit-scrollbar { width: 4px; }
-.dmpkShell.workbenchShell .projectTree::-webkit-scrollbar-thumb { border-radius: var(--bioaz-radius-full); background: #cbd5e1; }
+.dmpkShell.workbenchShell .projectTree::-webkit-scrollbar-thumb { border-radius: var(--bioaz-radius-full); background: var(--bioaz-border-strong); }
 .dmpkShell.workbenchShell .account { flex: 0 0 auto; }
 .dmpkShell.workbenchShell .workspaceViewRow,
 .dmpkShell.workbenchShell .projectRow,
@@ -2343,63 +2030,51 @@ body > main.dmpkShell::after { content: none; }
 .dmpkShell.workbenchShell .workspaceViewRow.active::before,
 .dmpkShell.workbenchShell .chatRow.active::before { position: absolute; top: 8px; bottom: 8px; left: 0; width: 2px; border-radius: var(--bioaz-radius-full); background: var(--bioaz-brand-primary); content: ""; }
 .dmpkShell.workbenchShell .workspaceViewRow.active,
-.dmpkShell.workbenchShell .chatRow.active { background: #f4f3ff; }
+.dmpkShell.workbenchShell .chatRow.active { background: var(--bioaz-brand-soft); }
 .dmpkShell.workbenchShell .chatRowMain strong,
 .dmpkShell.workbenchShell .chatRowMain small,
 .dmpkShell.workbenchShell .projectRow strong { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
-.dmpkWorkspace.workbenchMode { min-width: 0; height: 100dvh; grid-template-rows: 64px minmax(0, 1fr); overflow: hidden; border: 0; border-radius: 0; outline: 0; background: #f8fafc; box-shadow: none; }
-.dmpkWorkspace.workbenchMode > .topbar { min-width: 0; height: 64px; padding-inline: clamp(24px, 4vw, 64px); border-color: #e8ecf2; background: rgba(248, 250, 252, 0.88); }
-.mobileSidebarTrigger { display: none; width: 38px; height: 38px; place-items: center; border: 1px solid #e2e8f0; border-radius: var(--bioaz-radius-control); background: var(--bioaz-surface); color: #334155; }
+.dmpkWorkspace.workbenchMode { min-width: 0; height: 100dvh; grid-template-rows: 64px minmax(0, 1fr); overflow: hidden; border: 0; border-radius: 0; outline: 0; background: var(--bioaz-canvas); box-shadow: none; }
+.dmpkWorkspace.workbenchMode > .topbar { min-width: 0; height: 64px; padding-inline: clamp(24px, 4vw, 64px); border-color: var(--bioaz-border); background: color-mix(in srgb, var(--bioaz-canvas) 88%, var(--bioaz-surface)); }
+.mobileSidebarTrigger { display: none; width: 38px; height: 38px; place-items: center; border: 1px solid var(--bioaz-border); border-radius: var(--bioaz-radius-control); background: var(--bioaz-surface); color: var(--bioaz-text-primary); }
 
 .newTaskHome {
-  --home-brand: #2900ff; --home-ink: #0b1220; --home-body: #64748b; --home-muted: #94a3b8; --home-line: #e2e8f0;
+  --home-brand: var(--bioaz-brand-primary); --home-ink: var(--bioaz-text-primary); --home-body: var(--bioaz-text-secondary); --home-muted: var(--bioaz-text-tertiary); --home-line: var(--bioaz-border);
   position: relative; isolation: isolate; display: grid; width: 100%; height: 100%; min-height: 0;
-  grid-template-rows: minmax(0, 1fr) auto; overflow: hidden; background: #f8fafc;
+  grid-template-rows: minmax(0, 1fr) auto; overflow: hidden; background: var(--bioaz-canvas);
   padding: 0 clamp(24px, 4vw, 64px) clamp(24px, 5vh, 56px);
 }
-.newTaskHome::before { position: absolute; z-index: -1; inset: 0; opacity: 0.022; background-image: linear-gradient(rgba(41,0,255,.52) 1px, transparent 1px), linear-gradient(90deg, rgba(41,0,255,.52) 1px, transparent 1px); background-size: 56px 56px; mask-image: radial-gradient(circle at 50% 38%, #000 0, transparent 70%); content: ""; pointer-events: none; }
-.newTaskIntro { position: relative; z-index: 1; display: grid; width: min(1080px, 100%); min-height: 0; align-content: center; justify-items: center; margin-inline: auto; padding: clamp(20px, 4vh, 48px) 0 clamp(28px, 5vh, 60px); transform: translateY(clamp(-22px, -2vh, -8px)); }
+.newTaskHome::before { display: none; content: none; }
+
 
 .logoAwakening { display: grid; width: 88px; height: 88px; place-items: center; pointer-events: none; }
 .logoAwakening svg { width: 82px; height: 81px; overflow: visible; transform-origin: center; }
-.logoAwakeningLeft { fill: url(#bioaz-left); }
-.logoAwakeningRight { fill: url(#bioaz-right); }
-.logoAwakeningDot { fill: url(#bioaz-dot); }
+.logoAwakeningLeft, .logoAwakeningDot { fill: var(--bioaz-brand-primary); }
+.logoAwakeningRight { fill: var(--bioaz-brand-ink); }
 /* 这三项原是入场动画的起始帧；动画已改为只动 opacity 与 transform，
    起始帧不能再写死在基础态上，否则标题永远停在模糊状态。 */
-.newTaskIntro h1 { margin: 24px 0 36px; color: var(--home-ink); font-size: clamp(34px, 2.2vw, 36px); font-weight: 600; letter-spacing: -.035em; line-height: 1.18; }
+
 .introSequenceStarted .newTaskIntro h1 { animation: introTitleArrival 300ms cubic-bezier(.22,1,.36,1) 120ms both; }
 
-.taskExampleGrid { display: grid; width: min(1080px, 100%); grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
-.taskExampleGrid button { position: relative; min-height: 132px; overflow: hidden; gap: 20px; border: 1px solid var(--home-line); border-radius: var(--bioaz-radius-container); background: rgba(255,255,255,.92); padding: 18px; color: #334155; box-shadow: 0 1px 2px rgba(15,23,42,.025); transition: transform var(--bioaz-motion-standard) ease, border-color var(--bioaz-motion-standard) ease, box-shadow var(--bioaz-motion-standard) ease; }
 .introSequenceStarted .taskExampleGrid button { animation: introCardArrival 300ms cubic-bezier(.22,1,.36,1) both; }
 .introSequenceStarted .taskExampleGrid button:nth-child(1) { animation-delay: 180ms; }
 .introSequenceStarted .taskExampleGrid button:nth-child(2) { animation-delay: 215ms; }
 .introSequenceStarted .taskExampleGrid button:nth-child(3) { animation-delay: 250ms; }
 .introSequenceStarted .taskExampleGrid button:nth-child(4) { animation-delay: 285ms; }
-.taskExampleGrid button:not(:disabled)::before { position: absolute; top: 0; right: 16px; left: 16px; height: 1px; background: linear-gradient(90deg, transparent, rgba(41,0,255,.52), transparent); content: ""; }
-.taskExampleGrid button:hover,
-.taskExampleGrid button:focus-visible { border-color: rgba(41,0,255,.28); box-shadow: 0 8px 24px rgba(15,23,42,.055); transform: translateY(-2px); }
-.taskExampleGrid button:disabled { border-color: #e8edf3; background: rgba(248,250,252,.78); color: #64748b; opacity: .68; }
-.taskExampleIcon { width: 32px; height: 32px; border-radius: var(--bioaz-radius-tool); background: rgba(41,0,255,.055); color: var(--home-brand); }
-.taskExampleIcon { --icon-stroke: 1.5; }
-.taskExampleGrid strong { color: var(--home-ink); font-size: 15px; font-weight: 600; }
-.taskExampleGrid small { color: var(--home-muted); font-size: 12px; }
 
-.newTaskComposerDock { z-index: 20; width: min(920px, 100%); gap: 8px; margin: 0 auto; opacity: .88; transform: translateY(6px); }
 .introSequenceStarted .newTaskComposerDock { animation: introComposerArrival 300ms cubic-bezier(.22,1,.36,1) 300ms both; }
 .newTaskWelcomePrompt { display: block; min-height: 20px; padding: 0 4px; color: var(--home-body); font-size: 13px; }
-.projectSelector > button { height: 52px; grid-template-columns: 22px minmax(0,1fr) 18px; border-color: var(--home-line); border-radius: var(--bioaz-radius-control); padding-inline: 16px; color: #475569; box-shadow: 0 1px 2px rgba(15,23,42,.02); transition: border-color var(--bioaz-motion-standard) ease, box-shadow var(--bioaz-motion-standard) ease; }
+.projectSelector > button { height: 52px; grid-template-columns: 22px minmax(0,1fr) 18px; border-color: var(--home-line); border-radius: var(--bioaz-radius-control); padding-inline: 16px; color: var(--bioaz-text-secondary); box-shadow: 0 1px 2px rgba(15,23,42,.02); transition: border-color var(--bioaz-motion-standard) ease, box-shadow var(--bioaz-motion-standard) ease; }
 .projectSelector > button:hover,
-.projectSelector.isOpen > button { border-color: rgba(41,0,255,.25); box-shadow: 0 0 0 3px rgba(41,0,255,.045); }
+.projectSelector.isOpen > button { border-color: rgba(var(--bioaz-brand-rgb), .25); box-shadow: 0 0 0 3px rgba(var(--bioaz-brand-rgb), .045); }
 .projectSelectorMenu { border-color: var(--home-line); border-radius: var(--bioaz-radius-control); box-shadow: 0 16px 36px rgba(15,23,42,.09); }
-.newTaskComposer { min-height: 100px; grid-template-columns: minmax(0,1fr) 44px; gap: 12px; border-color: var(--home-line); border-radius: var(--bioaz-radius-container); box-shadow: 0 4px 18px rgba(15,23,42,.045); padding: 16px; }
-.newTaskComposer:focus-within { border-color: rgba(41,0,255,.3); box-shadow: 0 4px 18px rgba(15,23,42,.045), 0 0 0 3px rgba(41,0,255,.05); }
+.newTaskComposer { min-height: 100px; grid-template-columns: minmax(0,1fr) 44px; gap: 12px; border-color: var(--home-line); border-radius: var(--bioaz-radius-container); box-shadow: var(--bioaz-shadow-subtle); padding: 16px; }
+.newTaskComposer:focus-within { border-color: rgba(var(--bioaz-brand-rgb), .3); box-shadow: 0 0 0 2px rgba(var(--bioaz-brand-rgb), .08); }
 .newTaskComposer textarea { min-height: 64px; color: var(--home-ink); font-size: 15px; }
 .newTaskComposer textarea::placeholder { color: var(--home-muted); }
-.newTaskComposer > .sendIconButton { width: 44px; height: 44px; border-radius: var(--bioaz-radius-control); background: #17113f; }
-.newTaskComposer > .sendIconButton:disabled { background: #cbd5e1; }
+.newTaskComposer > .sendIconButton { width: 44px; height: 44px; border-radius: var(--bioaz-radius-control); background: var(--bioaz-action-primary); }
+.newTaskComposer > .sendIconButton:disabled { background: var(--bioaz-border-strong); }
 
 .newTaskComposerDock > .roleSelector {
   justify-self: start;
@@ -2432,7 +2107,6 @@ body > main.dmpkShell::after { content: none; }
   filter: none;
   transform: none;
 }
-
 
 @keyframes introTitleArrival {
   from { opacity: .88; transform: translateY(6px); }
@@ -2509,34 +2183,95 @@ body > main.dmpkShell::after { content: none; }
   to { opacity: 1; }
 }
 
-/* Sidebar selection stays intentionally neutral across every workspace state. */
+/* 导航树按空间、任务、时间逐层减弱，蓝底只保留给当前选中行。 */
 .dmpkShell .sidebar .workspaceViewRow.active::before,
 .dmpkShell .sidebar .chatRow.active::before {
   display: none;
 }
 
-.dmpkShell .sidebar .workspaceViewRow.active,
-.dmpkShell .sidebar .chatRow.active,
-.dmpkShell .sidebar .chatRow.isPinnedShortcut {
-  background: #f2f4f7;
-  color: #101828;
-  box-shadow: none;
+.dmpkShell .sidebar .workspaceViewRow,
+.dmpkShell .sidebar .projectRow {
+  color: var(--bioaz-text-primary);
 }
 
-.dmpkShell .sidebar .workspaceViewRow:hover,
-.dmpkShell .sidebar .projectRow:hover,
-.dmpkShell .sidebar .projectRowWrap:hover .projectRow,
-.dmpkShell .sidebar .chatRow:hover {
-  background: var(--bioaz-canvas);
-  color: #101828;
-  box-shadow: none;
+.sidebar .workspaceViewRow span,
+.sidebar .projectRow strong,
+.sidebar .account strong {
+  color: inherit;
+  font-size: var(--bioaz-type-body-size);
+  font-weight: 500;
 }
 
-.dmpkShell .sidebar .newChat:hover,
-.dmpkShell .sidebar .sidebarSearchButton:hover {
-  border-color: #cbd5e1;
-  color: #101828;
+.sidebar .chatRowMain strong {
+  color: var(--bioaz-text-secondary);
+  font-size: var(--bioaz-type-small-size);
+  font-weight: 400;
+}
+
+.sidebar .chatRowMain small,
+.sidebar .navSectionHeader,
+.sidebar .account small {
+  color: var(--bioaz-text-tertiary);
+  font-size: var(--bioaz-type-label-size);
+  font-weight: 400;
+}
+
+.sidebar .account .avatar {
+  background: var(--bioaz-surface-selected);
+  color: var(--bioaz-brand-ink);
+  border-radius: var(--bioaz-radius-full);
+}
+
+.dmpkShell:not(.sidebarCollapsed) .sidebar .brand {
+  grid-template-columns: 28px minmax(0, 1fr) 32px;
+  gap: var(--bioaz-space-2);
+  color: var(--bioaz-text-primary);
+  letter-spacing: -.025em;
+  font-weight: 650;
+}
+
+.sidebar .brand img { width: 26px; height: 26px; }
+.sidebar .sidebarActions { align-items: center; }
+.sidebar .sidebarActions .sidebarInboxBadge { top: 0; right: 0; }
+.dmpkShell:not(.sidebarCollapsed) .sidebarActions :is(.newChat, .sidebarInboxButton, .sidebarSearchButton) {
+  height: 38px;
+  color: var(--bioaz-text-secondary);
+  border-color: transparent;
+  background: transparent;
   box-shadow: none;
+}
+.dmpkShell:not(.sidebarCollapsed) .sidebarActions .newChat {
+  color: var(--bioaz-text-primary);
+  font-weight: 500;
+  border-color: var(--bioaz-border);
+  background: var(--bioaz-surface);
+  box-shadow: var(--bioaz-shadow-subtle);
+}
+
+.dmpkShell .sidebar :is(.workspaceViewRow, .chatRow, .sidebarInboxButton, .sidebarSearchButton, .account > button):hover,
+.dmpkShell .sidebar .projectRowWrap:hover .projectRow {
+  background: var(--bioaz-surface-active);
+  color: var(--bioaz-text-primary);
+}
+.dmpkShell:not(.sidebarCollapsed) .sidebarActions .newChat:hover {
+  border-color: var(--bioaz-border-strong);
+  color: var(--bioaz-brand-primary);
+}
+.sidebar .newChat span { color: var(--bioaz-brand-primary); }
+.dmpkShell .sidebar :is(.workspaceViewRow, .chatRow, .projectRow).active,
+.dmpkShell .sidebar .projectRowWrap:hover .projectRow.active {
+  color: var(--bioaz-text-selected);
+  background: var(--bioaz-surface-selected);
+  box-shadow: none;
+}
+.dmpkShell .sidebar :is(.workspaceViewRow, .chatRow, .projectRow).active :is(strong, svg, .chatRowIcon) {
+  color: var(--bioaz-text-selected);
+}
+.sidebar .workspaceViewRow > svg,
+.sidebar .projectRow > svg:first-child {
+  width: 16px;
+  height: 16px;
+  color: var(--bioaz-text-secondary);
 }
 
 /* File workspace ambient assistant: quiet at rest, diffuse only when invited. */
@@ -2561,10 +2296,8 @@ body > main.dmpkShell::after { content: none; }
   z-index: -1;
   inset: 42px -64px -40px;
   border-radius: var(--bioaz-radius-full);
-  background:
-    radial-gradient(ellipse at 40% 54%, rgba(41, 67, 255, .18), transparent 58%),
-    radial-gradient(ellipse at 65% 50%, rgba(112, 53, 220, .13), rgba(45, 190, 205, .045) 35%, transparent 68%);
-  filter: blur(20px);
+  background: none;
+  filter: none;
   opacity: 0;
   pointer-events: none;
   content: "";
@@ -2574,8 +2307,8 @@ body > main.dmpkShell::after { content: none; }
 
 .ambientFileAssistant[data-expanded="true"] { pointer-events: auto; }
 .ambientFileAssistant[data-expanded="true"]::before {
-  filter: blur(28px);
-  opacity: .65;
+  filter: none;
+  opacity: 0;
   transform: scaleX(1);
 }
 
@@ -2615,7 +2348,7 @@ body > main.dmpkShell::after { content: none; }
   height: 44px;
   border: 0;
   background: transparent;
-  color: #475569;
+  color: var(--bioaz-text-secondary);
   font: inherit;
   font-size: 13px;
   font-weight: 600;
@@ -2625,7 +2358,7 @@ body > main.dmpkShell::after { content: none; }
 }
 
 .ambientAssistantEntry { --icon-stroke: 1.6; }
-.ambientAssistantEntry svg { color: #334155; }
+.ambientAssistantEntry svg { color: var(--bioaz-text-secondary); }
 /* 胶囊退场也只做透明度，不带位移 */
 .ambientFileAssistant[data-expanded="true"] .ambientAssistantEntry { opacity: 0; pointer-events: none; }
 
@@ -2644,15 +2377,15 @@ body > main.dmpkShell::after { content: none; }
 }
 
 .ambientFileAssistant[data-expanded="true"] .ambientAssistantComposer { opacity: 1; transform: none; pointer-events: auto; }
-.ambientAssistantComposer > input { min-width: 0; height: 42px; border: 0; outline: 0; background: transparent; color: #0b1220; font: inherit; font-size: 14px; }
+.ambientAssistantComposer > input { min-width: 0; height: 42px; border: 0; outline: 0; background: transparent; color: var(--bioaz-text-primary); font: inherit; font-size: 14px; }
 .ambientAssistantComposer > input::placeholder { color: #94a3b8; }
 .ambientComposerAdd,
 .ambientComposerSend { display: grid; width: 42px; height: 42px; place-items: center; border: 0; border-radius: var(--bioaz-radius-control); }
-.ambientComposerAdd { background: rgba(248, 250, 252, .72); color: #64748b; cursor: pointer; }
+.ambientComposerAdd { background: rgba(248, 250, 252, .72); color: var(--bioaz-text-tertiary); cursor: pointer; }
 .ambientComposerAdd input { display: none; }
-.ambientComposerSend { background: #172554; color: var(--bioaz-text-inverse); cursor: pointer; transition: opacity var(--bioaz-motion-standard) ease, background-color var(--bioaz-motion-standard) ease; }
-.ambientComposerSend:disabled { background: #cbd5e1; opacity: .75; cursor: default; }
-.ambientComposerSend:not(:disabled):hover { background: #1e1b4b; }
+.ambientComposerSend { background: var(--bioaz-action-primary); color: var(--bioaz-text-inverse); cursor: pointer; transition: opacity var(--bioaz-motion-standard) ease, background-color var(--bioaz-motion-standard) ease; }
+.ambientComposerSend:disabled { background: var(--bioaz-border-strong); opacity: .75; cursor: default; }
+.ambientComposerSend:not(:disabled):hover { background: var(--bioaz-action-primary-hover); }
 
 .ambientAssistantSuggestions {
   position: absolute;
@@ -2686,16 +2419,16 @@ body > main.dmpkShell::after { content: none; }
   border: 0;
   border-radius: var(--bioaz-radius-tool);
   background: rgba(255, 255, 255, .72);
-  color: #475569;
+  color: var(--bioaz-text-secondary);
   box-shadow: 0 6px 20px rgba(15, 23, 42, .045);
   font: inherit;
   font-size: 11px;
   cursor: pointer;
 }
 .ambientAssistantSuggestions button { --icon-stroke: 1.6; }
-.ambientAssistantSuggestions button svg { width: 14px; height: 14px; flex: 0 0 auto; color: #4338ca; }
+.ambientAssistantSuggestions button svg { width: 14px; height: 14px; flex: 0 0 auto; color: var(--bioaz-brand-primary); }
 .ambientAssistantSuggestions button span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ambientAssistantSuggestions button:hover { background: rgba(255, 255, 255, .94); color: #0f172a; }
+.ambientAssistantSuggestions button:hover { background: rgba(255, 255, 255, .94); color: var(--bioaz-text-primary); }
 
 .accountButton {
   width: 100%;
@@ -2710,7 +2443,7 @@ body > main.dmpkShell::after { content: none; }
 }
 
 .accountButton:hover {
-  background: #f8fafc;
+  background: var(--bioaz-surface-subtle);
 }
 
 .dmpkShell.ruleManagementMode {
@@ -2807,10 +2540,10 @@ body > main.dmpkShell::after { content: none; }
   display: inline-flex;
   height: 28px;
   align-items: center;
-  border: 1px solid #dfe5ee;
+  border: 1px solid var(--bioaz-border);
   border-radius: var(--bioaz-radius-tool);
   padding: 0 12px;
-  color: #64748b;
+  color: var(--bioaz-text-tertiary);
   font-size: 12px;
 }
 
@@ -2845,7 +2578,7 @@ body > main.dmpkShell::after { content: none; }
 .ruleDetailCard,
 .ruleDraftConfirmCard,
 .templateCard {
-  border: 1px solid #e3e8ef;
+  border: 1px solid var(--bioaz-border);
   border-radius: var(--bioaz-radius-control);
   background: var(--bioaz-surface);
   box-shadow: 0 12px 30px rgba(15,23,42,.035);
@@ -2870,7 +2603,7 @@ body > main.dmpkShell::after { content: none; }
 .ruleCanvasCard small,
 .templateCard small,
 .workflowPreserveCard span {
-  color: #64748b;
+  color: var(--bioaz-text-tertiary);
   font-size: 12px;
 }
 
@@ -2907,7 +2640,7 @@ body > main.dmpkShell::after { content: none; }
   align-items: center;
   justify-content: center;
   gap: 7px;
-  border: 1px solid #dfe5ee;
+  border: 1px solid var(--bioaz-border);
   border-radius: var(--bioaz-radius-tool);
   background: var(--bioaz-surface);
   color: var(--bioaz-text-primary);
@@ -2917,8 +2650,8 @@ body > main.dmpkShell::after { content: none; }
 }
 
 .ruleActions button.primary {
-  border-color: #111318;
-  background: #111318;
+  border-color: var(--bioaz-text-primary);
+  background: var(--bioaz-text-primary);
   color: var(--bioaz-text-inverse);
 }
 
@@ -2948,7 +2681,7 @@ body > main.dmpkShell::after { content: none; }
 }
 
 .fieldTree article span {
-  color: #64748b;
+  color: var(--bioaz-text-tertiary);
   font-size: 12px;
 }
 
@@ -2971,14 +2704,14 @@ body > main.dmpkShell::after { content: none; }
 .ruleDetailCard label {
   display: grid;
   gap: 7px;
-  color: #64748b;
+  color: var(--bioaz-text-tertiary);
   font-size: 12px;
 }
 
 .ruleDetailCard input,
 .ruleDetailCard select {
   height: 38px;
-  border: 1px solid #dfe5ee;
+  border: 1px solid var(--bioaz-border);
   border-radius: var(--bioaz-radius-tool);
   background: var(--bioaz-surface);
   padding: 0 10px;
@@ -2996,7 +2729,7 @@ body > main.dmpkShell::after { content: none; }
   min-height: 34px;
   align-items: center;
   justify-content: space-between;
-  border: 1px solid #e3e8ef;
+  border: 1px solid var(--bioaz-border);
   border-radius: var(--bioaz-radius-tool);
   padding: 0 10px;
   font-size: 13px;
@@ -3031,8 +2764,8 @@ body > main.dmpkShell::after { content: none; }
   align-items: center;
   gap: 6px;
   border-radius: var(--bioaz-radius-full);
-  background: #eef8f2;
-  color: #4f7f68;
+  background: var(--bioaz-success-soft);
+  color: var(--bioaz-success);
   padding: 4px 8px;
   font-size: 12px;
   font-weight: 700;
@@ -3062,11 +2795,11 @@ body > main.dmpkShell::after { content: none; }
 }
 
 .businessRuleSentence span {
-  color: #64748b;
+  color: var(--bioaz-text-tertiary);
 }
 
 .businessRuleSentence strong {
-  border: 1px solid #dfe5ee;
+  border: 1px solid var(--bioaz-border);
   background: var(--bioaz-surface);
 }
 
@@ -3094,7 +2827,7 @@ body > main.dmpkShell::after { content: none; }
   position: relative;
   min-height: 370px;
   overflow: hidden;
-  border: 1px solid #e3e8ef;
+  border: 1px solid var(--bioaz-border);
   border-radius: var(--bioaz-radius-control);
   background-image: radial-gradient(#d9dee7 1px, transparent 1px);
   background-size: 18px 18px;
@@ -3113,11 +2846,11 @@ body > main.dmpkShell::after { content: none; }
   left: calc(22px + (var(--node-step) % 2) * 128px);
   top: calc(24px + var(--node-step) * 38px);
   width: 136px;
-  border: 1px solid #dfe5ee;
+  border: 1px solid var(--bioaz-border);
   border-radius: var(--bioaz-radius-tool);
   background: var(--bioaz-surface);
   padding: 9px 10px;
-  color: #334155;
+  color: var(--bioaz-text-secondary);
   font-size: 11px;
   font-weight: 700;
   box-shadow: 0 8px 18px rgba(15,23,42,.06);
@@ -3125,7 +2858,7 @@ body > main.dmpkShell::after { content: none; }
 
 .ruleDraftConfirmCard p {
   margin: -4px 0 14px;
-  color: #64748b;
+  color: var(--bioaz-text-tertiary);
   font-size: 13px;
 }
 
@@ -3159,8 +2892,8 @@ body > main.dmpkShell::after { content: none; }
   height: 44px;
   place-items: center;
   border-radius: var(--bioaz-radius-tool);
-  background: #eef7f2;
-  color: #4f7f68;
+  background: var(--bioaz-success-soft);
+  color: var(--bioaz-success);
 }
 
 .templateCard div {
@@ -3172,49 +2905,9 @@ body > main.dmpkShell::after { content: none; }
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  color: #4f7f68;
+  color: var(--bioaz-success);
   font-size: 13px;
   font-style: normal;
-}
-
-.dmpkQuotationAssistant {
-  left: calc(248px + (100vw - 248px) / 2);
-  bottom: clamp(24px, 5vh, 54px);
-  width: min(720px, calc(100vw - 248px - 64px));
-}
-
-.dmpkQuotationAssistant .ambientAssistantEntry {
-  width: 228px;
-  inset-inline: calc((100% - 228px) / 2);
-  color: var(--bioaz-text-primary);
-  font-weight: 750;
-}
-
-.dmpkQuotationAssistant .ambientComposerFrame {
-  clip-path: inset(27px calc((100% - 228px) / 2) 27px round 22px);
-}
-
-.dmpkQuotationAssistant[data-expanded="true"] .ambientComposerFrame {
-  clip-path: inset(0 round 14px);
-}
-
-.dmpkQuotationAssistant .assistantCloseButton {
-  position: absolute;
-  top: 10px;
-  right: 10px;
-  display: none;
-  width: 28px;
-  height: 28px;
-  place-items: center;
-  border: 0;
-  border-radius: var(--bioaz-radius-tool);
-  background: rgba(255,255,255,.7);
-  color: #64748b;
-  cursor: pointer;
-}
-
-.dmpkQuotationAssistant[data-expanded="true"] .assistantCloseButton {
-  display: grid;
 }
 
 @media (max-width: 900px) {
@@ -3232,7 +2925,6 @@ body > main.dmpkShell::after { content: none; }
   .templateGrid { width: calc(100vw - 32px); }
   .ruleWorkbenchGrid,
   .ruleSplitView { grid-template-columns: 1fr; }
-  .dmpkQuotationAssistant { left: 50%; width: min(720px, calc(100vw - 32px)); }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -3245,18 +2937,18 @@ body > main.dmpkShell::after { content: none; }
 
 /* UX audit consolidation layer — shared, quiet operational UI tokens. */
 :root {
-  --background: #f8fafc;
-  --surface-muted: #f5f7fa;
-  --text-primary: #111318;
-  --text-secondary: #5f6875;
-  --text-tertiary: #8b95a3;
-  --border: #e8ecf2;
-  --primary: #2900ff;
-  --primary-hover: #2100cc;
-  --success: #4f7f68;
-  --warning: #8b6f38;
-  --danger: #9b5a55;
-  --focus-ring: rgba(41, 0, 255, .18);
+  --background: var(--bioaz-canvas);
+  --surface-muted: var(--bioaz-surface-hover);
+  --text-primary: var(--bioaz-text-primary);
+  --text-secondary: var(--bioaz-text-secondary);
+  --text-tertiary: var(--bioaz-text-tertiary);
+  --border: var(--bioaz-border);
+  --primary: var(--bioaz-brand-primary);
+  --primary-hover: var(--bioaz-brand-primary-hover);
+  --success: var(--bioaz-success);
+  --warning: var(--bioaz-warning);
+  --danger: var(--bioaz-danger);
+  --focus-ring: var(--bioaz-agent-focus-ring);
   /* 第三套命名。值本来就和官方刻度一致，改成别名只为断掉"以后各改各的"这条路 */
   --radius-sm: var(--bioaz-radius-tool);
   --radius-md: var(--bioaz-radius-control);
@@ -3279,9 +2971,7 @@ body > main.dmpkShell::after { content: none; }
 }
 
 .dmpkWorkspace.workbenchMode .workbenchView > header,
-.knowledgeBaseView > .projectFolderStrip,
 .knowledgeBaseView > .rootRecentOutputs,
-.knowledgeBaseView > .knowledgeToolbar,
 .knowledgeBaseView > .projectFileLanes,
 .taskWorkbenchView > header,
 .taskWorkbenchView > .taskQueueShell {
@@ -3300,7 +2990,7 @@ body > main.dmpkShell::after { content: none; }
   transition: background-color var(--bioaz-motion-standard) ease, opacity var(--bioaz-motion-standard) ease;
 }
 .primaryButton:not(:disabled):hover { background: var(--primary-hover); }
-.primaryButton:disabled { background: #c9ced8; color: var(--bioaz-text-inverse); opacity: 1; }
+.primaryButton:disabled { background: var(--bioaz-border-strong); color: var(--bioaz-text-inverse); opacity: 1; }
 
 .secondaryButton,
 .iconButton,
@@ -3316,7 +3006,6 @@ body > main.dmpkShell::after { content: none; }
 .iconButton:focus-visible,
 .compactSelect > button:focus-visible,
 .projectSelector > button:focus-visible,
-.projectFolderStrip button:focus-visible,
 .knowledgeFileMain:focus-visible,
 .rowMoreButton:focus-visible,
 .deliveryToggle:focus-visible,
@@ -3336,39 +3025,26 @@ body > main.dmpkShell::after { content: none; }
 }
 .workbenchComposer:focus-within,
 .newTaskComposer:focus-within {
-  border-color: rgba(41, 0, 255, .34);
-  box-shadow: 0 0 0 3px rgba(41, 0, 255, .055);
+  border-color: rgba(var(--bioaz-brand-rgb), .34);
+  box-shadow: 0 0 0 3px rgba(var(--bioaz-brand-rgb), .055);
 }
 
-.taskExampleGrid button,
-.projectFolderStrip button,
 .projectFileLane,
 .knowledgeTable,
-.workbenchTaskCard,
-.knowledgeCard {
+.workbenchTaskCard {
   border-color: var(--border);
   box-shadow: none;
 }
-.taskExampleGrid button:hover,
-.projectFolderStrip button:hover,
-.projectFolderStrip button:focus-visible,
-.workbenchTaskCard:hover,
-.knowledgeCard:hover {
-  border-color: #cfd6e2;
+.workbenchTaskCard:hover {
+  border-color: var(--bioaz-border-strong);
   background: var(--bioaz-surface);
   box-shadow: 0 4px 14px rgba(15, 23, 42, .045);
   transform: translateY(-1px);
 }
-.projectFolderStrip button > svg:first-child,
-.projectFolderStrip button:hover > svg:first-child,
-.projectFolderStrip button:focus-visible > svg:first-child {
-  color: #52627a;
-  transform: none;
-}
 
 .knowledgeFileRow.selected { background: var(--surface-muted); box-shadow: none; }
-.knowledgeFileRow:focus-within { background: #f8fafc; }
-.knowledgeSearch:focus-within { border-color: rgba(41, 0, 255, .28); box-shadow: 0 0 0 3px rgba(41, 0, 255, .05); }
+.knowledgeFileRow:focus-within { background: var(--bioaz-surface-subtle); }
+.knowledgeSearch:focus-within { border-color: rgba(var(--bioaz-brand-rgb), .28); box-shadow: 0 0 0 3px rgba(var(--bioaz-brand-rgb), .05); }
 
 .compactSelectMenu,
 .rowActionMenu,
@@ -3380,7 +3056,6 @@ body > main.dmpkShell::after { content: none; }
   border-radius: var(--bioaz-radius-control);
   box-shadow: 0 12px 28px rgba(15, 23, 42, .09);
 }
-.knowledgeToolbar .compactSelectMenu { right: 0; left: auto; }
 
 .modalBackdrop { background: rgba(15, 23, 42, .22); backdrop-filter: none; }
 .knowledgePreviewDialog,
@@ -3392,18 +3067,14 @@ body > main.dmpkShell::after { content: none; }
   box-shadow: 0 20px 48px rgba(15, 23, 42, .14);
 }
 
-.libraryAssistant .assistantSuggestions button:hover {
-  border-color: #cfd6e2;
-  box-shadow: 0 4px 14px rgba(15, 23, 42, .045);
-  transform: translateY(-1px);
-}
+.libraryAssistant .assistantSuggestions button:hover { border-color: var(--bioaz-brand-border); background: var(--bioaz-brand-soft); box-shadow: none; }
 
 .ambientFileAssistant::before {
-  background: radial-gradient(ellipse at center, rgba(41, 0, 255, .14), transparent 68%);
+  background: none;
 }
-.ambientFileAssistant[data-expanded="true"]::before { opacity: .42; }
+.ambientFileAssistant[data-expanded="true"]::before { opacity: 0; }
 .ambientFileAssistant[data-expanded="true"] .ambientComposerFrame {
-  box-shadow: 0 12px 30px rgba(15, 23, 42, .075);
+  box-shadow: var(--bioaz-shadow-floating);
 }
 
 .sidebarMenu.projectMenu,
@@ -3414,13 +3085,13 @@ body > main.dmpkShell::after { content: none; }
 
 .sidebarMenu.projectMenu .sidebarDangerAction,
 .sidebarMenu.chatMenu .sidebarDangerAction {
-  color: #b42318;
+  color: var(--bioaz-danger);
 }
 
 .sidebarMenu.projectMenu .sidebarDangerAction:hover,
 .sidebarMenu.chatMenu .sidebarDangerAction:hover {
-  background: #fff5f5;
-  color: #b42318;
+  background: var(--bioaz-danger-soft);
+  color: var(--bioaz-danger);
 }
 
 .sidebarDeleteConfirm {
@@ -3429,7 +3100,7 @@ body > main.dmpkShell::after { content: none; }
   margin: 4px 2px 2px;
   border-top: 1px solid var(--border);
   padding: 9px 6px 4px;
-  color: #667085;
+  color: var(--bioaz-text-secondary);
   font-size: 12px;
   line-height: 1.45;
 }
@@ -3446,19 +3117,19 @@ body > main.dmpkShell::after { content: none; }
   border-radius: var(--bioaz-radius-tool);
   background: var(--bioaz-surface);
   padding: 0 10px;
-  color: #475467;
+  color: var(--bioaz-text-secondary);
   font-size: 12px;
   font-weight: 650;
 }
 
 .sidebarDeleteConfirmActions button:hover {
-  background: #f8fafc;
+  background: var(--bioaz-surface-subtle);
 }
 
 .sidebarDeleteConfirmActions button.danger {
-  border-color: #ffd5d5;
-  background: #fff5f5;
-  color: #b42318;
+  border-color: var(--bioaz-danger-border);
+  background: var(--bioaz-danger-soft);
+  color: var(--bioaz-danger);
 }
 
 .newTaskComposer.workbenchComposer {
@@ -3480,13 +3151,13 @@ body > main.dmpkShell::after { content: none; }
   border: 0;
   border-radius: var(--bioaz-radius-control);
   background: transparent;
-  color: #667085;
+  color: var(--bioaz-text-secondary);
   box-shadow: none;
 }
 
 .newTaskComposer.workbenchComposer .composerAddButton:hover {
-  background: #f8fafc;
-  color: #344054;
+  background: var(--bioaz-surface-subtle);
+  color: var(--bioaz-text-secondary);
 }
 
 .newTaskComposer.workbenchComposer textarea {
@@ -3523,10 +3194,6 @@ body > main.dmpkShell::after { content: none; }
 
 @media (max-width: 760px) {
   .dmpkWorkspace.workbenchMode .workbenchView { padding-inline: 16px; }
-  .projectFolderStrip { grid-template-columns: 1fr; }
-  .knowledgeToolbar { align-items: stretch; flex-direction: column; }
-  .knowledgeToolbar .knowledgeSearch { width: 100%; margin-right: 0; }
-  .knowledgeToolbar .compactSelect { align-self: flex-start; }
   .knowledgeTableHeader,
   .knowledgeFileRow { grid-template-columns: minmax(0, 1fr) 72px 32px; }
   .knowledgeTableHeader > span:nth-child(2),

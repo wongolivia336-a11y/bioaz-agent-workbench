@@ -44,10 +44,20 @@
   }
 }
 
-/* 面板浮起来之后，工作区才收回那一列。这一段必须跟上面那条分开：
-   1024–1199 面板仍然占一列（见 review.css 的浮层断点），此时列不能收，
-   收了对话列就会跑到面板底下去。 */
-@media (max-width: 1023px) {
+/* 侧栏先收起，工作面板到 800px 以下才改为抽屉。 */
+@media (min-width: 800px) and (max-width: 1199px) {
+  .dmpkShell.moduleSessionShell { --panel-width: 320px; }
+}
+
+@media (max-width: 799px) {
+  .dmpkShell.moduleSessionShell > :is(.dmpkWorkspace, .workspace) {
+    --panel-width: 0px;
+  }
+
+  .dmpkShell.moduleSessionShell:has(.workbenchPanel.isOpen) > .mobileModuleSidebarTrigger {
+    display: none;
+  }
+
   :is(.dmpk-quotationModuleShell, .tumor-reportModuleShell)
     > :is(.dmpkWorkspace, .workspace, .legacyTumorWorkspace):has(.workbenchPanel.isOpen) {
     grid-template-columns: minmax(0, 1fr);
@@ -96,6 +106,7 @@
   .dmpkShell.sidebarCollapsed > .sidebar {
     display: flex;
     transform: translateX(-105%);
+    visibility: hidden;
   }
 
   .dmpkShell:not(.sidebarCollapsed) > .mobileSidebarBackdrop {
@@ -138,11 +149,11 @@
   .mobileModuleSidebarTrigger {
     position: fixed;
     z-index: 380;
-    top: var(--bioaz-space-3);
+    top: var(--bioaz-space-6);
     left: var(--bioaz-space-3);
     display: grid;
-    width: 38px;
-    height: 38px;
+    width: 32px;
+    height: 32px;
     place-items: center;
     border: 1px solid var(--bioaz-border);
     border-radius: var(--bioaz-radius-control);
@@ -159,6 +170,10 @@
   .dmpkWorkspace > .topbar,
   .workspace > .topbar {
     padding-inline: var(--bioaz-space-4);
+  }
+
+  .dmpkShell.moduleSessionShell > :is(.dmpkWorkspace, .workspace) > .topbar {
+    padding-inline-start: 56px;
   }
 
   .topbarPathLayer,

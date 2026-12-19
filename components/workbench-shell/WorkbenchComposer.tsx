@@ -47,6 +47,8 @@ export function WorkbenchComposer({
 }: Props) {
   const [dropActive, setDropActive] = useState(false);
   const depth = useRef(0);
+  const root = useRef<HTMLElement | null>(null);
+  const bindRoot = useCallback((element: HTMLElement | null) => { root.current = element; }, []);
 
   const addFiles = useCallback((files: File[]) => {
     if (!files.length) return;
@@ -60,10 +62,13 @@ export function WorkbenchComposer({
   useEffect(() => {
     if (!globalDrop || disabled) return;
     const carriesFiles = (event: DragEvent) => Array.from(event.dataTransfer?.types ?? []).includes("Files");
+    // 报价管理打开时，后台会话仍然挂载。隐藏的输入框不能接收同一个附件。
+    const canReceive = () => Boolean(root.current?.getClientRects().length && !root.current.closest('[aria-hidden="true"], [inert]'));
     const reset = () => { depth.current = 0; setDropActive(false); };
     const handleEnter = (event: DragEvent) => {
       if (!carriesFiles(event)) return;
       event.preventDefault();
+      if (!canReceive()) return;
       depth.current += 1;
       setDropActive(true);
     };
@@ -80,8 +85,9 @@ export function WorkbenchComposer({
     };
     const handleDrop = (event: DragEvent) => {
       if (!carriesFiles(event)) return;
-      event.preventDefault();
       reset();
+      if (!canReceive() || event.defaultPrevented) return;
+      event.preventDefault();
       addFilesRef.current(Array.from(event.dataTransfer?.files ?? []));
     };
     window.addEventListener("dragenter", handleEnter);
@@ -102,6 +108,7 @@ export function WorkbenchComposer({
   }, [disabled, globalDrop]);
 
   const shared = {
+    ref: bindRoot,
     className: `workbenchComposer ${className} ${dropActive ? "isDropTarget" : ""}`.replace(/\s+/g, " ").trim(),
     onDragOver: (event: ReactDragEvent<HTMLElement>) => { if (!globalDrop && !disabled) event.preventDefault(); },
     onDrop: (event: ReactDragEvent<HTMLElement>) => {

@@ -1,5 +1,6 @@
 "use client";
 
+import { isComposingKey } from "../../lib/keyboard";
 import {
   ArrowRight,
   ArrowUpRight,
@@ -624,7 +625,7 @@ function GapsPanel({ context }: { context: DmpkInspectorContext }) {
  * ----------------------------------------------------------------------
  * 单价旁一支小铅笔，点开在行下面展开：先把原价和价目版本写出来，再让人填新价，
  * **点确认才落**（会上要的是「告知原价 → 输入新价 → 确认」这个闭环，失焦不落）。
- * 落下之后单价换成临时价，行下一行「临时价 · 原 ¥X · 恢复」。只作用于这一单。
+ * 落下之后单价换成临时价，行下一行「临时价 · 原 USD X · 恢复」。只作用于这一单。
  *
  * 完整价目表不进对话
  * ----------------------------------------------------------------------
@@ -670,6 +671,7 @@ function QuoteSectionsPanel({ context }: { context: DmpkInspectorContext }) {
     setEditingLineId(line.id);
     setDraftPrice("");
   };
+  const invalidPrice = !!draftPrice.trim() && (!Number.isFinite(Number(draftPrice)) || Number(draftPrice) < 0);
   const confirmEdit = (line: QuoteLine) => {
     const price = Number(draftPrice);
     if (!draftPrice.trim() || !Number.isFinite(price) || price < 0) return;
@@ -680,8 +682,8 @@ function QuoteSectionsPanel({ context }: { context: DmpkInspectorContext }) {
   return (
     <div className="dmpkInspectorList dmpkQuoteSections">
       <PanelIntro
-        title={`已计价 ${summary.pricedCount} 项 · ${formatCny(summary.total)}`}
-        meta={summary.unpricedCount ? `${summary.unpricedCount} 项待定 · ${categories.length} 个板块` : `${categories.length} 个板块 · 只列本单涉及的`}
+        title="费用明细"
+        meta={`USD · 已计价 ${summary.pricedCount} / ${lines.length} 项${summary.unpricedCount ? ` · ${summary.unpricedCount} 项待定` : ""}`}
       />
       {categories.map((pkg) => {
         const open = isOpen(pkg);
@@ -694,7 +696,7 @@ function QuoteSectionsPanel({ context }: { context: DmpkInspectorContext }) {
               <span>
                 <small>{pkg.lines.length} 项</small>
                 {pkg.unpriced ? <i className="dmpkQuoteLineStatus is-pending-confirm">{pkg.unpriced} 待定</i> : null}
-                <b>{formatCny(pkg.subtotal)}</b>
+                <b>{pkg.unpriced === pkg.lines.length ? "—" : formatCny(pkg.subtotal)}</b>
               </span>
             </button>
             {open ? (
@@ -705,27 +707,27 @@ function QuoteSectionsPanel({ context }: { context: DmpkInspectorContext }) {
                   const unit = lineUnitPrice(line, manual);
                   const editing = editingLineId === line.id;
                   const hasQty = line.qty > 0;
-                  const facts = [line.analyte, line.method].filter(Boolean).join(" · ");
+                  const amount = lineAmount(line, manual);
+                    const facts = [
+                      line.scope,
+                      line.analyte,
+                      line.method,
+                      hasQty ? `${line.qty.toLocaleString("zh-CN")} ${line.unit}` : null,
+                      unit !== undefined ? `单价 ${formatCny(unit)}` : null,
+                    ].filter(Boolean).join(" · ");
                   return (
                     <li key={line.id} className={`dmpkSectionRow is-${status}${manual ? " isManual" : ""}${editing ? " isEditing" : ""}${context.highlightLineId === line.id ? " isTarget" : ""}`}>
                       <div className="dmpkSectionRowMain">
                         <span className="dmpkSectionRowName">{line.service}{showPackage ? <em className="dmpkSectionRowPkg">{quotePackageLabels[line.package]}</em> : null}</span>
                         {status === "priced" ? (
                           <span className="dmpkSectionRowPrice">
-                            <span>{line.qty.toLocaleString("zh-CN")} {line.unit}</span>
-                            <span className="dmpkSectionRowX">×</span>
-                            <b>{formatCny(unit ?? 0)}</b>
+                            <b>{amount === undefined ? "—" : formatCny(amount)}</b>
                             {canEdit && !editing ? (
                               <button type="button" className="dmpkPriceEdit" aria-label={`改「${line.service}」的单价`} title="改价（仅本次报价）" onClick={() => beginEdit(line)}><Edit3 size={12} aria-hidden="true" /></button>
                             ) : null}
                           </span>
                         ) : (
-                          /* 算不出来的行不再挂「待确认 · 去填」「待补价 · 补价」两截字（09-22 反馈：说明性文字去掉，
-                             颜色和 icon 就够直观）：行本身是琥珀色虚线框，右端一枚琥珀圆钮说是哪一种——
-                             问号 = 差一个参数，点了去填那一格；¥ = 系统没这档价，点了就地补一个本单价。
-                             字面意思都收进 title / aria-label，hover 一下还在。 */
                           <span className="dmpkSectionRowPrice">
-                            {hasQty ? <span>{line.qty.toLocaleString("zh-CN")} {line.unit}</span> : null}
                             {line.dependsOn ? (
                               <button
                                 type="button"
@@ -733,7 +735,7 @@ function QuoteSectionsPanel({ context }: { context: DmpkInspectorContext }) {
                                 title={`${quoteLineStatusLabels[status]}：${fieldLabelOf(context, line.dependsOn)}，点击补充`}
                                 aria-label={`${quoteLineStatusLabels[status]}，补充${fieldLabelOf(context, line.dependsOn)}`}
                                 onClick={() => context.onEditField(line.dependsOn!)}
-                              ><CircleHelp size={13} aria-hidden="true" /></button>
+                              ><CircleHelp size={13} aria-hidden="true" />补参数</button>
                             ) : status === "no-catalog" && canEdit && !editing ? (
                               <button
                                 type="button"
@@ -741,16 +743,16 @@ function QuoteSectionsPanel({ context }: { context: DmpkInspectorContext }) {
                                 title="系统无价目，点击补充本单单价"
                                 aria-label={`无价目，补充「${line.service}」的本单单价`}
                                 onClick={() => beginEdit(line)}
-                              ><CircleDollarSign size={13} aria-hidden="true" /></button>
+                              ><CircleDollarSign size={13} aria-hidden="true" />补单价</button>
                             ) : (
                               <i className={`dmpkRowFix is-${status} isStatic`} title={status === "no-catalog" ? "系统无价目" : quoteLineStatusLabels[status]} aria-label={status === "no-catalog" ? "无价目" : quoteLineStatusLabels[status]}>
-                                {status === "no-catalog" ? <CircleDollarSign size={13} aria-hidden="true" /> : <CircleHelp size={13} aria-hidden="true" />}
+                                {quoteLineStatusLabels[status]}
                               </i>
                             )}
                           </span>
                         )}
                       </div>
-                      {facts ? <small className="dmpkSectionRowFacts">{facts}</small> : null}
+                      {facts ? <small className="dmpkSectionRowFacts" title={line.formula || line.reason}>{facts}</small> : null}
                       {manual && !editing ? (
                         <small className="dmpkSectionRowManual">
                           临时价{line.catalogPrice !== undefined ? ` · 原 ${formatCny(line.catalogPrice)}` : " · 本单补价"}
@@ -768,17 +770,19 @@ function QuoteSectionsPanel({ context }: { context: DmpkInspectorContext }) {
                               step="0.01"
                               value={draftPrice}
                               autoFocus
-                              placeholder={`新价 ¥ / ${line.unit}`}
+                              aria-invalid={invalidPrice}
+                              placeholder={`新价 USD / ${line.unit}`}
                               aria-label={`${line.service} 新单价`}
                               onChange={(event) => setDraftPrice(event.target.value)}
                               onKeyDown={(event) => {
-                                if (event.key === "Enter") confirmEdit(line);
+                                if (!isComposingKey(event.nativeEvent) && event.key === "Enter") confirmEdit(line);
                                 if (event.key === "Escape") setEditingLineId(null);
                               }}
                             />
-                            <button type="button" className="isConfirm" disabled={!draftPrice.trim()} onClick={() => confirmEdit(line)}>确认</button>
+                            <button type="button" className="isConfirm" disabled={!draftPrice.trim() || invalidPrice} onClick={() => confirmEdit(line)}>确认</button>
                             <button type="button" onClick={() => setEditingLineId(null)}>取消</button>
                           </span>
+                          {invalidPrice ? <small role="alert">单价须为零或正数。</small> : null}
                         </div>
                       ) : null}
                     </li>
@@ -793,8 +797,8 @@ function QuoteSectionsPanel({ context }: { context: DmpkInspectorContext }) {
           收成一张浅底的尾卡，三段用细线隔开，两扇门做成等宽的按钮而不是两个裸链接。 */}
       <footer className="dmpkSectionFooter">
         <div className="dmpkQuoteTotal">
-          <span>已计价合计{summary.manualCount ? <em>含 {summary.manualCount} 项临时价 · 仅本次报价</em> : null}</span>
-          <strong>{formatCny(summary.total)}</strong>
+          <span>{summary.unpricedCount ? "已计价小计" : "合计"}{summary.manualCount ? <em>含 {summary.manualCount} 项临时价 · 仅本次报价</em> : null}</span>
+          <strong>{summary.pricedCount ? formatCny(summary.total) : "—"}</strong>
         </div>
         {/* 人工调整项（P0 第五层）：折扣、其他费用作用在合计上，不属于任何一行。
             跟改价同一套就地编辑；有调整时下面多一行「调整后」。 */}
@@ -817,11 +821,11 @@ function QuoteSectionsPanel({ context }: { context: DmpkInspectorContext }) {
                           max={kind === "discount" ? 1 : undefined}
                           value={draftAdjustment}
                           autoFocus
-                          placeholder={kind === "discount" ? "如 0.9" : "¥"}
+                          placeholder={kind === "discount" ? "如 0.9" : "USD"}
                           aria-label={`本单${label}`}
                           onChange={(event) => setDraftAdjustment(event.target.value)}
                           onKeyDown={(event) => {
-                            if (event.key === "Enter" && draftAdjustment.trim()) { context.onSetAdjustment?.(kind, Number(draftAdjustment)); setEditingAdjustment(null); }
+                            if (!isComposingKey(event.nativeEvent) && event.key === "Enter" && draftAdjustment.trim()) { context.onSetAdjustment?.(kind, Number(draftAdjustment)); setEditingAdjustment(null); }
                             if (event.key === "Escape") setEditingAdjustment(null);
                           }}
                         />
@@ -865,10 +869,10 @@ function QuoteSectionsPanel({ context }: { context: DmpkInspectorContext }) {
             没权限的那扇门换成一行说明，位置不变）。 */}
         <div className="dmpkSectionDoors">
           {/* 落到输入框里，发不发人自己定——不替他发。真正回表的是对话那条路（一句话触发）。 */}
-          <button type="button" className="dmpkSectionDoor" onClick={() => context.onDraftMessage("列出本单命中的价目")}><MessageSquareText size={13} aria-hidden="true" />在对话里列出本单价目</button>
+          <button type="button" className="dmpkSectionDoor" title="填入查询，发送后列出本单价目" onClick={() => context.onDraftMessage("列出本单命中的价目")}><MessageSquareText size={13} aria-hidden="true" />查询本单价目</button>
           {context.onOpenCatalog ? (
             canOpenCatalog
-              ? <button type="button" className="dmpkSectionDoor" onClick={context.onOpenCatalog}><ArrowUpRight size={13} aria-hidden="true" />查看完整价目表</button>
+              ? <button type="button" className="dmpkSectionDoor" onClick={context.onOpenCatalog}><ArrowUpRight size={13} aria-hidden="true" />完整价目表</button>
               : <span className="dmpkSectionDoor isLocked" title="完整价目表只对 SD 开放；这里只标本单涉及的单价。"><Lock size={12} aria-hidden="true" />完整价目表 · 仅 SD</span>
           ) : null}
         </div>
@@ -888,7 +892,7 @@ function QuoteSectionsPanel({ context }: { context: DmpkInspectorContext }) {
  *
  * 临时调价就在行上
  * ----------------------------------------------------------------------
- * 「改单价」展开一个输入，回车落下。改过的行并排显示「SD 手动 ¥X」和划掉的
+ * 「改单价」展开一个输入，回车落下。改过的行并排显示「SD 手动 USD X」和划掉的
  * 价目价——两边都在，人才知道自己改的是哪一档、改了多少。价目表本身一个字不动。
  */
 /** 「按板块 / 按组」两颗小胶囊。 */
@@ -1032,7 +1036,7 @@ function QuoteLinesPanel({ context }: { context: DmpkInspectorContext }) {
                           aria-label={`${line.service} 单价`}
                           onChange={(event) => setDraftPrice(event.target.value)}
                           onKeyDown={(event) => {
-                            if (event.key === "Enter") commitEdit(line);
+                            if (!isComposingKey(event.nativeEvent) && event.key === "Enter") commitEdit(line);
                             if (event.key === "Escape") setEditingLineId(null);
                           }}
                           onBlur={() => commitEdit(line)}
@@ -1066,11 +1070,11 @@ function QuoteLinesPanel({ context }: { context: DmpkInspectorContext }) {
                           step="0.01"
                           value={draftPrice}
                           autoFocus
-                          placeholder={`¥ / ${line.unit}`}
+                          placeholder={`USD / ${line.unit}`}
                           aria-label={`${line.service} 单价`}
                           onChange={(event) => setDraftPrice(event.target.value)}
                           onKeyDown={(event) => {
-                            if (event.key === "Enter") commitEdit(line);
+                            if (!isComposingKey(event.nativeEvent) && event.key === "Enter") commitEdit(line);
                             if (event.key === "Escape") setEditingLineId(null);
                           }}
                           onBlur={() => commitEdit(line)}
